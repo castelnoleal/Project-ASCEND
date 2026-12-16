@@ -4,7 +4,11 @@
    key (a player's ID is made from that key, so nobody can write a valid file for someone else), keeps only the
    allowed public fields after checking their types and ranges, notes who has messages waiting for whom, and writes
    players.json, which the workflow publishes on the "data" branch for the app to read.
-   Usage: node tools/board.js <previous players.json> <output players.json> <folder with a copy of ASCEND-Online> */
+   It also names the game's admin: the ID in the ASCEND_ADMIN_ID setting when the owner set one, otherwise the admin
+   already named in the last players.json, otherwise the first valid signed admin/admin.json. Once named, an admin
+   stays until the owner changes ASCEND_ADMIN_ID. The app trusts announcements only from that ID, and the board
+   hides players listed in admin/mod.json only when that file is signed by that ID.
+   Usage: node tools/board.js <previous players.json> <output players.json> <folder with a copy of ASCEND-Online> [admin ID] */
 const { webcrypto } = require('crypto');
 const subtle = webcrypto.subtle;
 const FIELDS = ['pid', 'name', 'level', 'rank', 'title', 'streak', 'weekMissions', 'familiar', 'board', 'updatedAt'];
@@ -40,9 +44,25 @@ function sanitize(b, now, keepDays = 7) {
   return out;
 }
 
+const parse = t => { if (typeof t !== 'string' || t.length > 250000) return null; try { return JSON.parse(t); } catch (e) { return null; } };
+// Works out who the admin is. adminId: the owner's setting, which always wins. adminDoc: the text of admin/admin.json.
+async function pickAdmin({ prev, adminId, adminDoc }) {
+  if (UID.test(String(adminId || ''))) return adminId;
+  if (prev && UID.test(String(prev.admin || ''))) return prev.admin;
+  const b = await open(parse(adminDoc)); return b ? b.uid : null;
+}
+// The list of players the admin hid from the board, only when admin/mod.json is signed by the admin.
+async function hiddenBy(admin, modDoc) {
+  if (!admin) return new Set();
+  const b = await open(parse(modDoc), admin);
+  return new Set(b && Array.isArray(b.hidden) ? b.hidden.filter(x => UID.test(String(x))).slice(0, 5000) : []);
+}
+
 // files: [{ name: 'a1b2….json', text }]. prev: the last players.json, so an ID claimed earlier stays with its first owner.
-async function build({ files, prev = {}, now = Date.now() }) {
-  const result = { v: 2, updated: new Date(now).toISOString(), players: [] };
+async function build({ files, prev = {}, now = Date.now(), adminId, adminDoc, modDoc }) {
+  const result = { v: 2, updated: new Date(now).toISOString(), admin: null, players: [] };
+  result.admin = await pickAdmin({ prev, adminId, adminDoc });
+  const hidden = await hiddenBy(result.admin, modDoc);
   const owner = new Map((prev && Array.isArray(prev.players) ? prev.players : []).map(p => [p.pid, p.uid]));
   const rows = [];
   for (const f of files) {
@@ -57,23 +77,25 @@ async function build({ files, prev = {}, now = Date.now() }) {
     const first = owner.get(p.pid);
     if (first && first !== p.uid && rows.some(r => r.p.uid === first)) continue; // the ID already belongs to someone else
     if (seen.has(p.pid)) continue;
-    seen.add(p.pid); result.players.push(p);
+    seen.add(p.pid); if (hidden.has(p.uid)) { p.board = false; p.hidden = true; } result.players.push(p);
   }
   return result;
 }
 
-module.exports = { build, sanitize, open, idFor };
+module.exports = { build, sanitize, open, idFor, pickAdmin, hiddenBy };
 
 if (require.main === module) {
   const fs = require('fs'), path = require('path');
-  const [prevFile, outFile, dataDir] = process.argv.slice(2);
+  const [prevFile, outFile, dataDir, adminArg] = process.argv.slice(2);
+  const readOr = f => { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return null; } };
   let prev = {}; try { prev = JSON.parse(fs.readFileSync(prevFile, 'utf8')); } catch (e) {}
   const dir = path.join(dataDir || '.', 'p');
   let names = []; try { names = fs.readdirSync(dir).filter(n => n.endsWith('.json')); } catch (e) {}
   const files = names.map(n => ({ name: n, text: fs.readFileSync(path.join(dir, n), 'utf8') }));
-  build({ files, prev }).then(r => {
+  const adminDoc = readOr(path.join(dataDir || '.', 'admin', 'admin.json')), modDoc = readOr(path.join(dataDir || '.', 'admin', 'mod.json'));
+  build({ files, prev, adminId: adminArg || process.env.ASCEND_ADMIN_ID, adminDoc, modDoc }).then(r => {
     fs.mkdirSync(path.dirname(outFile), { recursive: true });
     fs.writeFileSync(outFile, JSON.stringify(r));
-    console.log(`${files.length} player files read, ${r.players.length} players listed`);
+    console.log(`${files.length} player files read, ${r.players.length} players listed, admin ${r.admin || 'not set yet'}`);
   }).catch(e => { console.error(e.message); process.exit(1); });
 }

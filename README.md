@@ -45,6 +45,7 @@ Everything else is one tap away: **Missions**, **Modules** and **Status** in the
 - **Cinematic scenes.** Letterbox bars, film grain, slow reveals, screen shake and flashes for unmasking, encounters, attacks, phases, defeats and familiar moments. A Skip button on the long ones. Reduced or Off motion settings still work.
 - **Sound.** A click on every button (three kinds, plus toggles and the bottom bar; can be switched off in Settings), a reverb space, richer effects, a signature sound for each Sin, and a new music engine with pads, bass, arpeggios, a lead and drums for each mood and each Sin. Everything is generated in code, so nothing is downloaded and there are no licensing issues.
 - **Online play on GitHub** (Modules > Allies). Off until you turn it on. Player IDs, allies, daily rallies, co-op missions, an opt-in weekly board, and an offline outbox. Players need no GitHub account: like MeiNote, the app uses the game owner's key for the ASCEND-Online repository, each player's file there is signed with a key made on their phone, and a GitHub Action builds the board every 15 minutes. No other service is used. Details and limits in `docs/ONLINE.md`.
+- **ASCEND Admin** (`admin/`). A separate page for the game owner to send announcements, notices, events and maintenance notes to every player or to chosen ASC-IDs, and to take players off the weekly board. Everything is signed with an admin key locked by a passphrase; players' apps show it on Home and in Modules > News, with an optional phone notification while ASCEND is open or recently used. Every ASCEND update includes the admin page too. See `docs/ADMIN.md`.
 
 ## New in v4.0
 
@@ -115,13 +116,14 @@ npm install jsdom
 TZ=Asia/Manila node tests/app.test.js
 ```
 
-856 automated checks run the real `index.html` in jsdom and pass in Asia/Manila, UTC and America/Los_Angeles time:
+926 automated checks run the real `index.html` in jsdom and pass in Asia/Manila, UTC and America/Los_Angeles time:
 
 - `tests/app.test.js`: onboarding, every screen and form, reward rules and anti-farming, finance maths in cents, migration, backup import, storage recovery, local dates.
 - `tests/v3.test.js`: record-to-complete missions, rituals, the Seven Sins, Sin attacks and timed failure, new paths, photo proof, scenes, notification planner.
 - `tests/story.test.js`: the opening plays first, scenes in order, choices, skip, replay, sound and voice settings, safe story wording.
 - `tests/v4.test.js`: upgrade from a v3.1 save, live clock and 12/24 hour, calendar views and day history, growth timeline, reports and period comparison, EXP never changing finance records, briefings and acceptance, abandon and resume, Mission Archive, enemy forces and Sin phases, Lockdown (off by default, limits, emergency exit, ledger stays open), subscription states, purchase safety (unverified purchases ignored, buttons disabled, no card fields), AI consent per data type, volume settings, every new screen with animations off.
 - `tests/v5.test.js`: layout rules, the simpler home, the familiar's whole life, click sounds, Sin identities, cinematic scenes, the privacy whitelist, and two simulated players going through allies, rallies, co-op, the board and the offline outbox, and the GitHub version against a simulated GitHub (owner key setup, signed player files, finding new players by ID, messages, the board builder, forged files, tampered profiles, an expired key).
+- `tests/admin.test.js`: the admin page (admin key and passphrase, backup and restore, saving the game key, naming the admin), announcements reaching players (signature checks, Home line, News screen, one notification, targeted and retracted items, expiry, news off) and hiding players from the board, including forged news and forged hide lists.
 
 Not covered by these tests, so not claimed as working: how animations, the cinematic and the music look and sound on a phone, smoothness on a mid-range Android phone, real Google Play purchases, the real GitHub API, sign-in, cloud sync, AI answers, notifications on a device, installing as an app and deployment. See `docs/ARCHITECTURE.md`, "Manual checks".
 
@@ -132,6 +134,7 @@ index.html            the app (generated from src/, do not edit by hand)
 sw.js                 offline cache
 manifest.webmanifest  install settings
 icons/                app icons
+admin/                the admin page (index.html is generated from admin.src.html by tools/build_admin.py)
 src/                  the app split into modules
 tools/build.py        python3 tools/build.py src index.html
 tests/                app.test.js runs all suites (v3, story, v4, v5)

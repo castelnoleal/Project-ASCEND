@@ -38,6 +38,10 @@ Turn on online play in Allies. That is all: no sign-in, no key, no GitHub accoun
 
 `pid`, `name`, `level`, `rank`, `title`, `streak`, `weekMissions`, `familiar` (species and stage), `board` (opted in or not), `updatedAt`, the week, and the messages a player sends to allies (type, time, co-op mission number, player name). ASCEND-Online is public, so anyone can read these. Money, health, mind, journal, tasks and photos never leave the phone.
 
+## The admin page
+
+Announcements, notices and hiding players from the board are sent from the admin page (`admin/`). They are signed with the admin's own key, and the board Action names which key players' apps trust. See `docs/ADMIN.md`.
+
 ## Known limits (read before going live)
 
 - **Anyone who digs into the app can recover the game key.** Scrambling only stops automatic scanners. With the key, someone could write to or delete files in ASCEND-Online. They cannot post in a player's name (signatures), cannot change the app's code (the key only reaches ASCEND-Online), and every change is kept in Git history, so it can be undone. This is why the key must only reach ASCEND-Online. MeiNote has the same trade-off.

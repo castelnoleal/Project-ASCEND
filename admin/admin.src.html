@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<meta name="robots" content="noindex">
+<title>ASCEND Admin</title>
+<style>
+:root{--bg:#070b14;--card:#0e1524;--line:#1f2b42;--text:#e6ecf7;--muted:#93a1ba;--dim:#66738c;--blue:#4fc3ff;--gold:#f5c451;--red:#ff7d8e;--green:#5fd39a;--r:12px}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px 14px 60px}
+header{display:flex;align-items:center;gap:10px;margin:4px 0 16px}header h1{font-size:18px;letter-spacing:.12em;margin:0}
+.tag{font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.16em;color:var(--blue);border:1px solid #2f6d96;padding:3px 6px;border-radius:5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px}.muted{color:var(--muted)}.dim{color:var(--dim)}.small{font-size:13px}.tiny{font-size:12px}
+.red{color:var(--red)}.green{color:var(--green)}.gold{color:var(--gold)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;background:#0a101c;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit}
+textarea{min-height:110px;resize:vertical}input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin:0 6px 0 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:0}.between{justify-content:space-between}
+button{background:#14213a;color:var(--text);border:1px solid #2a3b5c;border-radius:9px;padding:10px 14px;font:inherit;cursor:pointer}
+button.primary{background:#1d6fa3;border-color:#2c8bc7}button.danger{border-color:#7a3340;color:#ffc2cb}button.link{background:none;border:0;color:var(--blue);padding:4px 0}
+button:disabled{opacity:.5;cursor:default}
+.item{border-top:1px solid var(--line);padding:10px 0}.item:first-child{border-top:0}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all}
+.note{padding:10px;border-radius:9px;background:#0a101c;border:1px solid var(--line);font-size:13px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tabs button{padding:8px 12px}.tabs button.on{border-color:var(--blue);color:var(--blue)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14213a;border:1px solid #2a3b5c;padding:10px 14px;border-radius:10px;display:none;max-width:90%}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+<script>
+/* ASCEND Admin. Sends announcements and notices to every ASCEND player, and manages who shows on the board.
+   It runs on GitHub only, like the game: it writes signed files into the public ASCEND-Online repository with the
+   game's key, and players' apps accept them only when they are signed by the admin key made here.
+   The admin key never leaves this browser unencrypted: it is locked with your passphrase. Built from admin/admin.src.html
+   by tools/build_admin.py, which copies the game's online settings into it. */
+(() => {
+const CONFIG = /*@CONFIG@*/null;
+const VERSION = '/*@VERSION@*/';
+const AD = window.ADMIN = { version: VERSION, state: { tab: 'news', key: null, gameKey: '', unlocked: null, index: null, news: null, mod: null, busy: false, msg: '' } };
+const S = AD.state;
+const cfg = AD.config = () => Object.assign({}, CONFIG, window.ASCEND_ONLINE && window.ASCEND_ONLINE.repo ? window.ASCEND_ONLINE : {});
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fail = (m, code) => { const e = new Error(m); e.code = code; return e; };
+const toast = m => { const t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => { t.style.display = 'none'; }, 3500); };
+
+/* ---------- the same signing and key handling as the game (src/39-net-v5.js) ---------- */
+const TE = () => new TextEncoder(), TD = () => new TextDecoder();
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(String(s).replace(/\s+/g, '')), c => c.charCodeAt(0));
+const b64text = t => b64(TE().encode(t)), textb64 = s => TD().decode(unb64(s));
+const hex = buf => Array.from(new Uint8Array(buf), x => x.toString(16).padStart(2, '0')).join('');
+const subtle = () => window.crypto && window.crypto.subtle;
+const EC = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' };
+const B64U = /^[A-Za-z0-9_-]{43}$/, UID = /^a[0-9a-f]{24}$/, PID = /^ASC-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/;
+AD.UID = UID;
+const idFor = AD.idFor = async pub => 'a' + hex(await subtle().digest('SHA-256', TE().encode(pub.x + '.' + pub.y))).slice(0, 24);
+const unseal = AD.unseal = async (doc, expectUid) => {
+  try {
+    if (!doc || doc.v !== 2 || typeof doc.body !== 'string' || typeof doc.sig !== 'string' || doc.body.length > 200000) return null;
+    const b = JSON.parse(doc.body); if (!b || !b.pub || !B64U.test(b.pub.x) || !B64U.test(b.pub.y) || !UID.test(b.uid)) return null;
+    if ((await idFor(b.pub)) !== b.uid || (expectUid && b.uid !== expectUid)) return null;
+    const k = await subtle().importKey('jwk', { kty: 'EC', crv: 'P-256', x: b.pub.x, y: b.pub.y, ext: true }, EC, false, ['verify']);
+    return (await subtle().verify(SIG, k, unb64(doc.sig), TE().encode(doc.body))) ? b : null;
+  } catch (e) { return null; }
+};
+const seal = async obj => {
+  const u = S.unlocked; if (!u) throw fail('Unlock your admin key first.', 'locked');
+  const body = JSON.stringify(Object.assign({ uid: u.uid, pub: u.pub }, obj, { at: new Date().toISOString() }));
+  return { v: 2, body, sig: b64(new Uint8Array(await subtle().sign(SIG, u.sign, TE().encode(body)))) };
+};
+const xor = (t, k) => { let o = ''; for (let i = 0; i < t.length; i++) o += String.fromCharCode(t.charCodeAt(i) ^ k.charCodeAt(i % k.length)); return o; };
+const scramble = t => btoa(xor(t, cfg().scramble)), unscramble = s => { try { return xor(atob(s), cfg().scramble); } catch (e) { return ''; } };
+const validKey = AD.validKey = t => /^github_pat_[A-Za-z0-9_]{40,120}$/.test(String(t || '').trim());
+
+/* ---------- GitHub: public reads, and writes with the game's key ---------- */
+const raw = (repo, branch, path) => `https://raw.githubusercontent.com/${repo}/${branch}/${path}?t=${Date.now()}`;
+const getJSON = async url => { try { const r = await fetch(url, { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+AD.loadGameKey = async () => {
+  const c = cfg(), j = await getJSON(raw(c.dataRepo, c.dataBranch, c.keyFile));
+  const t = j && typeof j.k === 'string' ? unscramble(j.k) : ''; S.gameKey = validKey(t) ? t : ''; return !!S.gameKey;
+};
+const H = tok => ({ Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + tok, 'X-GitHub-Api-Version': '2022-11-28' });
+const contents = path => `https://api.github.com/repos/${cfg().dataRepo}/contents/${path}`;
+const getSha = async (path, tok) => {
+  const r = await fetch(`${contents(path)}?ref=${encodeURIComponent(cfg().dataBranch)}`, { headers: H(tok), cache: 'no-store' });
+  if (r.status === 404) return undefined; if (r.status === 401) throw fail('GitHub did not accept the game key. Save a new one below.', 'auth');
+  if (!r.ok) throw fail(`GitHub is busy (error ${r.status}). Try again in a minute.`, 'busy'); return (await r.json()).sha;
+};
+const putFile = async (path, obj, message, tok = S.gameKey) => {
+  if (!validKey(tok)) throw fail('The game key is not saved yet. Save it under Setup first.', 'nokey');
+  for (let i = 0; i < 2; i++) {
+    const sha = await getSha(path, tok);
+    const r = await fetch(contents(path), { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, H(tok)), body: JSON.stringify({ message, content: b64text(JSON.stringify(obj, null, 1)), branch: cfg().dataBranch, sha }) });
+    if (r.ok) return true;
+    if ((r.status === 409 || r.status === 422) && i === 0) continue;
+    if (r.status === 401) throw fail('GitHub did not accept the game key. Save a new one under Setup.', 'auth');
+    if (r.status === 403 || r.status === 404) throw fail(`The game key needs Contents: Read and write on ${cfg().dataRepo.split('/')[1]}.`, 'perm');
+    throw fail(`GitHub would not save it (error ${r.status}).`, 'save');
+  }
+};
+// Saves the game key the same way the game's owner setup does: checked, scrambled, into key.json.
+AD.saveGameKey = async tok => {
+  tok = String(tok || '').trim(); const c = cfg(), name = c.dataRepo.split('/')[1];
+  if (!validKey(tok)) throw fail('That is not a fine-grained GitHub key. It starts with github_pat_.', 'format');
+  const repo = await fetch(`https://api.github.com/repos/${c.dataRepo}`, { headers: H(tok), cache: 'no-store' });
+  if (repo.status === 401) throw fail('GitHub did not accept that key.', 'auth');
+  if (!repo.ok) throw fail(`Create a public repository named ${name} first, then give the key access to it.`, 'repo');
+  const rj = await repo.json(); if (rj && rj.private) throw fail(`${name} must be public, so players' apps can read it.`, 'private');
+  await putFile(c.keyFile, { v: 1, k: scramble(tok) }, 'ASCEND online key', tok);
+  S.gameKey = tok; return true;
+};
+
+/* ---------- the admin key: made here, locked with a passphrase ---------- */
+const STORE = AD.STORE = 'ascend.admin.key';
+const ITER = 210000;
+const wrapKey = async (pass, salt) => {
+  const base = await subtle().importKey('raw', TE().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return subtle().deriveKey({ name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+};
+const readStore = () => { try { const j = JSON.parse(localStorage.getItem(STORE) || 'null'); return j && j.v === 1 && UID.test(j.uid) ? j : null; } catch (e) { return null; } };
+const openKey = async (box, pass) => {
+  let priv; try { const k = await wrapKey(pass, unb64(box.salt)); priv = JSON.parse(TD().decode(await subtle().decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, k, unb64(box.ct)))); }
+  catch (e) { throw fail('That passphrase does not open this admin key.', 'pass'); }
+  const pub = { kty: 'EC', crv: 'P-256', x: priv.x, y: priv.y };
+  if ((await idFor(pub)) !== box.uid) throw fail('This admin key is damaged.', 'damaged');
+  const sign = await subtle().importKey('jwk', Object.assign({ ext: true }, priv), EC, false, ['sign']);
+  return { uid: box.uid, pub: { x: pub.x, y: pub.y }, sign };
+};
+AD.create = async pass => {
+  if (String(pass || '').length < 10) throw fail('Use a passphrase of at least 10 characters.', 'short');
+  if (readStore()) throw fail('An admin key already exists in this browser.', 'exists');
+  const kp = await subtle().generateKey(EC, true, ['sign', 'verify']), priv = await subtle().exportKey('jwk', kp.privateKey);
+  const p = { kty: 'EC', crv: 'P-256', x: priv.x, y: priv.y, d: priv.d }, uid = await idFor(p);
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv }, await wrapKey(pass, salt), TE().encode(JSON.stringify(p))));
+  const box = { v: 1, uid, pub: { x: p.x, y: p.y }, salt: b64(salt), iv: b64(iv), ct: b64(ct), made: new Date().toISOString() };
+  localStorage.setItem(STORE, JSON.stringify(box)); S.key = box; S.unlocked = await openKey(box, pass); return uid;
+};
+AD.unlock = async pass => { const box = readStore(); if (!box) throw fail('There is no admin key in this browser yet.', 'none'); S.unlocked = await openKey(box, pass); return S.unlocked.uid; };
+AD.lock = () => { S.unlocked = null; };
+AD.backup = () => { const box = readStore(); if (!box) throw fail('There is no admin key to back up.', 'none'); return JSON.stringify(Object.assign({ kind: 'ascend-admin-key' }, box)); };
+AD.restore = async (text, pass) => {
+  let box; try { box = JSON.parse(text); } catch (e) { throw fail('That is not an ASCEND admin key backup.', 'format'); }
+  if (!box || box.kind !== 'ascend-admin-key' || box.v !== 1 || !UID.test(box.uid)) throw fail('That is not an ASCEND admin key backup.', 'format');
+  delete box.kind; S.unlocked = await openKey(box, pass); localStorage.setItem(STORE, JSON.stringify(box)); S.key = box; return box.uid;
+};
+AD.forget = () => { localStorage.removeItem(STORE); S.key = null; S.unlocked = null; };
+
+/* ---------- what the game knows: board index, news and hidden players ---------- */
+AD.refresh = async () => {
+  const c = cfg();
+  S.index = await getJSON(raw(c.repo, c.branch, 'players.json'));
+  const me = S.unlocked && S.unlocked.uid;
+  const nd = await getJSON(raw(c.dataRepo, c.dataBranch, 'admin/news.json'));
+  const nb = nd && me ? await unseal(nd, me) : null;
+  S.news = nb && Array.isArray(nb.items) ? nb.items : (nd && me ? null : []);
+  S.newsForeign = !!(nd && me && !nb);
+  const md = await getJSON(raw(c.dataRepo, c.dataBranch, 'admin/mod.json'));
+  const mb = md && me ? await unseal(md, me) : null;
+  S.mod = mb && Array.isArray(mb.hidden) ? mb.hidden : [];
+  return S;
+};
+// Who the game trusts: the board's admin ID (from the ASCEND_ADMIN_ID setting, or the first admin it saw).
+AD.trust = () => {
+  const named = S.index && UID.test(String(S.index.admin || '')) ? S.index.admin : null, me = S.unlocked && S.unlocked.uid;
+  if (!me) return 'locked'; if (!named) return 'waiting'; return named === me ? 'trusted' : 'other';
+};
+AD.publishId = async () => { await putFile('admin/admin.json', await seal({ role: 'admin' }), 'ASCEND admin key'); return S.unlocked.uid; };
+
+/* ---------- announcements ---------- */
+AD.KINDS = { announcement: 'Announcement', notice: 'Notice', event: 'Event', maintenance: 'Maintenance', update: 'Update' };
+const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join('');
+// Turns ASC-IDs into players' online IDs, from the board index, or from each player's signed ID claim.
+AD.resolve = async pids => {
+  const c = cfg(), out = [], missing = [];
+  const rows = S.index && Array.isArray(S.index.players) ? S.index.players : [];
+  for (const raw0 of pids) {
+    const pid = String(raw0).trim().toUpperCase(); if (!pid) continue;
+    if (!PID.test(pid)) { missing.push(pid); continue; }
+    const row = rows.find(r => r.pid === pid);
+    if (row && UID.test(row.uid)) { out.push(row.uid); continue; }
+    const claim = await getJSON(raw(c.dataRepo, c.dataBranch, `i/${pid}.json`)), b = claim ? await unseal(claim) : null;
+    if (b && b.pid === pid) out.push(b.uid); else missing.push(pid);
+  }
+  return { uids: [...new Set(out)], missing };
+};
+AD.clean = (f, now = Date.now()) => {
+  const title = String(f.title || '').trim(), body = String(f.body || '').trim(), link = String(f.link || '').trim();
+  if (!title) throw fail('Give it a title.', 'title'); if (title.length > 80) throw fail('Keep the title to 80 characters.', 'title');
+  if (body.length > 1000) throw fail('Keep the message to 1000 characters.', 'body');
+  if (link && !/^https:\/\/[^\s"'<>]+$/.test(link)) throw fail('A link must start with https://', 'link');
+  const until = f.until ? Date.parse(f.until) : 0; if (f.until && (!until || until < now)) throw fail('The end date has already passed.', 'until');
+  return { id: rid(), kind: AD.KINDS[f.kind] ? f.kind : 'announcement', title, body, link, priority: f.priority === 'high' ? 'high' : 'normal',
+    notify: f.notify !== false, until: until ? new Date(until).toISOString() : '', to: Array.isArray(f.to) ? f.to.filter(x => UID.test(x)) : [], at: new Date(now).toISOString() };
+};
+const saveNews = async (items, message) => {
+  const now = Date.now();
+  const keep = items.filter(x => !x.until || Date.parse(x.until) > now).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 50);
+  await putFile('admin/news.json', await seal({ items: keep }), message); S.news = keep; return keep;
+};
+AD.send = async form => {
+  if (!S.unlocked) throw fail('Unlock your admin key first.', 'locked');
+  await AD.refresh(); if (S.newsForeign) throw fail('The news file is signed by a different admin key. Unlock that key, or start fresh with Replace news.', 'foreign');
+  let to = [];
+  if (form.audience === 'some') { const r = await AD.resolve(String(form.pids || '').split(/[\s,]+/)); if (r.missing.length) throw fail('Not found: ' + r.missing.join(', '), 'pid'); if (!r.uids.length) throw fail('Add at least one ASC-ID.', 'pid'); to = r.uids; }
+  const it = AD.clean(Object.assign({}, form, { to }));
+  await saveNews([it].concat(S.news || []), 'Announcement: ' + it.title.slice(0, 60)); return it;
+};
+AD.retract = async id => { await AD.refresh(); await saveNews((S.news || []).filter(x => x.id !== id), 'Retract announcement'); };
+AD.replaceNews = async () => { if (!S.unlocked) throw fail('Unlock your admin key first.', 'locked'); await saveNews([], 'Start a new news file'); S.newsForeign = false; };
+AD.hide = async (uid, hide) => {
+  if (!UID.test(String(uid))) throw fail('That is not a player ID.', 'uid');
+  await AD.refresh(); const set = new Set(S.mod || []); if (hide) set.add(uid); else set.delete(uid);
+  await putFile('admin/mod.json', await seal({ hidden: [...set] }), hide ? 'Hide a player from the board' : 'Show a player on the board'); S.mod = [...set];
+};
+
+/* ---------- screen ---------- */
+const when = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+const TRUST = {
+  trusted: ['green', 'Players\' apps trust this admin key.'],
+  waiting: ['gold', 'Publish your admin ID below. The game\'s board names its admin within about 15 minutes, and players\' apps then trust it.'],
+  other: ['red', 'The game trusts a different admin key. If that is not yours, set ASCEND_ADMIN_ID to your admin ID in the game repository\'s Actions variables.'],
+  locked: ['dim', 'Unlock your admin key to send.']
+};
+const keyCard = () => {
+  const box = readStore();
+  if (!box) return `<section class="card"><h2>Create your admin key</h2><p class="small muted">This key signs everything you send, so players' apps can tell it came from you. It stays in this browser, locked with your passphrase. Back it up after you make it.</p>
+    <label for="p1">Passphrase (at least 10 characters)</label><input id="p1" type="password" autocomplete="new-password">
+    <label for="p2">Passphrase again</label><input id="p2" type="password" autocomplete="new-password">
+    <div class="row" style="margin-top:12px"><button class="primary" onclick="ADMIN.ui.create()">Create admin key</button><button class="link" onclick="ADMIN.ui.restoreOpen()">Restore from a backup</button></div>
+    <div id="restore"></div></section>`;
+  if (!S.unlocked) return `<section class="card"><h2>Unlock admin</h2><p class="small muted">Admin ID <span class="mono">${esc(box.uid)}</span></p>
+    <label for="pp">Passphrase</label><input id="pp" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')ADMIN.ui.unlock()">
+    <div class="row" style="margin-top:12px"><button class="primary" onclick="ADMIN.ui.unlock()">Unlock</button></div></section>`;
+  return '';
+};
+const setupCard = () => `<section class="card"><h2>Setup</h2>
+  <div class="item"><div class="row between"><span>Game key</span><span class="${S.gameKey ? 'green' : 'red'} small">${S.gameKey ? 'Saved in ' + esc(cfg().dataRepo.split('/')[1]) : 'Not saved yet'}</span></div>
+    ${S.gameKey ? '' : `<p class="tiny muted">A fine-grained GitHub key with only ${esc(cfg().dataRepo)} selected and Contents: Read and write. Players' apps use it to sync, so anyone who digs into the app can recover it; it cannot reach any other repository.</p>`}
+    <label for="gk">${S.gameKey ? 'Replace the game key' : 'Paste the game key'}</label><input id="gk" type="password" autocomplete="off" placeholder="github_pat_…">
+    <div class="row" style="margin-top:8px"><button onclick="ADMIN.ui.saveKey()">Save game key</button></div></div>
+  ${S.unlocked ? `<div class="item"><div class="small">Admin ID</div><div class="mono">${esc(S.unlocked.uid)}</div>
+    <p class="tiny ${TRUST[AD.trust()][0]}">${esc(TRUST[AD.trust()][1])}</p>
+    <div class="row"><button onclick="ADMIN.ui.publish()">Publish admin ID</button><button onclick="ADMIN.ui.backup()">Download backup</button><button class="link" onclick="ADMIN.ui.copyId()">Copy admin ID</button></div>
+    <p class="tiny dim">To make this key the only admin for good, add an Actions variable named ASCEND_ADMIN_ID with this ID in the game repository on GitHub (Settings, Secrets and variables, Actions, Variables).</p></div>
+    <div class="item row"><button onclick="ADMIN.ui.lock()">Lock</button></div>` : ''}
+</section>`;
+const composeCard = () => `<section class="card"><h2>New announcement</h2>
+  <div class="row"><div class="grow"><label for="kind">Kind</label><select id="kind">${Object.entries(AD.KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
+  <div class="grow"><label for="prio">Priority</label><select id="prio"><option value="normal">Normal</option><option value="high">High: shows first on Home</option></select></div></div>
+  <label for="ttl">Title</label><input id="ttl" maxlength="80">
+  <label for="msg">Message</label><textarea id="msg" maxlength="1000"></textarea>
+  <label for="lnk">Link (optional, https only)</label><input id="lnk" placeholder="https://">
+  <div class="row"><div class="grow"><label for="until">Show until (optional)</label><input id="until" type="date"></div>
+  <div class="grow"><label for="aud">Who gets it</label><select id="aud" onchange="document.getElementById('pidsBox').style.display=this.value==='some'?'block':'none'"><option value="all">Every player</option><option value="some">Only these ASC-IDs</option></select></div></div>
+  <div id="pidsBox" style="display:none"><label for="pids">ASC-IDs, separated by spaces or commas</label><input id="pids" placeholder="ASC-XXXX-XXXX"></div>
+  <label class="row" style="color:var(--text)"><input id="ntf" type="checkbox" checked> Also show as a phone notification</label>
+  <p class="tiny dim">Players see it the next time ASCEND checks, within about 10 minutes while the app is open. Phones show the notification only while ASCEND is open or recently used, because there is no push server.</p>
+  <div class="row" style="margin-top:10px"><button class="primary" ${S.busy ? 'disabled' : ''} onclick="ADMIN.ui.send()">Send to players</button></div></section>`;
+const sentCard = () => {
+  const list = S.news || [];
+  return `<section class="card"><div class="row between"><h2>Sent</h2><button class="link" onclick="ADMIN.ui.reload()">Refresh</button></div>
+  ${S.newsForeign ? `<p class="small red">The news file is signed by another admin key, so players' apps may ignore what you add. <button class="link" onclick="ADMIN.ui.replace()">Replace news</button></p>` : ''}
+  ${list.length ? list.map(it => `<div class="item"><div class="row between"><span class="tag">${esc((AD.KINDS[it.kind] || 'Announcement').toUpperCase())}</span><span class="tiny dim">${esc(when(it.at))}</span></div>
+    <div style="font-weight:600;margin-top:6px">${esc(it.title)}</div><div class="small muted" style="white-space:pre-wrap">${esc(it.body)}</div>
+    <div class="tiny dim">${it.to && it.to.length ? it.to.length + ' player' + (it.to.length > 1 ? 's' : '') : 'Every player'}${it.priority === 'high' ? ' · high priority' : ''}${it.notify ? ' · notification' : ''}${it.until ? ' · until ' + esc(when(it.until)) : ''}</div>
+    <button class="link red" onclick="ADMIN.ui.retract('${esc(it.id)}')">Retract</button></div>`).join('') : '<p class="small dim">Nothing sent yet.</p>'}</section>`;
+};
+const playersCard = () => {
+  const rows = S.index && Array.isArray(S.index.players) ? S.index.players.slice().sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))) : [];
+  const hidden = new Set(S.mod || []);
+  return `<section class="card"><div class="row between"><h2>Players (${rows.length})</h2><button class="link" onclick="ADMIN.ui.reload()">Refresh</button></div>
+  <p class="tiny dim">From the game's board, updated every 15 minutes. Only public fields appear here. Hiding takes a player off the weekly board; it does not stop them playing.</p>
+  ${rows.length ? rows.map(p => `<div class="item row between"><div class="grow"><div style="font-weight:600">${esc(p.name)} <span class="tiny dim">${esc(p.pid)}</span></div>
+    <div class="tiny muted">Level ${esc(p.level)} · Rank ${esc(p.rank)} · ${p.board ? 'on the board' : 'not on the board'}${p.updatedAt ? ' · seen ' + esc(when(p.updatedAt)) : ''}</div></div>
+    ${S.unlocked ? `<button class="${hidden.has(p.uid) ? '' : 'danger'}" onclick="ADMIN.ui.hide('${esc(p.uid)}',${!hidden.has(p.uid)})">${hidden.has(p.uid) ? 'Show' : 'Hide'}</button>` : ''}</div>`).join('') : '<p class="small dim">No players yet.</p>'}</section>`;
+};
+AD.render = () => {
+  const app = document.getElementById('app'); if (!app) return;
+  const tabs = S.unlocked ? `<div class="tabs">${[['news', 'Announcements'], ['players', 'Players'], ['setup', 'Setup']].map(([k, v]) => `<button class="${S.tab === k ? 'on' : ''}" onclick="ADMIN.ui.tab('${k}')">${v}</button>`).join('')}</div>` : '';
+  const body = !S.unlocked ? keyCard() + setupCard() : S.tab === 'players' ? playersCard() : S.tab === 'setup' ? setupCard() : (AD.trust() !== 'trusted' ? `<p class="note ${TRUST[AD.trust()][0]}">${esc(TRUST[AD.trust()][1])}</p>` : '') + composeCard() + sentCard();
+  app.innerHTML = `<header><span class="tag">ADMIN</span><h1>ASCEND</h1><span class="grow"></span><span class="tiny dim">${esc(VERSION)}</span></header>${tabs}${body}${S.msg ? `<p class="small red">${esc(S.msg)}</p>` : ''}`;
+};
+const val = id => { const e = document.getElementById(id); return e ? (e.type === 'checkbox' ? e.checked : e.value) : ''; };
+const run = async (fn, ok) => { S.busy = true; S.msg = ''; try { const r = await fn(); if (ok) toast(ok); return r; } catch (e) { S.msg = e.message || String(e); } finally { S.busy = false; AD.render(); } };
+AD.ui = {
+  tab: t => { S.tab = t; S.msg = ''; AD.render(); },
+  create: () => run(async () => { if (val('p1') !== val('p2')) throw fail('The two passphrases do not match.', 'match'); await AD.create(val('p1')); await AD.refresh(); S.tab = 'setup'; }, 'Admin key created. Download a backup now.'),
+  unlock: () => run(async () => { await AD.unlock(val('pp')); await AD.refresh(); }, 'Unlocked'),
+  lock: () => { AD.lock(); AD.render(); },
+  restoreOpen: () => { document.getElementById('restore').innerHTML = `<label for="bk">Backup file</label><input id="bk" type="file" accept=".json,application/json"><label for="bp">Passphrase</label><input id="bp" type="password"><div class="row" style="margin-top:8px"><button onclick="ADMIN.ui.restore()">Restore</button></div>`; },
+  restore: () => run(async () => { const f = document.getElementById('bk').files[0]; if (!f) throw fail('Choose the backup file.', 'file'); await AD.restore(await f.text(), val('bp')); await AD.refresh(); }, 'Admin key restored'),
+  backup: () => { const blob = new Blob([AD.backup()], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ascend-admin-key.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); },
+  copyId: () => { if (navigator.clipboard && S.unlocked) navigator.clipboard.writeText(S.unlocked.uid).then(() => toast('Admin ID copied')); },
+  saveKey: () => run(async () => { await AD.saveGameKey(val('gk')); }, 'Game key saved. Online play is open.'),
+  publish: () => run(() => AD.publishId(), 'Admin ID published'),
+  send: () => run(async () => { await AD.send({ kind: val('kind'), priority: val('prio'), title: val('ttl'), body: val('msg'), link: val('lnk'), until: val('until') ? val('until') + 'T23:59:59' : '', audience: val('aud'), pids: val('pids'), notify: val('ntf') }); }, 'Sent'),
+  retract: id => { if (confirm('Retract this announcement? Players who already saw it keep it until their app checks again.')) run(() => AD.retract(id), 'Retracted'); },
+  replace: () => { if (confirm('Start a new news file signed by your key? The old announcements disappear for players.')) run(() => AD.replaceNews(), 'News file replaced'); },
+  hide: (uid, h) => run(() => AD.hide(uid, h), h ? 'Hidden from the board at the next update' : 'Shown on the board at the next update'),
+  reload: () => run(() => AD.refresh())
+};
+AD.boot = async () => { S.key = readStore(); AD.render(); await AD.loadGameKey(); await AD.refresh(); AD.render(); };
+if (!window.ADMIN_NO_BOOT) AD.boot();
+})();
+</script>
+</body>
+</html>

@@ -28,6 +28,8 @@ jobs:
           GIT_TERMINAL_PROMPT: '0'
         run: git clone -q --depth 1 "https://github.com/${DATA_REPO}.git" "$RUNNER_TEMP/online" || mkdir -p "$RUNNER_TEMP/online"
       - name: Build players.json
+        env:
+          ASCEND_ADMIN_ID: ${{ vars.ASCEND_ADMIN_ID }}
         run: node tools/board.js "$RUNNER_TEMP/prev.json" "$RUNNER_TEMP/site/players.json" "$RUNNER_TEMP/online"
       - name: Publish on the data branch
         env:

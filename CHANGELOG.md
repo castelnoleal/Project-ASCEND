@@ -20,9 +20,13 @@ Cut-off buttons in lists; overflowing two-column grids; block elements inside bu
 
 Online play runs only on GitHub and players need no GitHub account, the way MeiNote works. The game owner saves one fine-grained key, limited to the ASCEND-Online repository, from Allies; it is stored there scrambled and every app uses it. Each player's profile and messages are one file in ASCEND-Online, signed with a key made on the phone, so nobody can post in another player's name. A GitHub Action checks the signatures and builds the index and board. Firebase and the gist version were dropped. Known limits are in `docs/ONLINE.md`.
 
+### ASCEND Admin
+
+New `admin/` page (`admin/admin.src.html`, built by `tools/build_admin.py`) for announcements, notices and hiding players from the board, signed with an admin key locked by a passphrase. New `src/75-news.js` shows news in the game (Home line, Modules > News, phone notifications while open). `tools/board.js` and the board workflow name the admin (from `ASCEND_ADMIN_ID`, or the first signed admin file) and apply the admin's hide list. `sw.js` (cache v5-1) never serves the game in place of the admin page. Tests: `tests/admin.test.js`. Docs: `docs/ADMIN.md`.
+
 ### Not done
 
-A first run against the real GitHub API, blocking and reporting, a cheat-proof board, visual and audio checks on a phone.
+A push server for notifications while ASCEND is closed, a first run against the real GitHub API, blocking and reporting, a cheat-proof board, visual and audio checks on a phone.
 
 ## v4.0 offline test build (2026-12-16)
 

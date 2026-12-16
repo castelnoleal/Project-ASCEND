@@ -1,6 +1,6 @@
 /* ASCEND service worker: offline app shell, refreshed in the background when online,
    plus best-effort reminders from the schedule the app saves (see src/47-notify.js). */
-const CACHE = 'ascend-shell-v5-0';
+const CACHE = 'ascend-shell-v5-1';
 const KEEP = [CACHE, 'ascend-notify'];
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => {
@@ -11,7 +11,9 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (url.pathname.includes('/admin/')) return; // the admin app is separate and always loads fresh, never the game in its place
   e.respondWith(caches.open(CACHE).then(async cache => {
     const cached = await cache.match(req, { ignoreSearch: true }) || (req.mode === 'navigate' ? await cache.match('./index.html') : undefined);
     const network = fetch(req).then(res => { if (res && res.ok) cache.put(req, res.clone()); return res; }).catch(() => cached);
