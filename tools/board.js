@@ -39,7 +39,7 @@ async function crawl({ fetch, token, owner, prev = {}, registry = 'ASCEND regist
     let r = await fetch('https://api.github.com' + path, { headers });
     if ((r.status === 403 || r.status === 401) && auth) { auth = null; delete headers.Authorization; r = await fetch('https://api.github.com' + path, { headers }); }
     if (r.status === 404) return null;
-    if (!r.ok) throw new Error(`${path}: ${r.status}`);
+    if (!r.ok) { let why = ''; try { why = (await r.text()).slice(0, 200); } catch (e) {} throw new Error(`${path}: ${r.status} ${why} (requests left: ${r.headers && r.headers.get ? r.headers.get('x-ratelimit-remaining') : '?'})`); }
     return r.json();
   };
   const result = { v: 1, registry: null, updated: new Date(now).toISOString(), players: [] };
