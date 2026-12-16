@@ -88,7 +88,7 @@ module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
     const all = [ST.NARR, ...ST.SHADOWS.map(x => x[1]), ST.CHORUS, ...ST.HOPE, ...ST.WAIT, ...ST.OFFER, ...ST.CHARGE, ST.RUIN, ST.WATCH, ST.HUNT, ST.FALL, ...[].concat(ST.INTERRUPT, ST.ACTIVATE)].flat().join(' ');
     ok(!/suicid|kill|die\b|dying|death|dead|drown|harm|hurt yourself|end it|blood|cut/i.test(all), 'the shadows speak of giving up, never of harm');
     ok(ST.SHADOWS.length >= 4 && ST.CHARGE.length >= 4, 'enough lines for both moods');
-    ok(!/https?:|\.mp3|\.wav|\.ogg/.test(t.w.document.documentElement.innerHTML.replace(/https?:\/\/www\.w3\.org[^"']*/g, '').replace(/https:\/\/play\.google\.com\/(billing|store\/account\/subscriptions)/g, '').replace(/https:\/\/(api\.github\.com|raw\.githubusercontent\.com|github\.com\/settings\/tokens)[^\s\"'`]*/g, '')), 'no downloaded audio: sounds are generated on the device');
+    ok(!/https?:|\.mp3|\.wav|\.ogg/.test(t.w.document.documentElement.innerHTML.replace(/https?:\/\/www\.w3\.org[^"']*/g, '').replace(/https:\/\/play\.google\.com\/(billing|store\/account\/subscriptions)/g, '').replace(/https:\/\/(api\.github\.com|raw\.githubusercontent\.com|github\.com\/settings\/personal-access-tokens)[^\s\"'`]*/g, '')), 'no downloaded audio: sounds are generated on the device');
     // Speech: uses the phone's own text-to-speech when present, falls back to reading time.
     const spoken = []; const w = t.w;
     w.SpeechSynthesisUtterance = function (x) { this.text = x; };

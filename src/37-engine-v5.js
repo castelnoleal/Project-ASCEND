@@ -10,7 +10,7 @@ A.fresh = () => {
   const s = freshV4();
   s.familiar = null; s.memorial = [];
   s.online = { enabled: false, board: false, pid: null, uid: null, friends: [], requests: { in: [], out: [] }, coops: [], rallies: { received: [], sent: {} },
-    outbox: [], lastSync: null, seen: {}, gist: null, login: null };
+    outbox: [], lastSync: null, seen: {}, key: null };
   Object.assign(s.settings, { clickSound: true });
   return s;
 };
@@ -25,6 +25,9 @@ A.normalize = s => {
   if (!o.rallies || typeof o.rallies !== 'object') o.rallies = { received: [], sent: {} };
   if (!Array.isArray(o.rallies.received)) o.rallies.received = [];
   if (!o.rallies.sent || typeof o.rallies.sent !== 'object') o.rallies.sent = {};
+  // a player's online identity is a signing key made on the phone; an ID left from an older build without one is replaced
+  if (!o.key || typeof o.key !== 'object' || !o.key.pub || !o.key.priv) { o.key = null; if (o.uid && !/^a[0-9a-f]{24}$/.test(String(o.uid))) o.uid = null; }
+  delete o.gist; delete o.login;
   const f = s.familiar;
   if (f) { f.health = A.clamp(Number(f.health) || 0, 0, 100); f.affinity = A.clamp(Number(f.affinity) || 0, 0, 100); if (!Array.isArray(f.log)) f.log = []; }
   return s;
@@ -142,7 +145,6 @@ E.makePid = () => {
 };
 E.validPid = p => new RegExp(`^${O.idPrefix}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$`).test(String(p || '').toUpperCase().trim());
 E.normPid = p => String(p || '').toUpperCase().replace(/\s+/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V').trim();
-E.isGhName = v => /^@[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(String(v || '').trim());
 E.ensurePid = () => { const o = S().online; if (!o.pid) o.pid = E.makePid(); return o.pid; };
 E.weekMissions = () => { const wk = A.weekKey(); return S().rewards.filter(r => (r.src === 'challenge' || r.src === 'coop') && A.weekKey(A.parseDay(r.day)) === wk).length; };
 // The ONLY data that ever leaves the phone, and only when online play is switched on.

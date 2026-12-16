@@ -96,11 +96,11 @@ Rules: during Lockdown `E.grant` returns `{granted: 0, reason: 'locked'}` except
 
 - `src/24-data-v5.js`: familiar species, stages and moods (`A.FAMILIAR`), each Sin's identity (`A.SIN_ID`), co-op templates (`A.COOP`), online limits and the public field list (`A.ONLINE`).
 - `src/37-engine-v5.js`: the familiar (adopt, daily judgement with catch-up, stats, damage share, revive, fall, memorial), player IDs, allies, rallies, co-op missions. Hooks into `E.grant`, `E.completeChallenge` and `E.sweepExpired`.
-- `src/39-net-v5.js`: `A.net`, adapters (GitHub gists for real use, memory for tests), outbox, inbox, leaderboard. `tools/board.js` and `.github/workflows/board.yml` build the board on GitHub.
+- `src/39-net-v5.js`: `A.net`, adapters (GitHub: signed player files in ASCEND-Online through the owner's key; memory for tests), outbox, inbox, leaderboard. `tools/board.js` and `.github/workflows/board.yml` build the board on GitHub.
 - `src/46b-sound-v5.js`: reverb space, click sounds, new effects, Sin signatures, the new music engine.
 - `src/49-art-v5.js`: `U.creature`, `U.sigil`, `U.familiarArt`, cinematic scenes.
 - `src/57-screens-v5.js`, `src/69-actions-v5.js`: new home, Familiar, Allies, Board, settings additions.
-- Data: `familiar`, `memorial`, `online` (enabled, board, pid, uid, gist, login, friends, requests, coops, rallies, outbox, lastSync, seen) and `settings.clickSound`, all filled in by `A.normalize` for older saves. The GitHub key is kept apart in localStorage `ascend.ghtoken`, never in the save or backups.
+- Data: `familiar`, `memorial`, `online` (enabled, board, pid, uid, key, friends, requests, coops, rallies, outbox, lastSync, seen) and `settings.clickSound`, all filled in by `A.normalize` for older saves. `online.key` is the player's signing key; the online ID is made from it. The game key read from ASCEND-Online is cached, scrambled, in localStorage `ascend.portalkey`, never in the save or backups.
 
 ## Plan: registered accounts and sync (not built)
 

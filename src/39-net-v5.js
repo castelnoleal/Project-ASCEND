@@ -1,28 +1,101 @@
 /* ===== MODULE: net v5 — online play when the phone is connected =====
-   Offline-first: everything works without the internet. When you switch online play on and the phone is connected,
-   ASCEND links the player's GitHub account, publishes a small public profile (A.ONLINE.publicFields only) in a public
-   gist, delivers friend requests, rallies and co-op missions as messages in that gist, and reads the board that a
-   GitHub Action builds. Actions taken offline wait in an outbox and are sent when the connection returns.
-   Everything runs on GitHub (no Supabase, no other service). The memory adapter runs the same flows in tests.
-   See docs/ONLINE.md. */
+   Offline-first: everything works without the internet. Online play runs entirely on GitHub, and players need no
+   GitHub account (the same way MeiNote works): the app is the portal.
+   - The game owner saves one key, limited to the public ASCEND-Online repository, from the owner setup in Allies.
+     The app stores it there, scrambled, in key.json, and every player's app reads it from there.
+   - Each player's phone makes a signing key; the player's online ID is made from it. The player's public profile
+     (A.ONLINE.publicFields only) and messages to other players live in one signed file, p/<id>.json.
+     Nobody can write a valid file for someone else, so nobody can send in another player's name.
+   - A GitHub Action in the game's repository checks the files and publishes players.json (index and board).
+   Actions taken offline wait in an outbox and are sent when the connection returns. No Supabase, no other service.
+   The memory adapter runs the same flows in tests. See docs/ONLINE.md. */
 (() => {
 const O = A.ONLINE;
 const net = A.net = { adapter: null, status: 'off', error: '', board: [], boardAt: null, unlisten: null, adapters: {}, busy: false };
 const st = () => A.state, on = () => st().online;
 const say = (msg, kind) => { if (A.ui && A.ui.toast) A.ui.toast(msg, kind); };
 const refresh = () => { if (A.ui && A.ui.refresh && A.ui.current && ['social', 'board', 'home', 'familiar'].includes(A.ui.current.name)) A.ui.refresh(); };
+const fail = (msg, code) => { const e = new Error(msg); e.code = code; return e; };
 
-/* ---------- configuration: the game's GitHub repository, and the player's GitHub key kept only on this phone ---------- */
-net.TOKEN_KEY = 'ascend.ghtoken';
+/* ---------- configuration ---------- */
 net.config = () => Object.assign({}, O.github, window.ASCEND_ONLINE && window.ASCEND_ONLINE.repo ? window.ASCEND_ONLINE : {});
-net.token = () => { try { return localStorage.getItem(net.TOKEN_KEY) || ''; } catch (e) { return ''; } };
-// A classic key with only the "gist" scope (ghp_...) or a fine-grained key with Gists access (github_pat_...).
-net.validToken = t => /^(ghp_[A-Za-z0-9]{30,60}|github_pat_[A-Za-z0-9_]{40,120})$/.test(String(t || '').trim());
-net.saveToken = t => { t = String(t || '').trim(); if (!net.validToken(t)) return false; try { localStorage.setItem(net.TOKEN_KEY, t); } catch (e) { return false; } net.adapter = null; return true; };
-net.clearToken = () => { try { localStorage.removeItem(net.TOKEN_KEY); } catch (e) {} net.adapter = null; };
-net.linked = () => !!net.token() || !!window.ASCEND_NET_ADAPTER;
-net.pick = () => window.ASCEND_NET_ADAPTER || (net.token() ? 'github' : null);
+net.pick = () => window.ASCEND_NET_ADAPTER || 'github';
 net.pollNow = () => net.adapter && net.adapter.pollNow ? net.adapter.pollNow() : Promise.resolve();
+
+/* ---------- small helpers: text, base64, signatures ---------- */
+const TE = { encode: t => new TextEncoder().encode(t) }, TD = { decode: u => new TextDecoder().decode(u) };
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(String(s).replace(/\s+/g, '')), c => c.charCodeAt(0));
+net.b64text = t => b64(TE.encode(t));
+net.textb64 = s => TD.decode(unb64(s));
+const hex = buf => Array.from(new Uint8Array(buf), x => x.toString(16).padStart(2, '0')).join('');
+const subtle = () => (window.crypto && window.crypto.subtle) || null;
+const EC = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' };
+const B64U = /^[A-Za-z0-9_-]{43}$/;
+net.UID = /^a[0-9a-f]{24}$/;
+// A player's ID is the first 24 hex digits of SHA-256 of their public key, so an ID can only be used with its own key.
+net.idFor = async pub => 'a' + hex(await subtle().digest('SHA-256', TE.encode(pub.x + '.' + pub.y))).slice(0, 24);
+net.ensureKey = async () => {
+  const o = on(); if (o.key && o.uid) return o.uid;
+  if (!subtle()) throw fail('This device cannot sign messages, so online play is not available on it.', 'nocrypto');
+  const kp = await subtle().generateKey(EC, true, ['sign', 'verify']);
+  const pub = await subtle().exportKey('jwk', kp.publicKey), priv = await subtle().exportKey('jwk', kp.privateKey);
+  o.key = { pub: { kty: 'EC', crv: 'P-256', x: pub.x, y: pub.y }, priv: { kty: 'EC', crv: 'P-256', x: priv.x, y: priv.y, d: priv.d } };
+  o.uid = await net.idFor(o.key.pub); A.save(); return o.uid;
+};
+let signer = null;
+net.sign = async body => {
+  const k = on().key; if (!signer || signer.d !== k.priv.d) signer = { d: k.priv.d, key: await subtle().importKey('jwk', Object.assign({ ext: true }, k.priv), EC, false, ['sign']) };
+  return b64(new Uint8Array(await subtle().sign(SIG, signer.key, TE.encode(body))));
+};
+net.seal = async obj => { const body = JSON.stringify(obj); return { v: 2, body, sig: await net.sign(body) }; };
+// Opens a signed file. Returns its contents only if the signature matches the key its ID was made from.
+net.unseal = async (doc, expectUid) => {
+  try {
+    if (!doc || doc.v !== 2 || typeof doc.body !== 'string' || typeof doc.sig !== 'string' || doc.body.length > 200000) return null;
+    const b = JSON.parse(doc.body); if (!b || !b.pub || !B64U.test(b.pub.x) || !B64U.test(b.pub.y) || !net.UID.test(b.uid)) return null;
+    if ((await net.idFor(b.pub)) !== b.uid || (expectUid && b.uid !== expectUid)) return null;
+    const k = await subtle().importKey('jwk', { kty: 'EC', crv: 'P-256', x: b.pub.x, y: b.pub.y, ext: true }, EC, false, ['verify']);
+    return (await subtle().verify(SIG, k, unb64(doc.sig), TE.encode(doc.body))) ? b : null;
+  } catch (e) { return null; }
+};
+
+/* ---------- the game's online key: saved once by the game owner, read by every player's app ---------- */
+net.KEY_CACHE = 'ascend.portalkey';
+const xor = (t, k) => { let o = ''; for (let i = 0; i < t.length; i++) o += String.fromCharCode(t.charCodeAt(i) ^ k.charCodeAt(i % k.length)); return o; };
+net.scramble = t => btoa(xor(t, net.config().scramble));
+net.unscramble = s => { try { return xor(atob(s), net.config().scramble); } catch (e) { return ''; } };
+net.validKey = t => /^github_pat_[A-Za-z0-9_]{40,120}$/.test(String(t || '').trim());
+net.loadKey = async force => {
+  const cfg = net.config(); let cached = '';
+  try { cached = localStorage.getItem(net.KEY_CACHE) || ''; } catch (e) {}
+  if (cached && !force) { const t = net.unscramble(cached); if (net.validKey(t)) return t; }
+  try {
+    const r = await fetch(`https://raw.githubusercontent.com/${cfg.dataRepo}/${cfg.dataBranch}/${cfg.keyFile}?_=${Date.now()}`, { cache: 'no-store' });
+    if (r.ok) { const j = await r.json(); const t = j && typeof j.k === 'string' ? net.unscramble(j.k) : ''; if (net.validKey(t)) { try { localStorage.setItem(net.KEY_CACHE, j.k); } catch (e) {} return t; } }
+  } catch (e) {}
+  const t = cached ? net.unscramble(cached) : ''; return force || !net.validKey(t) ? '' : t;
+};
+net.forgetKey = () => { try { localStorage.removeItem(net.KEY_CACHE); } catch (e) {} };
+// Owner setup. The key must be a fine-grained GitHub key limited to the ASCEND-Online repository (Contents: read and write).
+net.installKey = async tok => {
+  tok = String(tok || '').trim(); const cfg = net.config(), name = cfg.dataRepo.split('/')[1];
+  if (!net.validKey(tok)) throw fail('That is not a fine-grained GitHub key. It starts with github_pat_.', 'format');
+  const h = { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + tok, 'X-GitHub-Api-Version': '2022-11-28' };
+  const repo = await fetch(`https://api.github.com/repos/${cfg.dataRepo}`, { headers: h, cache: 'no-store' });
+  if (repo.status === 401) throw fail('GitHub did not accept that key.', 'auth');
+  if (!repo.ok) throw fail(`Create a public repository named ${name} first, then give the key access to it.`, 'repo');
+  const rj = await repo.json(); if (rj && rj.private) throw fail(`${name} must be public, so players' apps can read it.`, 'private');
+  const path = `https://api.github.com/repos/${cfg.dataRepo}/contents/${cfg.keyFile}`;
+  const cur = await fetch(`${path}?ref=${encodeURIComponent(cfg.dataBranch)}`, { headers: h, cache: 'no-store' });
+  const sha = cur.ok ? (await cur.json()).sha : undefined;
+  const k = net.scramble(tok);
+  const put = await fetch(path, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, h), body: JSON.stringify({ message: 'ASCEND online key', content: net.b64text(JSON.stringify({ v: 1, k })), branch: cfg.dataBranch, sha }) });
+  if (put.status === 403 || put.status === 404) throw fail(`The key needs Contents: Read and write on ${name}.`, 'perm');
+  if (!put.ok) throw fail(`GitHub would not save the key (error ${put.status}).`, 'save');
+  try { localStorage.setItem(net.KEY_CACHE, k); } catch (e) {}
+  net.adapter = null; return true;
+};
 
 /* ---------- lifecycle ---------- */
 net.start = async () => {
@@ -40,7 +113,7 @@ net.start = async () => {
     net.unlisten = net.adapter.listen(o.uid, net.receive);
     net.status = 'online'; net.error = ''; o.lastSync = A.iso(); A.save();
     await net.flush();
-  } catch (e) { net.status = 'error'; net.error = String((e && e.message) || e).slice(0, 160); }
+  } catch (e) { net.status = e && e.code === 'nokey' ? 'unconfigured' : 'error'; net.error = String((e && e.message) || e).slice(0, 160); }
   net.busy = false; refresh();
   return net.status;
 };
@@ -101,8 +174,6 @@ net.receive = async (msg, id) => {
 /* ---------- actions the screens call ---------- */
 net.find = async pid => {
   if (!net.online()) throw new Error('offline');
-  const raw = String(pid || '').trim();
-  if (E.isGhName(raw)) { if (!net.adapter.lookupUser) throw new Error('invalid'); return net.adapter.lookupUser(raw.replace(/^@/, '')); }
   const p = E.normPid(pid); if (!E.validPid(p)) throw new Error('invalid');
   return net.adapter.lookup(p);
 };
@@ -152,40 +223,52 @@ net.adapters.memory = async () => {
   };
 };
 
-/* ---------- adapter: GitHub (public gists + the board the game's GitHub Action builds) ----------
-   - The game owner's first connection creates the registry gist (description "ASCEND registry"); it is also the owner's player gist.
-   - Every other player's gist is a fork of the registry, so anyone can list all players from GitHub without a server.
-   - A player's gist holds { v, login, profile, out }: the public profile and messages to other players (kept 7 days).
-   - Who sent a message is the gist it sits in, so nobody can send in someone else's name.
-   - tools/board.js, run by .github/workflows/board.yml every 15 minutes, publishes players.json on the "data" branch. */
+/* ---------- adapter: GitHub (one signed file per player in ASCEND-Online, plus the index the game's Action builds) ----------
+   p/<id>.json  { v: 2, body, sig }: body = { uid, pub, profile, out: [messages to other players, kept 7 days], at }
+   i/<ASC-ID>.json  a signed claim that links a friend ID to a player, so new players can be found before the next index.
+   Reads of other players' files use ETags, so a file that has not changed costs nothing against GitHub's hourly limit. */
 const GH = 'https://api.github.com';
 const cleanProfile = (p, extra) => { const out = {}; for (const k of O.publicFields) if (p && p[k] !== undefined) out[k] = p[k]; return Object.assign(out, extra || {}); };
 net.adapters.github = async cfg => {
-  const tok = net.token(); if (!tok) throw new Error('Link your GitHub account first.');
-  const owner = cfg.repo.split('/')[0], etags = {}, cache = {};
+  const tok = await net.loadKey(); if (!tok) throw fail('Online play is not open yet.', 'nokey');
+  if (!subtle()) throw fail('This device cannot sign messages, so online play is not available on it.', 'nocrypto');
+  const etags = {}, cache = {}, shas = {};
   const api = async (path, opt = {}) => {
-    const h = { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + tok, 'X-GitHub-Api-Version': '2022-11-28' };
+    const h = { Accept: opt.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', Authorization: 'Bearer ' + tok, 'X-GitHub-Api-Version': '2022-11-28' };
     if (opt.body) h['Content-Type'] = 'application/json';
     if (opt.etag && etags[path]) h['If-None-Match'] = etags[path];
     const res = await fetch(GH + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: 'no-store' });
-    if (res.status === 304) return cache[path];
-    if (res.status === 401) throw new Error('GitHub did not accept your key. Link your account again.');
-    if (res.status === 403 || res.status === 429) throw new Error('GitHub is limiting requests or the key lacks gist access. Try again later.');
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error('GitHub error ' + res.status);
-    const data = res.status === 204 ? {} : await res.json();
+    if (res.status === 304) return { same: true, data: cache[path] };
+    if (res.status === 401) { net.forgetKey(); net.adapter = null; throw fail('Online play is paused until the game owner renews its key.', 'auth'); }
+    if (res.status === 403 || res.status === 429) throw fail('GitHub is busy right now. Your actions wait and send later.', 'busy');
+    if (res.status === 404) return { data: null };
+    if (res.status === 409 || res.status === 422) return { conflict: true };
+    if (!res.ok) throw fail('GitHub error ' + res.status, 'http');
+    let data; if (opt.raw) { const t = await res.text(); try { data = JSON.parse(t); } catch (e) { data = null; } } else data = res.status === 204 ? {} : await res.json();
     if (opt.etag) { const e = res.headers.get('ETag'); if (e) { etags[path] = e; cache[path] = data; } }
-    return data;
+    return { data };
   };
-  const readDoc = g => { try { const f = g && g.files && g.files[cfg.file]; if (!f || f.truncated || typeof f.content !== 'string' || f.content.length > 200000) return null; const d = JSON.parse(f.content); return d && typeof d === 'object' ? d : null; } catch (e) { return null; } };
-  let me = null, reg = null, index = null, indexAt = 0, stopPoll = null, polling = null;
-  const mine = { v: 1, login: '', profile: null, out: [] };
-  const isPlayerGist = g => !!(g && reg && (g.id === reg || (g.fork_of && g.fork_of.id === reg)));
-  const findRegistry = async () => {
-    if (reg) return reg;
-    const list = await api(`/users/${encodeURIComponent(owner)}/gists?per_page=100`) || [];
-    const g = list.find(x => x.description === cfg.registry && x.files && x.files[cfg.file]); reg = g ? g.id : null; return reg;
+  const file = p => `/repos/${cfg.dataRepo}/contents/${p}`, ref = `?ref=${encodeURIComponent(cfg.dataBranch)}`;
+  const getSha = async p => { const r = await api(file(p) + ref); shas[p] = r.data && r.data.sha; return r.data; };
+  const put = async (p, obj, msg) => {
+    const doc = await net.seal(obj);
+    for (let i = 0; i < 2; i++) {
+      const body = { message: msg, content: net.b64text(JSON.stringify(doc)), branch: cfg.dataBranch }; if (shas[p]) body.sha = shas[p];
+      const r = await api(file(p), { method: 'PUT', body });
+      if (r.conflict) { await getSha(p); continue; } // the file changed on GitHub (or was damaged): take its new version number and write again
+      shas[p] = r.data && r.data.content && r.data.content.sha; return true;
+    }
+    throw fail('GitHub would not save your update. It will try again later.', 'save');
   };
+  // reads a player's signed file; returns { b, same } where b is the opened file or null
+  const readPlayer = async uid => {
+    if (!net.UID.test(String(uid))) return { b: null };
+    const p = file(`p/${uid}.json`) + ref, r = await api(p, { raw: true, etag: true });
+    if (r.same && cache[p + '#b'] !== undefined) return { b: cache[p + '#b'], same: true };
+    const b = await net.unseal(r.data, uid); cache[p + '#b'] = b; return { b, same: false };
+  };
+  let me = null, index = null, indexAt = 0, polling = null, lastWrite = 0, writeTimer = null;
+  const mine = { uid: null, pub: null, profile: null, out: [], at: null };
   const loadIndex = async force => {
     if (!force && index && Date.now() - indexAt < 60e3) return index;
     try { const r = await fetch(`https://raw.githubusercontent.com/${cfg.repo}/${cfg.branch}/players.json?t=${Math.floor(Date.now() / 60e3)}`, { cache: 'no-store' }); index = r.ok ? await r.json() : { players: [] }; }
@@ -194,9 +277,10 @@ net.adapters.github = async cfg => {
     indexAt = Date.now(); return index;
   };
   const write = async () => {
+    clearTimeout(writeTimer); writeTimer = null;
     const cut = A.now().getTime() - cfg.keepDays * 864e5;
-    mine.out = mine.out.filter(m => Date.parse(m.at) > cut).slice(-150);
-    await api(`/gists/${me.uid}`, { method: 'PATCH', body: { files: { [cfg.file]: { content: JSON.stringify(mine) } } } });
+    mine.out = mine.out.filter(m => Date.parse(m.at) > cut).slice(-150); mine.at = A.iso();
+    await put(`p/${me.uid}.json`, mine, 'player update'); lastWrite = Date.now();
   };
   const pollOnce = async (uid, force) => {
     const o = on(), ix = await loadIndex(force);
@@ -204,57 +288,50 @@ net.adapters.github = async cfg => {
     ix.players.forEach(p => { if (Array.isArray(p.pending) && p.pending.includes(uid)) who.add(p.uid); });
     who.delete(uid);
     for (const id of who) {
-      if (!/^[0-9a-f]{20,40}$/i.test(String(id))) continue;
-      const g = await api(`/gists/${id}`, { etag: true }); if (!isPlayerGist(g)) continue;
-      const d = readDoc(g); if (!d || !Array.isArray(d.out)) continue;
-      for (const m of d.out) if (m && m.to === uid && typeof m.id === 'string' && typeof m.type === 'string') await net.receive(Object.assign({}, m, { from: id }), id + ':' + m.id);
+      const { b, same } = await readPlayer(id); if (!b || same || !Array.isArray(b.out)) continue;
+      for (const m of b.out) if (m && m.to === uid && typeof m.id === 'string' && typeof m.type === 'string') await net.receive(Object.assign({}, m, { from: id }), id + ':' + m.id);
     }
+  };
+  const fromClaim = async pid => {
+    const r = await api(file(`i/${pid}.json`) + ref, { raw: true }); const c = await net.unseal(r.data);
+    return c && c.pid === pid ? c.uid : null;
   };
   return { name: 'github',
     init: async () => {
       if (me) return me;
-      const u = await api('/user'); if (!u || !u.login) throw new Error('GitHub did not accept your key. Link your account again.');
-      const isOwner = u.login.toLowerCase() === owner.toLowerCase();
-      await findRegistry(); let gid = null, fresh = false;
-      if (!reg) {
-        if (!isOwner) throw new Error('Online play opens after the game owner connects for the first time. Try again later.');
-        mine.login = u.login;
-        const g = await api('/gists', { method: 'POST', body: { description: cfg.registry, public: true, files: { [cfg.file]: { content: JSON.stringify(mine) } } } });
-        if (!g || !g.id) throw new Error('Could not create the player registry on GitHub.');
-        reg = gid = g.id; fresh = true;
-      } else if (isOwner) gid = reg;
-      else {
-        const saved = on().gist;
-        if (saved) { const g = await api(`/gists/${saved}`); if (isPlayerGist(g) && g.owner && g.owner.login === u.login) gid = saved; }
-        if (!gid) {
-          const list = await api('/gists?per_page=100') || [];
-          for (const x of list) if (x.files && x.files[cfg.file]) { const g = await api(`/gists/${x.id}`); if (isPlayerGist(g)) { gid = x.id; break; } }
-        }
-        if (!gid) { const f = await api(`/gists/${reg}/forks`, { method: 'POST' }); if (!f || !f.id) throw new Error('Could not create your player page on GitHub.'); gid = f.id; fresh = true; }
-      }
-      me = { uid: gid, login: u.login }; mine.login = u.login;
-      if (!fresh) { const d = readDoc(await api(`/gists/${gid}`)); if (d && d.login === u.login && Array.isArray(d.out)) mine.out = d.out.filter(m => m && typeof m.id === 'string'); }
-      if (fresh && gid !== reg) await write(); // a new fork starts as a copy of the owner's page: clear it straight away
-      on().gist = gid; on().login = u.login;
+      const uid = await net.ensureKey(), o = on();
+      me = { uid }; mine.uid = uid; mine.pub = { x: o.key.pub.x, y: o.key.pub.y };
+      const cur = await getSha(`p/${uid}.json`);
+      if (cur && typeof cur.content === 'string') { try { const b = await net.unseal(JSON.parse(net.textb64(cur.content)), uid); if (b && Array.isArray(b.out)) mine.out = b.out.filter(m => m && typeof m.id === 'string'); } catch (e) {} }
       return me;
     },
-    claimPid: async (pid, uid) => !(await loadIndex()).players.some(p => p.pid === pid && p.uid !== uid),
-    putProfile: async (uid, p) => { mine.profile = Object.assign(cleanProfile(p), { week: A.weekKey() }); await write(); },
-    lookup: async pid => { const p = (await loadIndex(true)).players.find(x => x.pid === pid); return p ? cleanProfile(p, { uid: p.uid, week: p.week }) : null; },
-    lookupUser: async login => {
-      const list = await api(`/users/${encodeURIComponent(login)}/gists?per_page=100`); if (!list) return null;
-      for (const x of list) if (x.files && x.files[cfg.file]) { const g = await api(`/gists/${x.id}`); if (isPlayerGist(g)) { const d = readDoc(g); if (d && d.profile) return cleanProfile(d.profile, { uid: g.id, week: d.profile.week }); } }
-      return null;
+    claimPid: async (pid, uid) => {
+      if ((await loadIndex()).players.some(p => p.pid === pid && p.uid !== uid)) return false;
+      const holder = await fromClaim(pid); if (holder && holder !== uid) return false;
+      if (holder !== uid) { await getSha(`i/${pid}.json`); await put(`i/${pid}.json`, { uid, pub: mine.pub, pid, at: A.iso() }, 'claim ID'); }
+      return true;
+    },
+    putProfile: async (uid, p) => {
+      mine.profile = Object.assign(cleanProfile(p), { week: A.weekKey() });
+      const wait = cfg.profileGap * 1000 - (Date.now() - lastWrite);
+      if (!lastWrite || wait <= 0) return write();
+      if (!writeTimer) writeTimer = setTimeout(() => write().catch(e => { net.error = String((e && e.message) || e).slice(0, 160); }), wait); // progress is published at most every few minutes
+    },
+    lookup: async pid => {
+      const ix = (await loadIndex(true)).players.find(x => x.pid === pid);
+      if (ix) return cleanProfile(ix, { uid: ix.uid, week: ix.week });
+      const uid = await fromClaim(pid); if (!uid) return null;
+      const { b } = await readPlayer(uid); return b && b.profile && b.profile.pid === pid ? cleanProfile(b.profile, { uid, week: b.profile.week }) : null;
     },
     send: async (to, msg) => { mine.out.push(Object.assign({}, msg, { id: A.uid(), to, at: A.iso() })); await write(); },
     listen: uid => {
       let stop = false, t = null;
       const tick = async () => { if (stop) return; polling = pollOnce(uid).catch(e => { net.error = String((e && e.message) || e).slice(0, 160); }); await polling; if (!stop) t = setTimeout(tick, cfg.poll * 1000); };
       t = setTimeout(tick, 0);
-      stopPoll = () => { stop = true; clearTimeout(t); };
-      return stopPoll;
+      return () => { stop = true; clearTimeout(t); clearTimeout(writeTimer); };
     },
     pollNow: async () => { if (polling) await polling; if (me) await pollOnce(me.uid, true); },
+    flushNow: async () => { if (writeTimer) await write(); },
     ack: async () => {},
     board: async (week, n) => (await loadIndex(true)).players.filter(p => p.board && p.week === week).map(p => cleanProfile(p, { uid: p.uid, week: p.week }))
       .sort((a, b) => b.weekMissions - a.weekMissions).slice(0, n),
@@ -262,8 +339,7 @@ net.adapters.github = async cfg => {
       const out = [];
       for (const u of uids) {
         if (me && u === me.uid) { if (mine.profile) out.push(cleanProfile(mine.profile, { uid: u, week: mine.profile.week })); continue; }
-        const g = await api(`/gists/${u}`, { etag: true }); if (!isPlayerGist(g)) continue;
-        const d = readDoc(g); if (d && d.profile) out.push(cleanProfile(d.profile, { uid: u, week: d.profile.week }));
+        const { b } = await readPlayer(u); if (b && b.profile) out.push(cleanProfile(b.profile, { uid: u, week: b.profile.week }));
       }
       return out;
     }

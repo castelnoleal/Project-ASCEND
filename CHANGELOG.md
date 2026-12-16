@@ -18,7 +18,7 @@ Cut-off buttons in lists; overflowing two-column grids; block elements inside bu
 
 ### Online play runs on GitHub only
 
-Players link a GitHub account with a gist-only key. Profiles and messages live in public gists that fork the owner's registry gist, and a GitHub Action builds the board. Firebase was dropped. Details in `docs/AUDIT-v5.md`.
+Online play runs only on GitHub and players need no GitHub account, the way MeiNote works. The game owner saves one fine-grained key, limited to the ASCEND-Online repository, from Allies; it is stored there scrambled and every app uses it. Each player's profile and messages are one file in ASCEND-Online, signed with a key made on the phone, so nobody can post in another player's name. A GitHub Action checks the signatures and builds the index and board. Firebase and the gist version were dropped. Known limits are in `docs/ONLINE.md`.
 
 ### Not done
 

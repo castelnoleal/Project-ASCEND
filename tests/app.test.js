@@ -19,6 +19,9 @@ function boot(storage = {}, clock) {
       w.confirm = () => true; w.scrollTo = () => {}; w.HTMLCanvasElement.prototype.getContext = () => null;
       w.addEventListener('error', e => errors.push(e.message));
       if (clock) w.ASC = { _clock: clock };
+      // jsdom has no TextEncoder or WebCrypto signing; browsers and Android WebView do. Lend Node's for the online tests.
+      if (!w.TextEncoder) { w.TextEncoder = TextEncoder; w.TextDecoder = TextDecoder; }
+      if (w.crypto && !w.crypto.subtle) Object.defineProperty(w.crypto, 'subtle', { value: require('crypto').webcrypto.subtle });
     },
     virtualConsole: new (require('jsdom').VirtualConsole)().on('jsdomError', e => errors.push(e.message))
   });

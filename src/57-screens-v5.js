@@ -111,7 +111,7 @@ const howItWorks = () => `<section class="card"><div class="card-head"><h2>How i
 const memorial = () => { const m = S().memorial; return m.length ? `<section class="card"><div class="card-head"><h2>Remembered</h2></div><div class="list">${m.map(x => `<div class="item"><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${esc((A.FAMILIAR.species[x.species] || {}).kind || '')} · ${esc(x.stage)} · ${esc(A.fmtDay(x.from || x.to))} to ${esc(A.fmtDay(x.to))}</div></div></div>`).join('')}</div></section>` : ''; };
 
 /* ---------- ALLIES: online play ---------- */
-const NET_TEXT = { off: 'Online play is off', offline: 'No connection. Actions wait and send later.', unconfigured: 'GitHub account not linked yet', connecting: 'Connecting…', online: 'Online', error: 'Could not connect' };
+const NET_TEXT = { off: 'Online play is off', offline: 'No connection. Actions wait and send later.', unconfigured: 'Online play is not open yet', connecting: 'Connecting…', online: 'Online', error: 'Could not connect' };
 V.social = () => {
   const s = S(), o = s.online, n = A.net, stt = n ? n.status : 'off';
   const privacy = `<div class="priv"><div>${I('check', 14)}<span>Shared: your ID, player name, level, rank, title, streak, missions this week and your familiar's kind.</span></div>
@@ -122,13 +122,13 @@ V.social = () => {
   const ready = E.rallyReady(), ins = o.requests.in, outs = o.requests.out, coops = o.coops.filter(k => k.status === 'open');
   return `<div class="stack">
   <section class="card"><div class="row between"><span class="row small"><i class="net-dot ${esc(stt)}"></i>${esc(NET_TEXT[stt] || stt)}</span><button class="btn sm ghost" type="button" onclick="ASC.act.netOff()">Turn off</button></div>
-    ${o.login && stt !== 'unconfigured' ? `<div class="row between tiny dim" style="margin-top:6px"><span>GitHub: @${esc(o.login)}</span><span><button class="link" type="button" onclick="ASC.act.netCheck()">Check now</button> · <button class="link" type="button" onclick="ASC.act.ghUnlink()">Unlink</button></span></div>` : ''}
+    ${stt === 'online' ? `<div class="row between tiny dim" style="margin-top:6px"><span>${o.lastSync ? 'Last sync ' + esc(String(o.lastSync).slice(11, 16)) : ''}</span><button class="link" type="button" onclick="ASC.act.netCheck()">Check now</button></div>` : ''}
     ${stt === 'error' ? `<p class="tiny red" style="margin-top:6px">${esc(n.error)}</p><button class="btn sm" style="margin-top:8px" onclick="ASC.act.netRetry()">Try again</button>` : ''}
     ${stt === 'unconfigured' ? setupCard() : ''}
     <div style="margin-top:12px"><div class="eyebrow">Your ID</div><div class="row between" style="margin-top:4px"><span class="pid">${esc(o.pid || E.ensurePid())}</span><button class="btn sm" type="button" onclick="ASC.act.copyPid()">${I('share', 15)} Copy</button></div>
-    <p class="tiny dim" style="margin-top:4px">Share it with friends so they can add you. New players show up within about 15 minutes; friends can also add you by your GitHub name.</p></div></section>
+    <p class="tiny dim" style="margin-top:4px">Share it with friends so they can add you. Friends add you with this ID. No GitHub account is needed.</p></div></section>
   ${ready ? `<div class="sys"><span class="tag">RALLY</span><span class="grow">${esc(ready.name)} cheered you on. Your next mission against a Sin deals ${Math.round(A.ONLINE.rallyDmg * 100)}% more damage.</span></div>` : ''}
-  <section class="card"><div class="card-head"><h2>Add a friend</h2></div><div class="row"><input id="addPid" class="grow mono" maxlength="40" placeholder="ASC-XXXX-XXXX or @github-name" autocomplete="off" autocapitalize="characters"><button class="btn primary" type="button" onclick="ASC.act.addFriend()">Add</button></div></section>
+  <section class="card"><div class="card-head"><h2>Add a friend</h2></div><div class="row"><input id="addPid" class="grow mono" maxlength="40" placeholder="ASC-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button class="btn primary" type="button" onclick="ASC.act.addFriend()">Add</button></div></section>
   ${ins.length ? `<section class="card"><div class="card-head"><h2>Requests</h2><span class="pill gold">${ins.length}</span></div><div class="list">${ins.map(r => `<div class="item"><span class="ally-av">${initial(r.name)}</span><div class="grow"><div class="t">${esc(r.name)}</div><div class="s">LV ${esc(r.level || 1)} · ${esc(r.pid || '')}</div></div><button class="btn sm" onclick="ASC.act.declineFriend('${esc(r.uid)}')">Decline</button><button class="btn sm primary" onclick="ASC.act.acceptFriend('${esc(r.uid)}')">Accept</button></div>`).join('')}</div></section>` : ''}
   <section class="card"><div class="card-head"><h2>Friends</h2><span class="tiny dim">${o.friends.length}</span></div><div class="list">${o.friends.map(f => `<div class="item"><span class="ally-av">${initial(f.name)}</span><div class="grow" onclick="ASC.act.friendMenu('${esc(f.uid)}')"><div class="t">${esc(f.name)}</div><div class="s">LV ${esc(f.level || 1)} · ${esc(f.pid || '')}</div></div>
       <button class="btn sm" ${E.canRally(f.uid) ? '' : 'disabled'} onclick="ASC.act.rally('${esc(f.uid)}')">${E.canRally(f.uid) ? 'Rally' : 'Rallied'}</button><button class="btn sm primary" ${E.coopOpen().length < A.ONLINE.coopOpen ? '' : 'disabled'} onclick="ASC.act.coopPick('${esc(f.uid)}')">Co-op</button></div>`).join('')
@@ -139,14 +139,8 @@ V.social = () => {
     <button class="link" style="margin-top:6px" onclick="ASC.ui.go('board')">People to learn from this week ${I('chev', 14)}</button></section>
   <section class="card"><div class="card-head"><h2>What is shared</h2></div>${privacy}</section></div>`;
 };
-const setupCard = () => `<div style="margin-top:12px"><p class="small"><b>Link your GitHub account.</b> Online play runs on GitHub, so each player needs a free GitHub account.</p>
-  <ol class="small muted" style="margin:8px 0 0 18px;padding:0;display:grid;gap:4px">
-    <li>Sign in to GitHub, or create a free account.</li>
-    <li><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=ASCEND%20online%20play" target="_blank" rel="noopener">Create a key</a> with only the <b>gist</b> box ticked. Pick an expiry date you like, then tap Generate.</li>
-    <li>Copy the key (it starts with ghp_) and paste it here.</li></ol>
-  <div class="field" style="margin-top:8px"><label for="ghTok">GitHub key</label><input id="ghTok" class="mono" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…"></div>
-  <button class="btn sm primary" type="button" onclick="ASC.act.ghLink()">Link and connect</button>
-  <p class="tiny dim" style="margin-top:8px">The key can only edit your gists. It stays on this phone, is never shared and is not included in backups. Your public profile and the messages you send to allies are stored in a public gist on your GitHub account.</p></div>`;
+const setupCard = () => `<div style="margin-top:12px"><p class="small">Online play opens once the game is set up for it. You don't need a GitHub account or anything else. ASCEND keeps working offline meanwhile.</p>
+  <div class="row" style="margin-top:8px;gap:12px"><button class="btn sm" type="button" onclick="ASC.act.netRetry()">Check again</button><button class="link" type="button" onclick="ASC.act.ownerSetup()">Game owner setup</button></div></div>`;
 /* ---------- the weekly board: people to learn from, not a race ---------- */
 V.board = arg => {
   const n = A.net, scope = arg === 'friends' ? 'friends' : 'all', me = S().online.uid;

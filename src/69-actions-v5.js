@@ -28,7 +28,7 @@ act.famPet = btn => {
 };
 
 /* ---------- online play ---------- */
-const WHY = { notfound: 'No player found. A new player shows up within about 15 minutes, or try their @github-name.', self: 'That is your own ID.', already: 'You are already friends.', invalid: 'Enter an ID like ASC-XXXX-XXXX or a GitHub name like @name.', offline: 'You are offline. Try again when connected.' };
+const WHY = { notfound: 'No player found with that ID. Check it and try again.', self: 'That is your own ID.', already: 'You are already friends.', invalid: 'Enter an ID like ASC-XXXX-XXXX.', offline: 'You are offline. Try again when connected.' };
 act.netOn = () => {
   const o = S().online; o.enabled = true; E.ensurePid(); A.save(); U.refresh();
   if (net()) net().start().then(() => U.refresh());
@@ -38,13 +38,21 @@ act.netOff = () => {
   const o = S().online; o.enabled = false; if (net()) net().stop(); A.save(); U.refresh();
 };
 act.netRetry = () => { if (net()) net().start().then(() => U.refresh()); };
-act.ghLink = () => {
-  if (!net() || !net().saveToken(U.val('ghTok'))) return U.toast('That does not look like a GitHub key. It starts with ghp_ or github_pat_.', 'warn');
-  U.toast('Linked. Connecting…'); net().start().then(() => U.refresh());
+// Game owner only: saves the game's key for the ASCEND-Online repository. Anyone else's key cannot write there, so the screen is harmless to others.
+act.ownerSetup = () => {
+  const c = net() ? net().config() : A.ONLINE.github, name = c.dataRepo.split('/')[1];
+  U.sheet('Game owner setup', `<ol class="small muted" style="margin:0 0 0 18px;padding:0;display:grid;gap:6px">
+    <li>On GitHub, create a <b>public</b> repository named <b>${esc(name)}</b>, with a README.</li>
+    <li><a href="https://github.com/settings/personal-access-tokens/new?name=ASCEND%20online%20play&amp;description=ASCEND%20online%20play&amp;contents=write" target="_blank" rel="noopener">Create a fine-grained key</a>. Under Repository access pick <b>Only select repositories</b> and choose only ${esc(name)}. Under Permissions give <b>Contents: Read and write</b> and nothing else.</li>
+    <li>Paste the key here. It starts with github_pat_.</li></ol>
+    <div class="field" style="margin-top:10px"><label for="ownKey">Key for ${esc(name)}</label><input id="ownKey" class="mono" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></div>
+    <button class="btn primary block" type="button" onclick="ASC.act.ownerSave()">Save and open online play</button>
+    <p class="tiny dim" style="margin-top:8px">The key is stored scrambled in ${esc(name)}, and every player's app uses it. Anyone who digs into the app could recover it, so it must only reach ${esc(name)}, never your other repositories.</p>`);
 };
-act.ghUnlink = () => {
-  if (!U.confirm('Unlink GitHub from this phone? Your friends stay saved here. Your public gist stays on GitHub until you delete it there.')) return;
-  if (net()) { net().stop(); net().clearToken(); net().status = 'unconfigured'; } S().online.login = null; A.save(); U.refresh();
+act.ownerSave = async () => {
+  if (!net()) return; const v = U.val('ownKey');
+  try { U.toast('Checking the key…'); await net().installKey(v); U.close(); U.toast('Online play is open', 'gold', 'ONLINE'); await net().start(); U.refresh(); }
+  catch (e) { U.toast(String((e && e.message) || e), 'warn'); }
 };
 act.netCheck = () => { if (!net()) return; U.toast('Checking…'); net().pollNow().then(() => U.refresh(), () => U.refresh()); };
 act.copyPid = () => {
@@ -55,7 +63,7 @@ act.copyPid = () => {
 };
 act.addFriend = async () => {
   const v = U.val('addPid'); if (!v) return U.toast('Enter a friend\'s ID.', 'warn');
-  if (!E.validPid(E.normPid(v)) && !E.isGhName(v)) return U.toast(WHY.invalid, 'warn');
+  if (!E.validPid(E.normPid(v))) return U.toast(WHY.invalid, 'warn');
   try {
     const r = await net().requestFriend(v); A.save();
     if (!r.ok) return U.toast(WHY[r.why] || 'Could not add that player.', 'warn');

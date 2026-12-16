@@ -15,7 +15,7 @@
 
 ## How it was checked
 
-- 845 automated tests pass in Asia/Manila, UTC and America/Los_Angeles (578 from v1 to v4, 267 new).
+- 856 automated tests pass in Asia/Manila, UTC and America/Los_Angeles (578 from v1 to v4, 278 new).
 - New tests cover: layout rules, the simpler home, the familiar's whole life (lock, adopt, hatch, stats, growth, neglect, warnings, fading, revival, falling, memorial, long absence), click sounds and the setting, every Sin's identity, every cinematic scene, the privacy whitelist, two simulated players going through allies, rallies, a co-op mission, the board and the offline outbox, and the GitHub version end to end against a simulated GitHub, including forged messages and tampered profiles.
 
 ## Not checked

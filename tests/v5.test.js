@@ -1,6 +1,6 @@
 /* ASCEND v5 tests: layout fixes, the simpler home screen, the familiar (hatch, grow, neglect, fade, revive, fall),
    button click sounds, Sin identities and cinematic scenes, and online play through the in-memory adapter
-   (two windows acting as two players) and the GitHub adapter against a simulated GitHub, including the board builder. The real GitHub API, how things look on a phone and how audio sounds are not covered. */
+   (two windows acting as two players) and the GitHub adapter (no player accounts, signed files) against a simulated GitHub, including the board builder. The real GitHub API, how things look on a phone and how audio sounds are not covered. */
 module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
   const A_FIELDS = ['uid', 'pid', 'name', 'level', 'rank', 'title', 'streak', 'weekMissions', 'familiar', 'board', 'updatedAt', 'week', 'pending', '_u'];
   const at = (d, h, m = 0) => new Date(2026, 11, d, h, m).getTime();
@@ -180,20 +180,21 @@ module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
     eq(await A.net.start(), 'off', 'nothing connects while it is off');
     goto(t, 'social'); ok(/What is shared|shared/i.test(d.getElementById('view').textContent), 'Allies explains what is shared before you turn it on');
     A.state.online.enabled = true; delete w.ASCEND_NET_ADAPTER;
-    eq(await A.net.start(), 'unconfigured', 'without a linked GitHub account it says so instead of pretending');
-    goto(t, 'social'); ok(d.getElementById('ghTok') && /gist/.test(d.getElementById('view').textContent), 'Allies shows how to link GitHub with a gist-only key');
+    w.fetch = async () => ({ ok: false, status: 404, headers: { get: () => null }, json: async () => ({}), text: async () => '' });
+    eq(await A.net.start(), 'unconfigured', 'before the game is set up for online play it says so instead of pretending');
+    goto(t, 'social'); const vt = d.getElementById('view').textContent;
+    ok(/not open yet/.test(vt) && /don't need a GitHub account/.test(vt) && !d.getElementById('ghTok'), 'Allies says online play is not open yet and that players need no GitHub account');
+    ok(/Game owner setup/.test(vt), 'the game owner can open the setup from Allies');
     const p = E.publicProfile(), keys = Object.keys(p);
     ok(keys.every(k => A.ONLINE.publicFields.includes(k)), 'the profile has only allowed fields');
     const txt = JSON.stringify(p);
     ok(!/finance|transactions|balance|email|journal|health/i.test(txt), 'no money, health or journal data in the profile');
     ok(E.validPid(E.ensurePid()), 'every player gets an ID like ASC-XXXX-XXXX');
     eq(E.normPid('asc-1o2i-3l4u'), 'ASC-1021-314V', 'IDs typed with look-alike letters still work');
-    eq(A.net.config().repo, 'castelnoleal/project-ascend', 'online play points at the Project: ASCEND repository');
-    ok(!A.net.saveToken('hello') && !A.net.token(), 'something that is not a GitHub key is refused');
-    ok(A.net.saveToken('ghp_' + 'a'.repeat(36)) && A.net.token(), 'a GitHub key is saved on this phone');
-    ok(!t.w.localStorage.getItem('ascend.data.v2').includes('ghp_'), 'the key is not in the save data, so it never goes into backups');
-    A.net.clearToken(); ok(!A.net.token(), 'unlinking removes the key');
-    ok(E.isGhName('@castel-noleal') && !E.isGhName('castel noleal'), 'friends can be added by @github-name');
+    eq(A.net.config().repo, 'castelnoleal/project-ascend', 'the index comes from the Project: ASCEND repository');
+    eq(A.net.config().dataRepo, 'castelnoleal/ASCEND-Online', "players' files live in the ASCEND-Online repository");
+    const k = 'github_pat_' + 'Q'.repeat(60); ok(A.net.scramble(k) !== k && !A.net.scramble(k).includes('github_pat') && A.net.unscramble(A.net.scramble(k)) === k, 'the stored key is scrambled, so it is not lying in plain text');
+    ok(!A.net.validKey('ghp_' + 'a'.repeat(36)) && A.net.validKey(k), 'only fine-grained keys, which can be limited to one repository, are accepted');
     eq(t.errors, [], 'no runtime errors');
   }
 
@@ -272,92 +273,112 @@ module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
     eq(t.errors, [], 'no runtime errors');
   }
 
-  section('v5 · Online play on GitHub: registry, player gists, messages and the board builder');
+  section('v5 · Online play on GitHub without player accounts: owner key, signed player files, messages and the board builder');
   {
-    // A small stand-in for the GitHub API and raw.githubusercontent.com, so the real adapter and board builder can run here.
-    const { crawl, sanitize } = require('../tools/board.js');
-    const G = { n: 0, clock: 0, gists: {}, users: { 'ghp_owner000000000000000000000000000001': 'castelnoleal', 'ghp_rin00000000000000000000000000000002': 'rin', 'ghp_mal00000000000000000000000000000003': 'mallory' }, index: null };
-    const hid = () => (++G.n).toString(16).padStart(32, '0'), stamp = () => new Date(Date.UTC(2026, 11, 16, 0, 0, ++G.clock)).toISOString();
-    const summary = g => ({ id: g.id, description: g.description, public: true, owner: { login: g.owner }, updated_at: g.updated_at, files: Object.fromEntries(Object.keys(g.files).map(k => [k, { filename: k }])) });
-    const full = g => Object.assign(summary(g), { files: JSON.parse(JSON.stringify(g.files)), fork_of: g.fork_of ? { id: g.fork_of } : undefined });
-    const res = (status, data) => ({ status, ok: status >= 200 && status < 300, headers: { get: () => null }, json: async () => JSON.parse(JSON.stringify(data === undefined ? {} : data)) });
+    // A small stand-in for GitHub's Contents API and raw.githubusercontent.com, so the real adapter and board builder can run here.
+    const { build: buildBoard, sanitize, open: openDoc } = require('../tools/board.js');
+    const DR = 'castelnoleal/ASCEND-Online', KEY = 'github_pat_' + 'K'.repeat(60);
+    const G = { files: {}, sha: 0, index: null, revoked: false, n304: 0, writes: 0, repoExists: true };
+    const res = (status, data, etag) => ({ status, ok: status >= 200 && status < 300, headers: { get: h => (h === 'ETag' ? etag || null : null) },
+      json: async () => JSON.parse(typeof data === 'string' ? data : JSON.stringify(data === undefined ? {} : data)), text: async () => (typeof data === 'string' ? data : JSON.stringify(data)) });
+    const b64 = t => Buffer.from(t, 'utf8').toString('base64'), unb64 = s => Buffer.from(s, 'base64').toString('utf8');
     const fakeFetch = async (url, opt = {}) => {
-      const u = new URL(url), m = (opt.method || 'GET').toUpperCase(), auth = opt.headers && opt.headers.Authorization, who = auth ? G.users[auth.replace('Bearer ', '')] : null;
-      if (u.host === 'raw.githubusercontent.com') return G.index ? res(200, G.index) : res(404);
-      if (auth && auth !== 'Bearer undefined' && !who) return res(401);
-      const p = u.pathname.split('/').filter(Boolean);
-      if (p[0] === 'user' && m === 'GET') return res(200, { login: who });
-      if (p[0] === 'users' && p[2] === 'gists') return res(200, Object.values(G.gists).filter(g => g.owner === p[1]).map(summary));
-      if (p[0] === 'gists' && p.length === 1 && m === 'GET') return res(200, Object.values(G.gists).filter(g => g.owner === who).map(summary));
-      if (p[0] === 'gists' && p.length === 1 && m === 'POST') { const b = JSON.parse(opt.body), g = { id: hid(), owner: who, description: b.description, files: {}, updated_at: stamp() }; for (const [k, v] of Object.entries(b.files)) g.files[k] = { filename: k, content: v.content }; G.gists[g.id] = g; return res(201, full(g)); }
-      const g = G.gists[p[1]]; if (!g) return res(404);
-      if (p.length === 2 && m === 'GET') return res(200, full(g));
-      if (p.length === 2 && m === 'PATCH') { if (g.owner !== who) return res(404); const b = JSON.parse(opt.body); for (const [k, v] of Object.entries(b.files)) g.files[k] = { filename: k, content: v.content }; g.updated_at = stamp(); return res(200, full(g)); }
-      if (p[2] === 'forks' && m === 'POST') { if (g.owner === who) return res(422); const f = { id: hid(), owner: who, description: g.description, files: JSON.parse(JSON.stringify(g.files)), fork_of: g.id, updated_at: stamp() }; G.gists[f.id] = f; return res(201, full(f)); }
-      if (p[2] === 'forks' && m === 'GET') return res(200, Object.values(G.gists).filter(x => x.fork_of === g.id).map(summary));
+      const u = new URL(url), m = (opt.method || 'GET').toUpperCase(), h = opt.headers || {}, auth = h.Authorization;
+      if (u.host === 'raw.githubusercontent.com') {
+        if (u.pathname === `/${DR}/main/key.json`) return G.files['key.json'] ? res(200, G.files['key.json'].text) : res(404);
+        if (u.pathname === '/castelnoleal/project-ascend/data/players.json') return G.index ? res(200, G.index) : res(404);
+        return res(404);
+      }
+      if (auth !== 'Bearer ' + KEY || G.revoked) return res(401, { message: 'Bad credentials' });
+      const pre = `/repos/${DR}`;
+      if (u.pathname === pre) return G.repoExists ? res(200, { private: false, permissions: { push: true } }) : res(404);
+      if (!u.pathname.startsWith(pre + '/contents/')) return res(404);
+      const path = decodeURIComponent(u.pathname.slice((pre + '/contents/').length)), f = G.files[path];
+      if (m === 'GET') {
+        if (!f) return res(404);
+        if (/raw/.test(h.Accept)) { if (h['If-None-Match'] === f.sha) { G.n304++; return res(304); } return res(200, f.text, f.sha); }
+        return res(200, { sha: f.sha, content: b64(f.text) }, f.sha);
+      }
+      if (m === 'PUT') {
+        const body = JSON.parse(opt.body);
+        if (f && body.sha !== f.sha) return res(409); if (!f && body.sha) return res(422);
+        G.files[path] = { text: unb64(body.content), sha: 's' + (++G.sha) }; G.writes++;
+        return res(f ? 200 : 201, { content: { sha: G.files[path].sha } });
+      }
       return res(404);
     };
     const now = at(16, 9);
-    const build = async () => { G.index = await crawl({ fetch: fakeFetch, owner: 'castelnoleal', prev: G.index || {}, now }); return G.index; };
-    const mk = (name, key) => { const t = boot({}, now); onboard(t, { name }); t.w.fetch = fakeFetch; t.A.state.online.enabled = true; lvl(t.A, 6); t.A.net.saveToken(key); return t; };
-    const own = mk('Castel', 'ghp_owner000000000000000000000000000001'), rin = mk('Rin', 'ghp_rin00000000000000000000000000000002');
-    const O1 = own.A, R = rin.A;
-    eq(await R.net.start(), 'error', 'before the owner connects, other players are told to wait');
-    ok(/owner/.test(R.net.error), 'and the reason says so');
+    const rebuild = async () => {
+      const files = Object.keys(G.files).filter(k => /^p\/.+\.json$/.test(k)).map(k => ({ name: k.slice(2), text: G.files[k].text }));
+      G.index = await buildBoard({ files, prev: G.index || {}, now }); return G.index;
+    };
+    const mk = name => { const t = boot({}, now); onboard(t, { name }); t.w.fetch = fakeFetch; t.w.ASCEND_ONLINE = Object.assign({}, t.A.ONLINE.github, { profileGap: 0 }); t.A.state.online.enabled = true; lvl(t.A, 6); return t; };
+    const own = mk('Castel'), rin = mk('Rin');
+    const O1 = own.A, R = rin.A, w8 = () => wait(80);
+    eq(await R.net.start(), 'unconfigured', 'before the owner saves the key, players see that online play is not open yet');
+    // owner setup
+    let err = null; try { await O1.net.installKey('ghp_' + 'a'.repeat(36)); } catch (e) { err = e; } ok(err && /fine-grained/.test(err.message), 'a classic key is refused, because it cannot be limited to one repository');
+    err = null; try { await O1.net.installKey('github_pat_' + 'Z'.repeat(60)); } catch (e) { err = e; } ok(err && /did not accept/.test(err.message), 'a key GitHub rejects gives a clear error');
+    G.repoExists = false; err = null; try { await O1.net.installKey(KEY); } catch (e) { err = e; } ok(err && /ASCEND-Online/.test(err.message), 'without the ASCEND-Online repository the owner is told to create it'); G.repoExists = true;
+    ok(await O1.net.installKey(KEY), 'the owner saves the key');
+    ok(G.files['key.json'] && !G.files['key.json'].text.includes('github_pat_'), 'the key is stored in ASCEND-Online scrambled, not in plain text');
     eq(await O1.net.start(), 'online', 'the owner connects');
-    const regG = Object.values(G.gists).find(g => g.description === 'ASCEND registry');
-    ok(regG && regG.owner === 'castelnoleal' && O1.state.online.uid === regG.id, "the owner's first connection creates the registry gist, which is also the owner's page");
-    eq(await R.net.start(), 'online', 'now the other player connects');
-    const rG = G.gists[R.state.online.uid];
-    ok(rG && rG.fork_of === regG.id && rG.owner === 'rin', "each player's page is a fork of the registry on their own GitHub account");
-    ok(!rG.files['ascend.json'].content.includes(O1.state.online.pid), "a new page does not keep the owner's copied profile");
-    ok(Object.values(G.gists).every(g => !JSON.stringify(g.files).includes('ghp_')), 'GitHub keys are never written to any gist');
-    ok(Object.values(G.gists).every(g => !/transactions|balance|journal/.test(JSON.stringify(g.files))), 'no money or journal data in any gist');
-    let ix = await build(); eq(ix.players.length, 2, 'the board builder finds both players');
+    eq(await R.net.start(), 'online', 'another player connects with no GitHub account and no setup');
+    const ou = O1.state.online.uid, ru = R.state.online.uid;
+    ok(/^a[0-9a-f]{24}$/.test(ou) && /^a[0-9a-f]{24}$/.test(ru) && ou !== ru, "each phone makes its own player ID from its own signing key");
+    ok(G.files[`p/${ou}.json`] && G.files[`p/${ru}.json`], "each player has one file in ASCEND-Online");
+    ok(G.files[`i/${O1.state.online.pid}.json`], 'the friend ID is claimed, so new players can be found straight away');
+    ok(Object.values(G.files).every(f => !f.text.includes('github_pat_')), 'the key is never written in plain text to any file');
+    ok(Object.values(G.files).every(f => !/transactions|balance|journal/.test(f.text)), 'no money or journal data in any file');
+    ok(await openDoc(JSON.parse(G.files[`p/${ru}.json`].text), ru), "the board builder confirms each file's signature");
+    ok(!rin.w.localStorage.getItem('ascend.data.v2').includes('github_pat_'), 'the game key is not in the save data or backups');
+    let ix = await rebuild(); eq(ix.players.length, 2, 'the board builder finds both players');
     ok(ix.players.every(p => Object.keys(p).every(k => A_FIELDS.includes(k))), 'the board file holds only public fields');
-    // friend request by ID, delivered through the board builder's "messages waiting" list
+    // a brand-new player can be found by ID before the next index
+    const t3 = mk('Nova'); eq(await t3.A.net.start(), 'online', 'a third player joins');
+    const found = await R.net.find(t3.A.state.online.pid); ok(found && found.uid === t3.A.state.online.uid && found.name === 'Nova', 'a new player is found by ID right away, without waiting for the index');
+    // friend request by ID, delivered through the "messages waiting" list
     const fr = await R.net.requestFriend(O1.state.online.pid); ok(fr.ok, 'a player can add the owner by ID');
-    await wait(); ok(JSON.parse(G.gists[R.state.online.uid].files['ascend.json'].content).out.some(m => m.type === 'friendRequest'), 'the request is written to their own page');
-    ix = await build(); ok(ix.players.find(p => p.uid === R.state.online.uid).pending.includes(O1.state.online.uid), 'the board builder notes a message waiting for the owner');
+    await w8(); ok((await openDoc(JSON.parse(G.files[`p/${ru}.json`].text))).out.some(m => m.type === 'friendRequest'), 'the request is written, signed, to their own file');
+    ix = await rebuild(); ok(ix.players.find(p => p.uid === ru).pending.includes(ou), 'the board builder notes a message waiting for the owner');
     await O1.net.pollNow(); eq(O1.state.online.requests.in.length, 1, 'the owner receives the request');
-    O1.net.accept(R.state.online.uid); await wait();
-    await R.net.pollNow(); ok(R.E.friend(O1.state.online.uid), 'allies on both sides after the accept');
-    ok(O1.net.rally(R.state.online.uid).ok, 'the owner rallies'); await wait(); await R.net.pollNow();
+    O1.net.accept(ru); await w8();
+    await R.net.pollNow(); ok(R.E.friend(ou), 'allies on both sides after the accept');
+    ok(O1.net.rally(ru).ok, 'the owner rallies'); await w8(); await R.net.pollNow();
     ok(R.E.rallyReady() && R.E.rallyReady().name === 'Castel', 'the rally arrives');
-    await R.net.pollNow(); eq(R.state.online.rallies.received.length, 1, 'checking again does not deliver it twice');
-    // co-op through gists
-    const co = O1.net.coop(R.state.online.uid, 2); await wait(); await R.net.pollNow();
+    const before304 = G.n304; await R.net.pollNow(); eq(R.state.online.rallies.received.length, 1, 'checking again does not deliver it twice');
+    ok(G.n304 > before304, "an unchanged file costs nothing against GitHub's hourly limit (304 Not Modified)");
+    // co-op
+    const co = O1.net.coop(ru, 2); await w8(); await R.net.pollNow();
     const k2 = R.state.online.coops.find(k => k.id === co.coop.id); ok(k2, 'a co-op mission reaches the ally');
-    O1.E.completeChallenge(co.coop.cid); await wait(); await R.net.pollNow();
+    O1.E.completeChallenge(co.coop.cid); await w8(); await R.net.pollNow();
     const r2 = R.E.completeChallenge(k2.cid); ok(r2.coopBonus > 0, 'the ally finishes and gets the shared bonus');
-    await wait(); await O1.net.pollNow();
+    await w8(); await O1.net.pollNow();
     eq(O1.state.online.coops.find(k => k.id === co.coop.id).status, 'done', 'the owner gets it too');
-    // someone tries to send in another player's name
-    const mal = mk('Mallory', 'ghp_mal00000000000000000000000000000003'); eq(await mal.A.net.start(), 'online', 'a third player connects');
-    const mG = G.gists[mal.A.state.online.uid], md = JSON.parse(mG.files['ascend.json'].content);
-    md.out.push({ id: 'fake1', to: R.state.online.uid, type: 'rally', from: O1.state.online.uid, name: 'Castel', at: new Date(now).toISOString() });
-    md.out.push({ id: 'fake2', to: R.state.online.uid, type: 'coopPart', cid: co.coop.id, from: O1.state.online.uid, at: new Date(now).toISOString() });
-    mG.files['ascend.json'].content = JSON.stringify(md); mG.updated_at = stamp();
-    const co2 = R.net.coop(O1.state.online.uid, 3); await wait();
-    md.out.push({ id: 'fake3', to: R.state.online.uid, type: 'coopPart', cid: co2.coop.id, at: new Date(now).toISOString() });
-    mG.files['ascend.json'].content = JSON.stringify(md); mG.updated_at = stamp();
-    await build(); const before = R.state.online.rallies.received.length; await R.net.pollNow();
-    ok(!R.state.online.coops.find(k => k.id === co2.coop.id).theirs, "nobody but the real partner can mark a co-op part as done");
-    eq(R.state.online.rallies.received.length, before, "a message is always from the page it sits in, so nobody can rally in someone else's name");
+    // someone uses the shared key to send in another player's name
+    const mal = mk('Mallory'); eq(await mal.A.net.start(), 'online', 'a fourth player connects'); const M = mal.A;
+    const co2 = R.net.coop(ou, 3); await w8();
+    const forged = { uid: ou, pub: { x: M.state.online.key.pub.x, y: M.state.online.key.pub.y }, profile: null, at: new Date(now).toISOString(),
+      out: [{ id: 'fake1', to: ru, type: 'rally', rid: 'x', name: 'Castel', at: new Date(now).toISOString() }, { id: 'fake2', to: ru, type: 'coopPart', cid: co2.coop.id, at: new Date(now).toISOString() }] };
+    const fbody = JSON.stringify(forged); G.files[`p/${ou}.json`] = { text: JSON.stringify({ v: 2, body: fbody, sig: await M.net.sign(fbody) }), sha: 's' + (++G.sha) };
+    await M.net.adapter.send(ru, { type: 'coopPart', cid: co2.coop.id, at: new Date(now).toISOString() }); // in her own file, but she is not the partner
+    await rebuild(); const before = R.state.online.rallies.received.length; await R.net.pollNow();
+    ok(!R.state.online.coops.find(k => k.id === co2.coop.id).theirs, 'nobody but the real partner can mark a co-op part as done');
+    eq(R.state.online.rallies.received.length, before, "a file signed with someone else's key is ignored, so nobody can rally in another player's name");
+    ok(!G.index.players.some(p => p.uid === ou && p.name !== 'Castel'), 'the board builder ignores the forged file too');
+    O1.net.publish(); await w8(); ok(await openDoc(JSON.parse(G.files[`p/${ou}.json`].text), ou), "the owner's next update repairs the damaged file");
     // tampered profiles are dropped or cleaned by the board builder
-    const bad = { id: 'ff'.repeat(16), files: { 'ascend.json': { content: JSON.stringify({ profile: { pid: 'ASC-AAAA-BBBB', name: 'Cheat', level: 5000, rank: 'S', title: '', streak: 1, weekMissions: 9999, familiar: '', board: true, week: '2026-W51' } }) } } };
-    eq(sanitize(bad, 'ascend.json', now), null, 'impossible numbers are rejected');
-    const extra = { id: 'ee'.repeat(16), files: { 'ascend.json': { content: JSON.stringify({ profile: { pid: 'ASC-AAAA-CCCC', name: 'Extra', level: 3, rank: 'E', title: '', streak: 1, weekMissions: 2, familiar: '', board: true, week: '2026-W51', balance: 1000, email: 'x@y.z' } }) } } };
-    const ex = sanitize(extra, 'ascend.json', now); ok(ex && ex.balance === undefined && ex.email === undefined, 'extra fields never reach the board');
-    // the board and lookup by GitHub name
-    O1.state.online.board = true; O1.net.publish(); await wait(); await build();
+    const prof = x => ({ uid: 'a' + '1'.repeat(24), out: [], profile: Object.assign({ pid: 'ASC-AAAA-BBBB', name: 'Cheat', level: 5, rank: 'S', title: '', streak: 1, weekMissions: 2, familiar: '', board: true, week: '2026-W51' }, x) });
+    eq(sanitize(prof({ level: 5000, weekMissions: 9999 }), now), null, 'impossible numbers are rejected');
+    const ex = sanitize(prof({ balance: 1000, email: 'x@y.z' }), now); ok(ex && ex.balance === undefined && ex.email === undefined, 'extra fields never reach the board');
+    // the board
+    O1.state.online.board = true; O1.net.publish(); await w8(); await rebuild();
     const rows = await O1.net.leaderboard('all'); ok(rows.length === 1 && rows[0].name === 'Castel', 'only players who joined appear on the weekly board');
-    const viaName = await mal.A.net.find('@rin'); ok(viaName && viaName.uid === R.state.online.uid, 'a player can be found by @github-name right away');
-    // a wrong key
-    const t4 = boot({}, now); onboard(t4); t4.w.fetch = fakeFetch; t4.A.state.online.enabled = true; t4.A.net.saveToken('ghp_' + 'z'.repeat(36));
-    eq(await t4.A.net.start(), 'error', 'a key GitHub does not accept gives a clear error'); ok(/key/.test(t4.A.net.error), 'and says the key is the problem');
-    goto(own, 'social'); ok(own.w.document.getElementById('view').textContent.includes('@castelnoleal'), 'Allies shows which GitHub account is linked');
-    eq(own.errors.concat(rin.errors, mal.errors, t4.errors), [], 'no runtime errors');
+    goto(own, 'social'); ok(/Online/.test(own.w.document.getElementById('view').textContent) && /Check now/.test(own.w.document.getElementById('view').textContent), 'Allies shows the player is online');
+    // the owner's key stops working
+    G.revoked = true; const t5 = mk('Late'); t5.w.localStorage.removeItem('ascend.portalkey');
+    eq(await t5.A.net.start(), 'error', 'if the game key stops working, players get a clear message'); ok(/renews its key/.test(t5.A.net.error), 'and it says the owner has to renew the key');
+    eq(own.errors.concat(rin.errors, mal.errors, t3.errors, t5.errors), [], 'no runtime errors');
   }
 
   section('v5 · New screens render');

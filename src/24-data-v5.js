@@ -80,7 +80,10 @@ A.ONLINE = {
   boardSize: 20,
   // The only fields that ever leave the phone. Finance, health, mind and journal data never do.
   publicFields: ['pid', 'name', 'level', 'rank', 'title', 'streak', 'weekMissions', 'familiar', 'board', 'updatedAt'],
-  // Online play runs entirely on GitHub: each player's public gist (a fork of the game's registry gist)
-  // holds their public profile and messages, and a GitHub Action in the game's repository builds the board.
-  github: { repo: 'castelnoleal/project-ascend', branch: 'data', registry: 'ASCEND registry', file: 'ascend.json', poll: 60, keepDays: 7 }
+  // Online play runs entirely on GitHub, with no GitHub account needed by players (the MeiNote way):
+  // the game owner's key for the ASCEND-Online data repository is stored there, scrambled, in key.json; every player's app
+  // uses it to keep one signed file per player in that repository. A GitHub Action in the game's repository checks the
+  // files and publishes the player index and weekly board on the "data" branch.
+  github: { repo: 'castelnoleal/project-ascend', branch: 'data', dataRepo: 'castelnoleal/ASCEND-Online', dataBranch: 'main',
+    keyFile: 'key.json', scramble: 'f1AiKTiCqpLrvDmOIXqVoGX1HVLVD1F3', poll: 60, keepDays: 7, profileGap: 300 }
 };
