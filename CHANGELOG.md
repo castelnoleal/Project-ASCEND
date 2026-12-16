@@ -1,0 +1,123 @@
+# Changelog
+
+## v5.0 test build (2026-12-16)
+
+Fixes, a simpler home, the familiar, Sin identities, cinematic scenes, new sound and music, and online play. Older saves upgrade automatically.
+
+### New files
+
+`src/24-data-v5.js`, `src/37-engine-v5.js`, `src/39-net-v5.js`, `src/46b-sound-v5.js`, `src/49-art-v5.js`, `src/57-screens-v5.js`, `src/69-actions-v5.js`, `src/74-v5-late.js`, `tests/v5.test.js`, `docs/ONLINE.md`, `docs/AUDIT-v5.md`, `config.example.js`, `firestore.rules`, `firestore.indexes.json`, `firebase.json`, `.github/workflows/pages.yml`, `.gitignore`.
+
+### Changed files
+
+`src/00-head.html` (v5 styles, layout fix, optional config.js), `src/10-core.js` (version 5.0.0-test), `sw.js` (cache v5-0), `tests/app.test.js` (new home checks, v5 suite), `tests/story.test.js` (allows the Firebase CDN address), `README.md`, `docs/ARCHITECTURE.md`.
+
+### Fixed
+
+Cut-off buttons in lists; overflowing two-column grids; block elements inside buttons; doubled scene sounds. Details in `docs/AUDIT-v5.md`.
+
+### Not done
+
+Live Firebase testing, account linking, blocking and reporting, a cheat-proof board, visual and audio checks on a phone.
+
+## v4.0 offline test build (2026-12-16)
+
+Experience, gameplay, finance and monetization overhaul, built on v3.1 without a restart. Older saves upgrade automatically.
+
+### New files
+
+`src/23-data-v4.js`, `src/36-engine-v4.js`, `src/48-fx-v4.js`, `src/56-screens-v4.js`, `src/68-actions-v4.js`, `tests/v4.test.js`, `docs/AUDIT-v4.md`, `docs/PRICING.md`, `docs/BILLING.md`, `docs/ACCOUNTS.md`, `docs/NATIVE-LOCKDOWN.md`.
+
+### Changed files
+
+`src/00-head.html` (v4 styles), `src/10-core.js` (version), `src/46-sound.js` (music engine, volume buses, new effects), `src/72-story.js` (System Awakening), `src/50-screens.js` (clock, briefings, settings, modules), `src/55-screens-v3.js` (enemy art in the Sins list), `sw.js` (cache v4-0), `tests/app.test.js` and `tests/story.test.js` (canvas stub, new scene order, v4 suite), `README.md`, `docs/ARCHITECTURE.md`.
+
+### Added
+
+System Awakening cinematic; enemy silhouettes, Elite underlings, threat ranks, arenas, Sin phases and level scaling; boss intro, encounter, attack, phase and acceptance scenes; music moods and per-Sin themes with separate volumes; mission briefings, abandon and resume, Mission Archive; live clock, calendar, growth timeline, reports with comparison; opt-in Lockdown; Plans & Premium, subscription state, Google Play Billing structure (disabled until a server exists); ASCEND AI consent screen; cosmetics.
+
+### Not done
+
+Real purchases, sign-in, cloud sync, an AI provider and a phone-level lock (see README).
+
+## v3.1 offline test build (2026-12-15)
+
+The Prologue: an animated story before registration, plus sound and more animation in the game.
+
+### Changed files
+
+- `index.html`: rebuilt from `src/`.
+- `sw.js`: cache `ascend-shell-v3-1` so phones pick up the update.
+- `src/00-head.html`: Prologue, teleport, ambient light and onboarding animation styles; the page background moved to `html` so the v3 grid and glow show.
+- `src/10-core.js`: version 3.1.0-test; `sound`, `voice` and `intro` settings.
+- `src/45-fx.js`: scene sounds, `FX.teleport`, `FX.arrive`, ambient motes.
+- `src/50-screens.js`, `src/67-actions-v3.js`: Sound effects and Story voice switches, Replay the prologue.
+- `src/70-onboarding.js`: animated steps, light burst and sound on the Awakening and Activation steps, teleport into the game.
+- `src/80-boot.js`: the Prologue plays before the Awakening on a new game.
+- `tests/app.test.js`: skips the Prologue before onboarding; runs `tests/story.test.js`.
+
+### New files
+
+`src/46-sound.js`, `src/72-story.js`, `tests/story.test.js`.
+
+## v3 offline test build (2026-12-15)
+
+Built on v2 with the same clean Home. Everything below runs offline on the phone.
+
+### Changed files
+
+- `index.html`: rebuilt from `src/`.
+- `sw.js`: cache `ascend-shell-v3`; opens the right screen when a notification is tapped; shows due reminders when Chrome wakes an installed app (periodic sync).
+- `src/00-head.html`: HUD styling and all v3 animations; removed the rule that turned every animation off when the phone's reduce-motion setting was on.
+- `src/10-core.js`, `src/30-engine.js`, `src/40-ui.js`, `src/50-screens.js`, `src/65-actions.js`, `src/80-boot.js`: v3 fields, Resilience attribute, decimal attribute gains, one-time missions, reward routing to scenes, game tick, new Home lines, Sins tab, settings.
+- `tests/app.test.js`: Home now has 6 shortcuts and Quick add 10 entries; new screens added to the render check.
+
+### New files
+
+`src/22-data-v3.js`, `src/35-engine-v3.js`, `src/45-fx.js`, `src/47-notify.js`, `src/55-screens-v3.js`, `src/67-actions-v3.js`, `tests/v3.test.js`.
+
+### Added
+
+- Animations: screen transitions, press ripples, particles, scenes for complete / fail / achievement / level-up / defeated enemy / Sin introduction; Animations setting (Full, Reduced, Off) and vibration.
+- Record-to-complete missions with 11 entry types and growing stats (average spend per day, expected week, saved this month, water, sleep, movement, study, mood, connections); Insights screen.
+- Rituals (water every 2 hours on by default) and notifications for rituals, timed missions, Sin attacks and a daily reminder.
+- Relationships, Mental Health, Emotional Health and Purpose paths, introduced over time and growable into main missions; Mind & Heart screen with mood, journal, gratitude, connections and guided breathing.
+- The Seven Sins with underlings, companions, Trials, daily timed attacks, damage and healing; 13 new achievements, several with titles.
+- Motivational quotes, villain taunts on giving up, timed missions that fail, custom time limits.
+- Photo proof, Hall of Proof with honour / how / sacrifice, sharing through the phone's share sheet, photos in backups.
+
+## v2 offline test build (2026-12-14)
+
+Built from the first offline test build (v1). The app was reorganised into modules, and Home was rebuilt to show only today's essentials.
+
+### Changed files
+
+- `index.html`: rewritten. Generated from `src/`.
+- `sw.js`: new cache name, caches the icons, falls back to the app when offline.
+- `manifest.webmanifest`: app id, start page, icons (v1 had none).
+- `README.txt`: replaced by `README.md`.
+
+### New files
+
+`icons/`, `src/`, `tools/build.py`, `tests/app.test.js`, `docs/ARCHITECTURE.md`, `CHANGELOG.md`.
+
+### Added
+
+- System Awakening onboarding (10 steps, runs once).
+- Main missions with sub-missions and steps, eight categories, primary mission, pause, replace and complete.
+- Daily, weekly, monthly, epic and boss challenges; custom challenges; auto-verified challenges.
+- Seven attributes, ranks, 15 achievements, titles, streaks, system log.
+- Reward rules: daily cap, cooldowns, per-activity limits, duplicate checks.
+- Finance: debts, net worth, credit and investment accounts, reachable analytics.
+- Health, learning, tasks and habits modules.
+- Backup import for v1 and v2 files, recovery copy, erase all.
+
+### Fixed
+
+- The day changed at 8 AM in the Philippines because dates used UTC. Dates now use the phone's local time.
+- The Analytics screen had no way to open it.
+- Custom missions could be given up to 500 EXP each. EXP now follows fixed rules.
+
+### Removed
+
+- Demo data on first run. New players start empty and set up through the Awakening. Existing v1 data is kept.
