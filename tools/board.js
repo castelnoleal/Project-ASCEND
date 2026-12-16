@@ -3,7 +3,8 @@
    keeps only the allowed public fields after checking their types and ranges, notes who has messages waiting for whom,
    and writes players.json, which the workflow publishes on the "data" branch for the app to read.
    Usage: node tools/board.js <previous players.json> <output players.json>
-   Needs GITHUB_TOKEN (the workflow's own token is enough: it only reads public gists) and OWNER. */
+   Needs OWNER. GITHUB_TOKEN is optional: public gists can be read without one (60 requests an hour);
+   a classic key with no scopes saved as the GIST_READ_TOKEN secret raises the limit. */
 const FIELDS = ['pid', 'name', 'level', 'rank', 'title', 'streak', 'weekMissions', 'familiar', 'board', 'updatedAt'];
 const RANKS = ['E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS', 'NATIONAL'];
 const PID = /^ASC-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/, GIST = /^[0-9a-f]{20,40}$/i, WEEK = /^\d{4}-W\d{2}$/;
@@ -29,8 +30,14 @@ function sanitize(gist, file, now, keepDays = 7) {
 }
 
 async function crawl({ fetch, token, owner, prev = {}, registry = 'ASCEND registry', file = 'ascend.json', now = Date.now() }) {
+  // The workflow's own token cannot read gists (GitHub returns 403 for it), so a 403 switches to reading without a token:
+  // public gists need none, at up to 60 requests an hour. A GIST_READ_TOKEN secret raises that to 5,000.
+  let auth = token || null;
   const api = async path => {
-    const r = await fetch('https://api.github.com' + path, { headers: { Accept: 'application/vnd.github+json', Authorization: token ? 'Bearer ' + token : undefined, 'User-Agent': 'ascend-board' } });
+    const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'ascend-board' };
+    if (auth) headers.Authorization = 'Bearer ' + auth;
+    let r = await fetch('https://api.github.com' + path, { headers });
+    if ((r.status === 403 || r.status === 401) && auth) { auth = null; delete headers.Authorization; r = await fetch('https://api.github.com' + path, { headers }); }
     if (r.status === 404) return null;
     if (!r.ok) throw new Error(`${path}: ${r.status}`);
     return r.json();

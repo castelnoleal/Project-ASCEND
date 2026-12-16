@@ -51,6 +51,6 @@ Money, accounts, transactions, health logs, journal text, mission names, the ema
 - **Delays.** A new player can be found by ID after the next board run (up to about 15 minutes; GitHub sometimes runs scheduled jobs late). Finding someone by `@name` works right away. Between allies, news arrives within a minute while the app is open.
 - **Everyone needs a GitHub account** and a key. Keys expire on the date the player picks; when one expires, Allies asks to link again.
 - **The board can be gamed.** `weekMissions` is reported by the phone. The board builder caps it (0 to 300) but cannot prove it.
-- **GitHub limits.** Each player can make 5,000 GitHub requests an hour, far more than the app uses. The board builder reads only pages that changed, which keeps it within the workflow's limit for a few hundred active players.
+- **GitHub limits.** Each player can make 5,000 GitHub requests an hour, far more than the app uses. The board builder reads only pages that changed. Without a key it can read 60 gists an hour, enough for a small group. For more players, create a classic key with no boxes ticked and save it in the repository as the Actions secret `GIST_READ_TOKEN`; that raises the limit to 5,000.
 - **Scheduled workflows pause** if the repository has no activity for 60 days. Re-enable it in the Actions tab.
 - **Blocking and reporting players** are not built yet. Names are limited to 24 characters but not filtered.
