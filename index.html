@@ -932,8 +932,6 @@ body.m-off .def2-art{opacity:.4}
 <nav class="nav" id="nav"></nav>
 <div id="sheetRoot"></div><div class="toasts" id="toasts"></div><div id="fx"></div>
 <noscript><p style="padding:20px">ASCEND needs JavaScript enabled.</p></noscript>
-<!-- Online play settings (optional). Copy config.example.js to config.js; without it ASCEND stays fully offline. -->
-<script src="config.js"></script>
 <script>
 /* ===== MODULE: core — utilities, dates, money, storage, migration ===== */
 'use strict';
@@ -1728,7 +1726,9 @@ A.ONLINE = {
   boardSize: 20,
   // The only fields that ever leave the phone. Finance, health, mind and journal data never do.
   publicFields: ['pid', 'name', 'level', 'rank', 'title', 'streak', 'weekMissions', 'familiar', 'board', 'updatedAt'],
-  sdk: '13.5.1'
+  // Online play runs entirely on GitHub: each player's public gist (a fork of the game's registry gist)
+  // holds their public profile and messages, and a GitHub Action in the game's repository builds the board.
+  github: { repo: 'castelnoleal/project-ascend', branch: 'data', registry: 'ASCEND registry', file: 'ascend.json', poll: 60, keepDays: 7 }
 };
 
 </script>
@@ -2527,7 +2527,7 @@ A.fresh = () => {
   const s = freshV4();
   s.familiar = null; s.memorial = [];
   s.online = { enabled: false, board: false, pid: null, uid: null, friends: [], requests: { in: [], out: [] }, coops: [], rallies: { received: [], sent: {} },
-    outbox: [], lastSync: null, seen: {} };
+    outbox: [], lastSync: null, seen: {}, gist: null, login: null };
   Object.assign(s.settings, { clickSound: true });
   return s;
 };
@@ -2659,6 +2659,7 @@ E.makePid = () => {
 };
 E.validPid = p => new RegExp(`^${O.idPrefix}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$`).test(String(p || '').toUpperCase().trim());
 E.normPid = p => String(p || '').toUpperCase().replace(/\s+/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V').trim();
+E.isGhName = v => /^@[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(String(v || '').trim());
 E.ensurePid = () => { const o = S().online; if (!o.pid) o.pid = E.makePid(); return o.pid; };
 E.weekMissions = () => { const wk = A.weekKey(); return S().rewards.filter(r => (r.src === 'challenge' || r.src === 'coop') && A.weekKey(A.parseDay(r.day)) === wk).length; };
 // The ONLY data that ever leaves the phone, and only when online play is switched on.
@@ -2685,7 +2686,7 @@ E.rallyReceive = r => {
   const o = S().online; if (!r || !r.id || o.rallies.received.some(x => x.id === r.id)) return false;
   if (!E.friend(r.from)) return false;
   o.rallies.received.push({ id: r.id, from: r.from, name: String(r.name || 'A friend').slice(0, 24), at: r.at || A.iso(), used: null });
-  if (o.rallies.received.length > 60) o.rallies.received.splice(0, o.rallies.received.length - 60);
+  if (o.rallies.received.length > 300) o.rallies.received.splice(0, o.rallies.received.length - 300);
   return true;
 };
 E.ralliesUsedToday = () => S().online.rallies.received.filter(x => x.used === A.today()).length;
@@ -2770,11 +2771,11 @@ E.sweepExpired = () => { E.coopSweep(); return sweepV4(); };
 <script>
 /* ===== MODULE: net v5 — online play when the phone is connected =====
    Offline-first: everything works without the internet. When you switch online play on and the phone is connected,
-   ASCEND signs in with your project's online service, publishes a small public profile (A.ONLINE.publicFields only),
-   delivers friend requests, rallies and co-op missions through a per-player inbox, and reads the leaderboard.
-   Actions taken offline wait in an outbox and are sent when the connection returns.
-   Supabase is not used. The live adapter is Firebase (Authentication + Cloud Firestore), loaded from Google's CDN
-   only when online play is on; the memory adapter runs the same flows in tests. See docs/ONLINE.md. */
+   ASCEND links the player's GitHub account, publishes a small public profile (A.ONLINE.publicFields only) in a public
+   gist, delivers friend requests, rallies and co-op missions as messages in that gist, and reads the board that a
+   GitHub Action builds. Actions taken offline wait in an outbox and are sent when the connection returns.
+   Everything runs on GitHub (no Supabase, no other service). The memory adapter runs the same flows in tests.
+   See docs/ONLINE.md. */
 (() => {
 const O = A.ONLINE;
 const net = A.net = { adapter: null, status: 'off', error: '', board: [], boardAt: null, unlisten: null, adapters: {}, busy: false };
@@ -2782,26 +2783,17 @@ const st = () => A.state, on = () => st().online;
 const say = (msg, kind) => { if (A.ui && A.ui.toast) A.ui.toast(msg, kind); };
 const refresh = () => { if (A.ui && A.ui.refresh && A.ui.current && ['social', 'board', 'home', 'familiar'].includes(A.ui.current.name)) A.ui.refresh(); };
 
-/* ---------- configuration: a file next to index.html (config.js) or settings saved on this phone ---------- */
-net.CFG_KEY = 'ascend.netconfig';
-net.config = () => {
-  if (window.ASCEND_ONLINE && window.ASCEND_ONLINE.apiKey) return window.ASCEND_ONLINE;
-  try { const c = JSON.parse(localStorage.getItem(net.CFG_KEY) || 'null'); return c && c.apiKey && c.projectId ? c : null; } catch (e) { return null; }
-};
-// Accepts the config object Firebase shows in its console (JSON or the JavaScript snippet). Only known keys are kept.
-net.saveConfig = text => {
-  const KEYS = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
-  let obj = null; const t = String(text || '').trim();
-  try { obj = JSON.parse(t); } catch (e) {
-    obj = {}; for (const k of KEYS) { const m = t.match(new RegExp(k + '\\s*:\\s*["\\\']([^"\\\']+)["\\\']')); if (m) obj[k] = m[1]; }
-  }
-  const out = {}; for (const k of KEYS) if (obj && typeof obj[k] === 'string' && obj[k].length < 200) out[k] = obj[k];
-  if (!out.apiKey || !out.projectId) return false;
-  try { localStorage.setItem(net.CFG_KEY, JSON.stringify(out)); } catch (e) { return false; }
-  return true;
-};
-net.clearConfig = () => { try { localStorage.removeItem(net.CFG_KEY); } catch (e) {} };
-net.pick = () => window.ASCEND_NET_ADAPTER || (net.config() ? 'firebase' : null);
+/* ---------- configuration: the game's GitHub repository, and the player's GitHub key kept only on this phone ---------- */
+net.TOKEN_KEY = 'ascend.ghtoken';
+net.config = () => Object.assign({}, O.github, window.ASCEND_ONLINE && window.ASCEND_ONLINE.repo ? window.ASCEND_ONLINE : {});
+net.token = () => { try { return localStorage.getItem(net.TOKEN_KEY) || ''; } catch (e) { return ''; } };
+// A classic key with only the "gist" scope (ghp_...) or a fine-grained key with Gists access (github_pat_...).
+net.validToken = t => /^(ghp_[A-Za-z0-9]{30,60}|github_pat_[A-Za-z0-9_]{40,120})$/.test(String(t || '').trim());
+net.saveToken = t => { t = String(t || '').trim(); if (!net.validToken(t)) return false; try { localStorage.setItem(net.TOKEN_KEY, t); } catch (e) { return false; } net.adapter = null; return true; };
+net.clearToken = () => { try { localStorage.removeItem(net.TOKEN_KEY); } catch (e) {} net.adapter = null; };
+net.linked = () => !!net.token() || !!window.ASCEND_NET_ADAPTER;
+net.pick = () => window.ASCEND_NET_ADAPTER || (net.token() ? 'github' : null);
+net.pollNow = () => net.adapter && net.adapter.pollNow ? net.adapter.pollNow() : Promise.resolve();
 
 /* ---------- lifecycle ---------- */
 net.start = async () => {
@@ -2867,10 +2859,11 @@ net.receive = async (msg, id) => {
     case 'friendRemove': E.removeFriend(msg.from); break;
     case 'rally': if (E.rallyReceive({ id: msg.rid || id, from: msg.from, name, at: msg.at })) say(`${name} rallied you. Your next mission hits harder.`, 'gold'); break;
     case 'coop': { const k = E.coopReceive({ id: msg.cid, tpl: msg.tpl, deadline: msg.deadline, from: msg.from }); if (k) say(`${name} started a co-op mission with you: ${k.title}`, 'gold'); break; }
-    case 'coopPart': { const r = E.coopPartner(msg.cid, msg.at); if (r && r.granted > 0) { say(`Co-op mission done together · +${r.granted} EXP`, 'gold'); if (A.ui) A.ui.events(r.events); } break; }
+    case 'coopPart': { const kk = o.coops.find(x => x.id === msg.cid); if (!kk || kk.partner.uid !== msg.from) break; // only the real partner can finish their part
+      const r = E.coopPartner(msg.cid, msg.at); if (r && r.granted > 0) { say(`Co-op mission done together · +${r.granted} EXP`, 'gold'); if (A.ui) A.ui.events(r.events); } break; }
     default: break;
   }
-  o.seen[id] = 1; const ks = Object.keys(o.seen); if (ks.length > 300) ks.slice(0, ks.length - 300).forEach(k => delete o.seen[k]);
+  o.seen[id] = 1; const ks = Object.keys(o.seen); if (ks.length > 3000) ks.slice(0, ks.length - 3000).forEach(k => delete o.seen[k]);
   A.save();
   try { await net.adapter.ack(o.uid, id); } catch (e) {}
   refresh();
@@ -2879,6 +2872,8 @@ net.receive = async (msg, id) => {
 /* ---------- actions the screens call ---------- */
 net.find = async pid => {
   if (!net.online()) throw new Error('offline');
+  const raw = String(pid || '').trim();
+  if (E.isGhName(raw)) { if (!net.adapter.lookupUser) throw new Error('invalid'); return net.adapter.lookupUser(raw.replace(/^@/, '')); }
   const p = E.normPid(pid); if (!E.validPid(p)) throw new Error('invalid');
   return net.adapter.lookup(p);
 };
@@ -2928,37 +2923,119 @@ net.adapters.memory = async () => {
   };
 };
 
-/* ---------- adapter: Firebase (Authentication + Cloud Firestore). Rules: firestore.rules ---------- */
-net.adapters.firebase = async cfg => {
-  if (!cfg) throw new Error('Online play is not set up yet');
-  const v = O.sdk, base = `https://www.gstatic.com/firebasejs/${v}/`;
-  const [appM, authM, fsM] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
-  const app = appM.getApps().length ? appM.getApp() : appM.initializeApp(cfg);
-  const auth = authM.getAuth(app), db = fsM.getFirestore(app);
-  const { doc, getDoc, setDoc, runTransaction, collection, addDoc, deleteDoc, onSnapshot, query, where, orderBy, limit, getDocs, serverTimestamp, documentId } = fsM;
-  return { name: 'firebase',
+/* ---------- adapter: GitHub (public gists + the board the game's GitHub Action builds) ----------
+   - The game owner's first connection creates the registry gist (description "ASCEND registry"); it is also the owner's player gist.
+   - Every other player's gist is a fork of the registry, so anyone can list all players from GitHub without a server.
+   - A player's gist holds { v, login, profile, out }: the public profile and messages to other players (kept 7 days).
+   - Who sent a message is the gist it sits in, so nobody can send in someone else's name.
+   - tools/board.js, run by .github/workflows/board.yml every 15 minutes, publishes players.json on the "data" branch. */
+const GH = 'https://api.github.com';
+const cleanProfile = (p, extra) => { const out = {}; for (const k of O.publicFields) if (p && p[k] !== undefined) out[k] = p[k]; return Object.assign(out, extra || {}); };
+net.adapters.github = async cfg => {
+  const tok = net.token(); if (!tok) throw new Error('Link your GitHub account first.');
+  const owner = cfg.repo.split('/')[0], etags = {}, cache = {};
+  const api = async (path, opt = {}) => {
+    const h = { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + tok, 'X-GitHub-Api-Version': '2022-11-28' };
+    if (opt.body) h['Content-Type'] = 'application/json';
+    if (opt.etag && etags[path]) h['If-None-Match'] = etags[path];
+    const res = await fetch(GH + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: 'no-store' });
+    if (res.status === 304) return cache[path];
+    if (res.status === 401) throw new Error('GitHub did not accept your key. Link your account again.');
+    if (res.status === 403 || res.status === 429) throw new Error('GitHub is limiting requests or the key lacks gist access. Try again later.');
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error('GitHub error ' + res.status);
+    const data = res.status === 204 ? {} : await res.json();
+    if (opt.etag) { const e = res.headers.get('ETag'); if (e) { etags[path] = e; cache[path] = data; } }
+    return data;
+  };
+  const readDoc = g => { try { const f = g && g.files && g.files[cfg.file]; if (!f || f.truncated || typeof f.content !== 'string' || f.content.length > 200000) return null; const d = JSON.parse(f.content); return d && typeof d === 'object' ? d : null; } catch (e) { return null; } };
+  let me = null, reg = null, index = null, indexAt = 0, stopPoll = null, polling = null;
+  const mine = { v: 1, login: '', profile: null, out: [] };
+  const isPlayerGist = g => !!(g && reg && (g.id === reg || (g.fork_of && g.fork_of.id === reg)));
+  const findRegistry = async () => {
+    if (reg) return reg;
+    const list = await api(`/users/${encodeURIComponent(owner)}/gists?per_page=100`) || [];
+    const g = list.find(x => x.description === cfg.registry && x.files && x.files[cfg.file]); reg = g ? g.id : null; return reg;
+  };
+  const loadIndex = async force => {
+    if (!force && index && Date.now() - indexAt < 60e3) return index;
+    try { const r = await fetch(`https://raw.githubusercontent.com/${cfg.repo}/${cfg.branch}/players.json?t=${Math.floor(Date.now() / 60e3)}`, { cache: 'no-store' }); index = r.ok ? await r.json() : { players: [] }; }
+    catch (e) { index = index || { players: [] }; }
+    if (!index || !Array.isArray(index.players)) index = { players: [] };
+    indexAt = Date.now(); return index;
+  };
+  const write = async () => {
+    const cut = A.now().getTime() - cfg.keepDays * 864e5;
+    mine.out = mine.out.filter(m => Date.parse(m.at) > cut).slice(-150);
+    await api(`/gists/${me.uid}`, { method: 'PATCH', body: { files: { [cfg.file]: { content: JSON.stringify(mine) } } } });
+  };
+  const pollOnce = async (uid, force) => {
+    const o = on(), ix = await loadIndex(force);
+    const who = new Set([...o.friends.map(f => f.uid), ...o.requests.out.map(r => r.uid), ...o.coops.filter(k => k.status === 'open').map(k => k.partner.uid)]);
+    ix.players.forEach(p => { if (Array.isArray(p.pending) && p.pending.includes(uid)) who.add(p.uid); });
+    who.delete(uid);
+    for (const id of who) {
+      if (!/^[0-9a-f]{20,40}$/i.test(String(id))) continue;
+      const g = await api(`/gists/${id}`, { etag: true }); if (!isPlayerGist(g)) continue;
+      const d = readDoc(g); if (!d || !Array.isArray(d.out)) continue;
+      for (const m of d.out) if (m && m.to === uid && typeof m.id === 'string' && typeof m.type === 'string') await net.receive(Object.assign({}, m, { from: id }), id + ':' + m.id);
+    }
+  };
+  return { name: 'github',
     init: async () => {
-      if (!auth.currentUser) await new Promise(res => { const u = authM.onAuthStateChanged(auth, () => { u(); res(); }); });
-      if (!auth.currentUser) await authM.signInAnonymously(auth);
-      return { uid: auth.currentUser.uid };
+      if (me) return me;
+      const u = await api('/user'); if (!u || !u.login) throw new Error('GitHub did not accept your key. Link your account again.');
+      const isOwner = u.login.toLowerCase() === owner.toLowerCase();
+      await findRegistry(); let gid = null, fresh = false;
+      if (!reg) {
+        if (!isOwner) throw new Error('Online play opens after the game owner connects for the first time. Try again later.');
+        mine.login = u.login;
+        const g = await api('/gists', { method: 'POST', body: { description: cfg.registry, public: true, files: { [cfg.file]: { content: JSON.stringify(mine) } } } });
+        if (!g || !g.id) throw new Error('Could not create the player registry on GitHub.');
+        reg = gid = g.id; fresh = true;
+      } else if (isOwner) gid = reg;
+      else {
+        const saved = on().gist;
+        if (saved) { const g = await api(`/gists/${saved}`); if (isPlayerGist(g) && g.owner && g.owner.login === u.login) gid = saved; }
+        if (!gid) {
+          const list = await api('/gists?per_page=100') || [];
+          for (const x of list) if (x.files && x.files[cfg.file]) { const g = await api(`/gists/${x.id}`); if (isPlayerGist(g)) { gid = x.id; break; } }
+        }
+        if (!gid) { const f = await api(`/gists/${reg}/forks`, { method: 'POST' }); if (!f || !f.id) throw new Error('Could not create your player page on GitHub.'); gid = f.id; fresh = true; }
+      }
+      me = { uid: gid, login: u.login }; mine.login = u.login;
+      if (!fresh) { const d = readDoc(await api(`/gists/${gid}`)); if (d && d.login === u.login && Array.isArray(d.out)) mine.out = d.out.filter(m => m && typeof m.id === 'string'); }
+      if (fresh && gid !== reg) await write(); // a new fork starts as a copy of the owner's page: clear it straight away
+      on().gist = gid; on().login = u.login;
+      return me;
     },
-    claimPid: async (pid, uid) => runTransaction(db, async tx => {
-      const ref = doc(db, 'pids', pid), cur = await tx.get(ref);
-      if (cur.exists()) return cur.data().uid === uid;
-      tx.set(ref, { uid }); return true;
-    }),
-    putProfile: async (uid, p) => setDoc(doc(db, 'players', uid), Object.assign({}, p, { week: A.weekKey(), ts: serverTimestamp() })),
-    lookup: async pid => {
-      const ref = await getDoc(doc(db, 'pids', pid)); if (!ref.exists()) return null;
-      const uid = ref.data().uid, pl = await getDoc(doc(db, 'players', uid)); return pl.exists() ? Object.assign({ uid }, pl.data()) : null;
+    claimPid: async (pid, uid) => !(await loadIndex()).players.some(p => p.pid === pid && p.uid !== uid),
+    putProfile: async (uid, p) => { mine.profile = Object.assign(cleanProfile(p), { week: A.weekKey() }); await write(); },
+    lookup: async pid => { const p = (await loadIndex(true)).players.find(x => x.pid === pid); return p ? cleanProfile(p, { uid: p.uid, week: p.week }) : null; },
+    lookupUser: async login => {
+      const list = await api(`/users/${encodeURIComponent(login)}/gists?per_page=100`); if (!list) return null;
+      for (const x of list) if (x.files && x.files[cfg.file]) { const g = await api(`/gists/${x.id}`); if (isPlayerGist(g)) { const d = readDoc(g); if (d && d.profile) return cleanProfile(d.profile, { uid: g.id, week: d.profile.week }); } }
+      return null;
     },
-    send: async (to, msg) => addDoc(collection(db, 'inbox', to, 'msgs'), Object.assign({}, msg, { from: auth.currentUser.uid, at: A.iso(), ts: serverTimestamp() })),
-    listen: (uid, fn) => onSnapshot(collection(db, 'inbox', uid, 'msgs'), snap => snap.docChanges().forEach(ch => { if (ch.type === 'added') fn(ch.doc.data(), ch.doc.id); })),
-    ack: async (uid, id) => deleteDoc(doc(db, 'inbox', uid, 'msgs', id)),
-    board: async (week, n) => (await getDocs(query(collection(db, 'players'), where('board', '==', true), where('week', '==', week), orderBy('weekMissions', 'desc'), limit(n)))).docs.map(d => Object.assign({ uid: d.id }, d.data())),
+    send: async (to, msg) => { mine.out.push(Object.assign({}, msg, { id: A.uid(), to, at: A.iso() })); await write(); },
+    listen: uid => {
+      let stop = false, t = null;
+      const tick = async () => { if (stop) return; polling = pollOnce(uid).catch(e => { net.error = String((e && e.message) || e).slice(0, 160); }); await polling; if (!stop) t = setTimeout(tick, cfg.poll * 1000); };
+      t = setTimeout(tick, 0);
+      stopPoll = () => { stop = true; clearTimeout(t); };
+      return stopPoll;
+    },
+    pollNow: async () => { if (polling) await polling; if (me) await pollOnce(me.uid, true); },
+    ack: async () => {},
+    board: async (week, n) => (await loadIndex(true)).players.filter(p => p.board && p.week === week).map(p => cleanProfile(p, { uid: p.uid, week: p.week }))
+      .sort((a, b) => b.weekMissions - a.weekMissions).slice(0, n),
     profiles: async uids => {
       const out = [];
-      for (let i = 0; i < uids.length; i += 10) { const q = query(collection(db, 'players'), where(documentId(), 'in', uids.slice(i, i + 10))); (await getDocs(q)).docs.forEach(d => out.push(Object.assign({ uid: d.id }, d.data()))); }
+      for (const u of uids) {
+        if (me && u === me.uid) { if (mine.profile) out.push(cleanProfile(mine.profile, { uid: u, week: mine.profile.week })); continue; }
+        const g = await api(`/gists/${u}`, { etag: true }); if (!isPlayerGist(g)) continue;
+        const d = readDoc(g); if (d && d.profile) out.push(cleanProfile(d.profile, { uid: u, week: d.profile.week }));
+      }
       return out;
     }
   };
@@ -4648,7 +4725,7 @@ const howItWorks = () => `<section class="card"><div class="card-head"><h2>How i
 const memorial = () => { const m = S().memorial; return m.length ? `<section class="card"><div class="card-head"><h2>Remembered</h2></div><div class="list">${m.map(x => `<div class="item"><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${esc((A.FAMILIAR.species[x.species] || {}).kind || '')} · ${esc(x.stage)} · ${esc(A.fmtDay(x.from || x.to))} to ${esc(A.fmtDay(x.to))}</div></div></div>`).join('')}</div></section>` : ''; };
 
 /* ---------- ALLIES: online play ---------- */
-const NET_TEXT = { off: 'Online play is off', offline: 'No connection. Actions wait and send later.', unconfigured: 'Online service not set up yet', connecting: 'Connecting…', online: 'Online', error: 'Could not connect' };
+const NET_TEXT = { off: 'Online play is off', offline: 'No connection. Actions wait and send later.', unconfigured: 'GitHub account not linked yet', connecting: 'Connecting…', online: 'Online', error: 'Could not connect' };
 V.social = () => {
   const s = S(), o = s.online, n = A.net, stt = n ? n.status : 'off';
   const privacy = `<div class="priv"><div>${I('check', 14)}<span>Shared: your ID, player name, level, rank, title, streak, missions this week and your familiar's kind.</span></div>
@@ -4659,12 +4736,13 @@ V.social = () => {
   const ready = E.rallyReady(), ins = o.requests.in, outs = o.requests.out, coops = o.coops.filter(k => k.status === 'open');
   return `<div class="stack">
   <section class="card"><div class="row between"><span class="row small"><i class="net-dot ${esc(stt)}"></i>${esc(NET_TEXT[stt] || stt)}</span><button class="btn sm ghost" type="button" onclick="ASC.act.netOff()">Turn off</button></div>
+    ${o.login && stt !== 'unconfigured' ? `<div class="row between tiny dim" style="margin-top:6px"><span>GitHub: @${esc(o.login)}</span><span><button class="link" type="button" onclick="ASC.act.netCheck()">Check now</button> · <button class="link" type="button" onclick="ASC.act.ghUnlink()">Unlink</button></span></div>` : ''}
     ${stt === 'error' ? `<p class="tiny red" style="margin-top:6px">${esc(n.error)}</p><button class="btn sm" style="margin-top:8px" onclick="ASC.act.netRetry()">Try again</button>` : ''}
     ${stt === 'unconfigured' ? setupCard() : ''}
     <div style="margin-top:12px"><div class="eyebrow">Your ID</div><div class="row between" style="margin-top:4px"><span class="pid">${esc(o.pid || E.ensurePid())}</span><button class="btn sm" type="button" onclick="ASC.act.copyPid()">${I('share', 15)} Copy</button></div>
-    <p class="tiny dim" style="margin-top:4px">Share it with friends so they can add you.</p></div></section>
+    <p class="tiny dim" style="margin-top:4px">Share it with friends so they can add you. New players show up within about 15 minutes; friends can also add you by your GitHub name.</p></div></section>
   ${ready ? `<div class="sys"><span class="tag">RALLY</span><span class="grow">${esc(ready.name)} cheered you on. Your next mission against a Sin deals ${Math.round(A.ONLINE.rallyDmg * 100)}% more damage.</span></div>` : ''}
-  <section class="card"><div class="card-head"><h2>Add a friend</h2></div><div class="row"><input id="addPid" class="grow mono" maxlength="14" placeholder="ASC-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button class="btn primary" type="button" onclick="ASC.act.addFriend()">Add</button></div></section>
+  <section class="card"><div class="card-head"><h2>Add a friend</h2></div><div class="row"><input id="addPid" class="grow mono" maxlength="40" placeholder="ASC-XXXX-XXXX or @github-name" autocomplete="off" autocapitalize="characters"><button class="btn primary" type="button" onclick="ASC.act.addFriend()">Add</button></div></section>
   ${ins.length ? `<section class="card"><div class="card-head"><h2>Requests</h2><span class="pill gold">${ins.length}</span></div><div class="list">${ins.map(r => `<div class="item"><span class="ally-av">${initial(r.name)}</span><div class="grow"><div class="t">${esc(r.name)}</div><div class="s">LV ${esc(r.level || 1)} · ${esc(r.pid || '')}</div></div><button class="btn sm" onclick="ASC.act.declineFriend('${esc(r.uid)}')">Decline</button><button class="btn sm primary" onclick="ASC.act.acceptFriend('${esc(r.uid)}')">Accept</button></div>`).join('')}</div></section>` : ''}
   <section class="card"><div class="card-head"><h2>Friends</h2><span class="tiny dim">${o.friends.length}</span></div><div class="list">${o.friends.map(f => `<div class="item"><span class="ally-av">${initial(f.name)}</span><div class="grow" onclick="ASC.act.friendMenu('${esc(f.uid)}')"><div class="t">${esc(f.name)}</div><div class="s">LV ${esc(f.level || 1)} · ${esc(f.pid || '')}</div></div>
       <button class="btn sm" ${E.canRally(f.uid) ? '' : 'disabled'} onclick="ASC.act.rally('${esc(f.uid)}')">${E.canRally(f.uid) ? 'Rally' : 'Rallied'}</button><button class="btn sm primary" ${E.coopOpen().length < A.ONLINE.coopOpen ? '' : 'disabled'} onclick="ASC.act.coopPick('${esc(f.uid)}')">Co-op</button></div>`).join('')
@@ -4675,10 +4753,14 @@ V.social = () => {
     <button class="link" style="margin-top:6px" onclick="ASC.ui.go('board')">People to learn from this week ${I('chev', 14)}</button></section>
   <section class="card"><div class="card-head"><h2>What is shared</h2></div>${privacy}</section></div>`;
 };
-const setupCard = () => `<div style="margin-top:12px"><p class="small muted">This copy of ASCEND has no online service yet. The project owner creates a free Firebase project and pastes its web config here, or adds config.js next to index.html. See docs/ONLINE.md.</p>
-  <div class="field" style="margin-top:8px"><label for="netCfg">Firebase web config</label><textarea id="netCfg" class="cfg" placeholder='{ "apiKey": "…", "projectId": "…", "appId": "…" }'></textarea></div>
-  <button class="btn sm primary" type="button" onclick="ASC.act.netConfig()">Save and connect</button></div>`;
-
+const setupCard = () => `<div style="margin-top:12px"><p class="small"><b>Link your GitHub account.</b> Online play runs on GitHub, so each player needs a free GitHub account.</p>
+  <ol class="small muted" style="margin:8px 0 0 18px;padding:0;display:grid;gap:4px">
+    <li>Sign in to GitHub, or create a free account.</li>
+    <li><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=ASCEND%20online%20play" target="_blank" rel="noopener">Create a key</a> with only the <b>gist</b> box ticked. Pick an expiry date you like, then tap Generate.</li>
+    <li>Copy the key (it starts with ghp_) and paste it here.</li></ol>
+  <div class="field" style="margin-top:8px"><label for="ghTok">GitHub key</label><input id="ghTok" class="mono" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…"></div>
+  <button class="btn sm primary" type="button" onclick="ASC.act.ghLink()">Link and connect</button>
+  <p class="tiny dim" style="margin-top:8px">The key can only edit your gists. It stays on this phone, is never shared and is not included in backups. Your public profile and the messages you send to allies are stored in a public gist on your GitHub account.</p></div>`;
 /* ---------- the weekly board: people to learn from, not a race ---------- */
 V.board = arg => {
   const n = A.net, scope = arg === 'friends' ? 'friends' : 'all', me = S().online.uid;
@@ -4977,7 +5059,7 @@ act.importData = e => {
   r.readAsText(file);
 };
 act.resetAll = () => { if (!U.confirm('Erase all ASCEND data on this device? Export a backup first if you might need it.')) return; if (!U.confirm('This cannot be undone. Erase everything?')) return;
-  try { localStorage.removeItem(A.KEY); localStorage.removeItem(A.KEY_PREV); localStorage.removeItem(A.KEY_V1); } catch (e) {}
+  try { localStorage.removeItem(A.KEY); localStorage.removeItem(A.KEY_PREV); localStorage.removeItem(A.KEY_V1); localStorage.removeItem('ascend.ghtoken'); localStorage.removeItem('ascend.netconfig'); } catch (e) {}
   A.state = A.normalize(A.fresh()); location.hash = ''; A.onboarding.start(); };
 
 /* ---------- finance ---------- */
@@ -5531,7 +5613,7 @@ act.famPet = btn => {
 };
 
 /* ---------- online play ---------- */
-const WHY = { notfound: 'No player has that ID.', self: 'That is your own ID.', already: 'You are already friends.', invalid: 'IDs look like ASC-XXXX-XXXX.', offline: 'You are offline. Try again when connected.' };
+const WHY = { notfound: 'No player found. A new player shows up within about 15 minutes, or try their @github-name.', self: 'That is your own ID.', already: 'You are already friends.', invalid: 'Enter an ID like ASC-XXXX-XXXX or a GitHub name like @name.', offline: 'You are offline. Try again when connected.' };
 act.netOn = () => {
   const o = S().online; o.enabled = true; E.ensurePid(); A.save(); U.refresh();
   if (net()) net().start().then(() => U.refresh());
@@ -5541,10 +5623,15 @@ act.netOff = () => {
   const o = S().online; o.enabled = false; if (net()) net().stop(); A.save(); U.refresh();
 };
 act.netRetry = () => { if (net()) net().start().then(() => U.refresh()); };
-act.netConfig = () => {
-  if (!net() || !net().saveConfig(U.val('netCfg'))) return U.toast('That does not look like a Firebase web config. It needs at least apiKey and projectId.', 'warn');
-  U.toast('Saved. Connecting…'); net().adapter = null; net().start().then(() => U.refresh());
+act.ghLink = () => {
+  if (!net() || !net().saveToken(U.val('ghTok'))) return U.toast('That does not look like a GitHub key. It starts with ghp_ or github_pat_.', 'warn');
+  U.toast('Linked. Connecting…'); net().start().then(() => U.refresh());
 };
+act.ghUnlink = () => {
+  if (!U.confirm('Unlink GitHub from this phone? Your friends stay saved here. Your public gist stays on GitHub until you delete it there.')) return;
+  if (net()) { net().stop(); net().clearToken(); net().status = 'unconfigured'; } S().online.login = null; A.save(); U.refresh();
+};
+act.netCheck = () => { if (!net()) return; U.toast('Checking…'); net().pollNow().then(() => U.refresh(), () => U.refresh()); };
 act.copyPid = () => {
   const p = S().online.pid || E.ensurePid();
   const done = () => U.toast('ID copied: ' + p);
@@ -5553,7 +5640,7 @@ act.copyPid = () => {
 };
 act.addFriend = async () => {
   const v = U.val('addPid'); if (!v) return U.toast('Enter a friend\'s ID.', 'warn');
-  if (!E.validPid(E.normPid(v))) return U.toast(WHY.invalid, 'warn');
+  if (!E.validPid(E.normPid(v)) && !E.isGhName(v)) return U.toast(WHY.invalid, 'warn');
   try {
     const r = await net().requestFriend(v); A.save();
     if (!r.ok) return U.toast(WHY[r.why] || 'Could not add that player.', 'warn');

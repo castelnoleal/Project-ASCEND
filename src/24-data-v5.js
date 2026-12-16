@@ -80,5 +80,7 @@ A.ONLINE = {
   boardSize: 20,
   // The only fields that ever leave the phone. Finance, health, mind and journal data never do.
   publicFields: ['pid', 'name', 'level', 'rank', 'title', 'streak', 'weekMissions', 'familiar', 'board', 'updatedAt'],
-  sdk: '13.5.1'
+  // Online play runs entirely on GitHub: each player's public gist (a fork of the game's registry gist)
+  // holds their public profile and messages, and a GitHub Action in the game's repository builds the board.
+  github: { repo: 'castelnoleal/project-ascend', branch: 'data', registry: 'ASCEND registry', file: 'ascend.json', poll: 60, keepDays: 7 }
 };

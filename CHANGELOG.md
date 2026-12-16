@@ -6,19 +6,23 @@ Fixes, a simpler home, the familiar, Sin identities, cinematic scenes, new sound
 
 ### New files
 
-`src/24-data-v5.js`, `src/37-engine-v5.js`, `src/39-net-v5.js`, `src/46b-sound-v5.js`, `src/49-art-v5.js`, `src/57-screens-v5.js`, `src/69-actions-v5.js`, `src/74-v5-late.js`, `tests/v5.test.js`, `docs/ONLINE.md`, `docs/AUDIT-v5.md`, `config.example.js`, `firestore.rules`, `firestore.indexes.json`, `firebase.json`, `.github/workflows/pages.yml`, `.gitignore`.
+`src/24-data-v5.js`, `src/37-engine-v5.js`, `src/39-net-v5.js`, `src/46b-sound-v5.js`, `src/49-art-v5.js`, `src/57-screens-v5.js`, `src/69-actions-v5.js`, `src/74-v5-late.js`, `tests/v5.test.js`, `tools/board.js`, `docs/ONLINE.md`, `docs/AUDIT-v5.md`, `.github/workflows/pages.yml`, `.github/workflows/board.yml`, `.gitignore`.
 
 ### Changed files
 
-`src/00-head.html` (v5 styles, layout fix, optional config.js), `src/10-core.js` (version 5.0.0-test), `sw.js` (cache v5-0), `tests/app.test.js` (new home checks, v5 suite), `tests/story.test.js` (allows the Firebase CDN address), `README.md`, `docs/ARCHITECTURE.md`.
+`src/00-head.html` (v5 styles, layout fix), `src/10-core.js` (version 5.0.0-test), `sw.js` (cache v5-0), `tests/app.test.js` (new home checks, v5 suite), `tests/story.test.js` (allows the GitHub addresses), `src/65-actions.js` (Erase all also removes the GitHub key), `README.md`, `docs/ARCHITECTURE.md`.
 
 ### Fixed
 
-Cut-off buttons in lists; overflowing two-column grids; block elements inside buttons; doubled scene sounds. Details in `docs/AUDIT-v5.md`.
+Cut-off buttons in lists; overflowing two-column grids; block elements inside buttons; doubled scene sounds; a familiar revival counted twice.
+
+### Online play runs on GitHub only
+
+Players link a GitHub account with a gist-only key. Profiles and messages live in public gists that fork the owner's registry gist, and a GitHub Action builds the board. Firebase was dropped. Details in `docs/AUDIT-v5.md`.
 
 ### Not done
 
-Live Firebase testing, account linking, blocking and reporting, a cheat-proof board, visual and audio checks on a phone.
+A first run against the real GitHub API, blocking and reporting, a cheat-proof board, visual and audio checks on a phone.
 
 ## v4.0 offline test build (2026-12-16)
 

@@ -10,7 +10,7 @@ A.fresh = () => {
   const s = freshV4();
   s.familiar = null; s.memorial = [];
   s.online = { enabled: false, board: false, pid: null, uid: null, friends: [], requests: { in: [], out: [] }, coops: [], rallies: { received: [], sent: {} },
-    outbox: [], lastSync: null, seen: {} };
+    outbox: [], lastSync: null, seen: {}, gist: null, login: null };
   Object.assign(s.settings, { clickSound: true });
   return s;
 };
@@ -142,6 +142,7 @@ E.makePid = () => {
 };
 E.validPid = p => new RegExp(`^${O.idPrefix}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$`).test(String(p || '').toUpperCase().trim());
 E.normPid = p => String(p || '').toUpperCase().replace(/\s+/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V').trim();
+E.isGhName = v => /^@[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(String(v || '').trim());
 E.ensurePid = () => { const o = S().online; if (!o.pid) o.pid = E.makePid(); return o.pid; };
 E.weekMissions = () => { const wk = A.weekKey(); return S().rewards.filter(r => (r.src === 'challenge' || r.src === 'coop') && A.weekKey(A.parseDay(r.day)) === wk).length; };
 // The ONLY data that ever leaves the phone, and only when online play is switched on.
@@ -168,7 +169,7 @@ E.rallyReceive = r => {
   const o = S().online; if (!r || !r.id || o.rallies.received.some(x => x.id === r.id)) return false;
   if (!E.friend(r.from)) return false;
   o.rallies.received.push({ id: r.id, from: r.from, name: String(r.name || 'A friend').slice(0, 24), at: r.at || A.iso(), used: null });
-  if (o.rallies.received.length > 60) o.rallies.received.splice(0, o.rallies.received.length - 60);
+  if (o.rallies.received.length > 300) o.rallies.received.splice(0, o.rallies.received.length - 300);
   return true;
 };
 E.ralliesUsedToday = () => S().online.rallies.received.filter(x => x.used === A.today()).length;

@@ -132,7 +132,7 @@ act.importData = e => {
   r.readAsText(file);
 };
 act.resetAll = () => { if (!U.confirm('Erase all ASCEND data on this device? Export a backup first if you might need it.')) return; if (!U.confirm('This cannot be undone. Erase everything?')) return;
-  try { localStorage.removeItem(A.KEY); localStorage.removeItem(A.KEY_PREV); localStorage.removeItem(A.KEY_V1); } catch (e) {}
+  try { localStorage.removeItem(A.KEY); localStorage.removeItem(A.KEY_PREV); localStorage.removeItem(A.KEY_V1); localStorage.removeItem('ascend.ghtoken'); localStorage.removeItem('ascend.netconfig'); } catch (e) {}
   A.state = A.normalize(A.fresh()); location.hash = ''; A.onboarding.start(); };
 
 /* ---------- finance ---------- */

@@ -1,0 +1,40 @@
+# Builds the online board and the "who has messages waiting" list every 15 minutes, using only GitHub.
+# It reads the players' public gists and publishes players.json on the "data" branch, which the app reads.
+name: Online board
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: board
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Read the last board
+        run: |
+          if git fetch -q origin data 2>/dev/null; then git show FETCH_HEAD:players.json > "$RUNNER_TEMP/prev.json" || echo '{}' > "$RUNNER_TEMP/prev.json"; else echo '{}' > "$RUNNER_TEMP/prev.json"; fi
+      - name: Build players.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+        run: node tools/board.js "$RUNNER_TEMP/prev.json" "$RUNNER_TEMP/site/players.json"
+      - name: Publish on the data branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          cd "$RUNNER_TEMP/site"
+          git init -q -b data
+          git config user.name "ascend-board"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add players.json
+          git commit -qm "Update online board"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${REPO}.git" data

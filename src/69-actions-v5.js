@@ -28,7 +28,7 @@ act.famPet = btn => {
 };
 
 /* ---------- online play ---------- */
-const WHY = { notfound: 'No player has that ID.', self: 'That is your own ID.', already: 'You are already friends.', invalid: 'IDs look like ASC-XXXX-XXXX.', offline: 'You are offline. Try again when connected.' };
+const WHY = { notfound: 'No player found. A new player shows up within about 15 minutes, or try their @github-name.', self: 'That is your own ID.', already: 'You are already friends.', invalid: 'Enter an ID like ASC-XXXX-XXXX or a GitHub name like @name.', offline: 'You are offline. Try again when connected.' };
 act.netOn = () => {
   const o = S().online; o.enabled = true; E.ensurePid(); A.save(); U.refresh();
   if (net()) net().start().then(() => U.refresh());
@@ -38,10 +38,15 @@ act.netOff = () => {
   const o = S().online; o.enabled = false; if (net()) net().stop(); A.save(); U.refresh();
 };
 act.netRetry = () => { if (net()) net().start().then(() => U.refresh()); };
-act.netConfig = () => {
-  if (!net() || !net().saveConfig(U.val('netCfg'))) return U.toast('That does not look like a Firebase web config. It needs at least apiKey and projectId.', 'warn');
-  U.toast('Saved. Connecting…'); net().adapter = null; net().start().then(() => U.refresh());
+act.ghLink = () => {
+  if (!net() || !net().saveToken(U.val('ghTok'))) return U.toast('That does not look like a GitHub key. It starts with ghp_ or github_pat_.', 'warn');
+  U.toast('Linked. Connecting…'); net().start().then(() => U.refresh());
 };
+act.ghUnlink = () => {
+  if (!U.confirm('Unlink GitHub from this phone? Your friends stay saved here. Your public gist stays on GitHub until you delete it there.')) return;
+  if (net()) { net().stop(); net().clearToken(); net().status = 'unconfigured'; } S().online.login = null; A.save(); U.refresh();
+};
+act.netCheck = () => { if (!net()) return; U.toast('Checking…'); net().pollNow().then(() => U.refresh(), () => U.refresh()); };
 act.copyPid = () => {
   const p = S().online.pid || E.ensurePid();
   const done = () => U.toast('ID copied: ' + p);
@@ -50,7 +55,7 @@ act.copyPid = () => {
 };
 act.addFriend = async () => {
   const v = U.val('addPid'); if (!v) return U.toast('Enter a friend\'s ID.', 'warn');
-  if (!E.validPid(E.normPid(v))) return U.toast(WHY.invalid, 'warn');
+  if (!E.validPid(E.normPid(v)) && !E.isGhName(v)) return U.toast(WHY.invalid, 'warn');
   try {
     const r = await net().requestFriend(v); A.save();
     if (!r.ok) return U.toast(WHY[r.why] || 'Could not add that player.', 'warn');

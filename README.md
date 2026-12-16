@@ -44,7 +44,7 @@ Everything else is one tap away: **Missions**, **Modules** and **Status** in the
 - **Sins with their own identity.** Each Sin first appears disguised as something ordinary (your warm bed, a limited-time sale banner, your own reflection), then unmasks with its own transition, sigil, eyes, way of moving and motto. Their servants share the look.
 - **Cinematic scenes.** Letterbox bars, film grain, slow reveals, screen shake and flashes for unmasking, encounters, attacks, phases, defeats and familiar moments. A Skip button on the long ones. Reduced or Off motion settings still work.
 - **Sound.** A click on every button (three kinds, plus toggles and the bottom bar; can be switched off in Settings), a reverb space, richer effects, a signature sound for each Sin, and a new music engine with pads, bass, arpeggios, a lead and drums for each mood and each Sin. Everything is generated in code, so nothing is downloaded and there are no licensing issues.
-- **Online play** (Modules > Allies). Off until you turn it on. Player IDs, allies, daily rallies, co-op missions, an opt-in weekly board, and an offline outbox. Only a small public profile is shared. It needs a free Firebase project; setup is in `docs/ONLINE.md`.
+- **Online play on GitHub** (Modules > Allies). Off until you turn it on. Player IDs (or @github-name), allies, daily rallies, co-op missions, an opt-in weekly board, and an offline outbox. Each player links a free GitHub account; their small public profile lives in a public gist, and a GitHub Action builds the board every 15 minutes. No other service is used. Details in `docs/ONLINE.md`.
 
 ## New in v4.0
 
@@ -105,7 +105,7 @@ v2 switched every animation off when the phone's own "Remove animations" (reduce
 - A connected AI provider. The consent screen and data preview are built; recommendations still come from offline rules.
 - Locking the phone or other apps. That needs a native Android add-on (`docs/NATIVE-LOCKDOWN.md`).
 - Packaging with instApped.
-- A live online server. The code and rules are ready, but you need to create the Firebase project (`docs/ONLINE.md`).
+- A first real run of online play. It goes live when the game owner links their GitHub account (`docs/ONLINE.md`).
 - Linking an account to your player ID, blocking and reporting players, and a cheat-proof board.
 
 ## Testing
@@ -115,15 +115,15 @@ npm install jsdom
 TZ=Asia/Manila node tests/app.test.js
 ```
 
-799 automated checks run the real `index.html` in jsdom and pass in Asia/Manila, UTC and America/Los_Angeles time:
+845 automated checks run the real `index.html` in jsdom and pass in Asia/Manila, UTC and America/Los_Angeles time:
 
 - `tests/app.test.js`: onboarding, every screen and form, reward rules and anti-farming, finance maths in cents, migration, backup import, storage recovery, local dates.
 - `tests/v3.test.js`: record-to-complete missions, rituals, the Seven Sins, Sin attacks and timed failure, new paths, photo proof, scenes, notification planner.
 - `tests/story.test.js`: the opening plays first, scenes in order, choices, skip, replay, sound and voice settings, safe story wording.
 - `tests/v4.test.js`: upgrade from a v3.1 save, live clock and 12/24 hour, calendar views and day history, growth timeline, reports and period comparison, EXP never changing finance records, briefings and acceptance, abandon and resume, Mission Archive, enemy forces and Sin phases, Lockdown (off by default, limits, emergency exit, ledger stays open), subscription states, purchase safety (unverified purchases ignored, buttons disabled, no card fields), AI consent per data type, volume settings, every new screen with animations off.
-- `tests/v5.test.js`: layout rules, the simpler home, the familiar's whole life, click sounds, Sin identities, cinematic scenes, the privacy whitelist, and two simulated players going through allies, rallies, co-op, the board and the offline outbox.
+- `tests/v5.test.js`: layout rules, the simpler home, the familiar's whole life, click sounds, Sin identities, cinematic scenes, the privacy whitelist, and two simulated players going through allies, rallies, co-op, the board and the offline outbox, and the GitHub version against a simulated GitHub (registry, player pages, messages, the board builder, forged messages, tampered profiles).
 
-Not covered by these tests, so not claimed as working: how animations, the cinematic and the music look and sound on a phone, smoothness on a mid-range Android phone, real Google Play purchases, live Firebase, sign-in, cloud sync, AI answers, notifications on a device, installing as an app and deployment. See `docs/ARCHITECTURE.md`, "Manual checks".
+Not covered by these tests, so not claimed as working: how animations, the cinematic and the music look and sound on a phone, smoothness on a mid-range Android phone, real Google Play purchases, the real GitHub API, sign-in, cloud sync, AI answers, notifications on a device, installing as an app and deployment. See `docs/ARCHITECTURE.md`, "Manual checks".
 
 ## Folder
 
@@ -136,8 +136,7 @@ src/                  the app split into modules
 tools/build.py        python3 tools/build.py src index.html
 tests/                app.test.js runs all suites (v3, story, v4, v5)
 docs/                 ARCHITECTURE, AUDIT-v4, AUDIT-v5, ONLINE, PRICING, BILLING, ACCOUNTS, NATIVE-LOCKDOWN
-config.example.js     online play settings template (copy to config.js)
-firestore.rules       server rules for online play
-.github/workflows/    tests and GitHub Pages publishing
+tools/board.js        builds the online board (run by GitHub Actions)
+.github/workflows/    tests, GitHub Pages publishing, the online board
 CHANGELOG.md          what changed from the first test build
 ```
