@@ -5,7 +5,7 @@
    phones and push notifications in the background are not covered. */
 const fs = require('fs'), path = require('path');
 const { JSDOM } = require('jsdom');
-module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
+module.exports = async ({ boot, onboard, goto, ok, eq, section, rec }) => {
   const ADMIN_HTML = fs.readFileSync(path.join(__dirname, '..', 'admin', 'index.html'), 'utf8');
   const { build: buildBoard } = require('../tools/board.js');
   const at = (d, h, m = 0) => new Date(2026, 11, d, h, m).getTime();

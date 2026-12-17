@@ -1,7 +1,7 @@
 /* ASCEND v4 tests: migration, live clock, calendar, reports, growth timeline, briefings and the Mission Archive,
    enemy forces and Sin phases, Lockdown, subscription state and purchase safety, AI consent, sound settings.
    Real animation smoothness, audio, Google Play Billing and sign-in need a phone and a server; see README. */
-module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
+module.exports = async ({ boot, onboard, goto, ok, eq, section, rec }) => {
   const at = (d, h, m = 0) => new Date(2026, 11, d, h, m).getTime();
 
   section('v4 · Upgrade from a v3.1 save keeps everything');
@@ -166,23 +166,20 @@ module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
     eq(t.errors, [], 'no runtime errors');
   }
 
-  section('v4 · ASCEND AI needs consent for each kind of data');
+  section('v5.1 · No AI anywhere in the app');
   {
     const t = boot({}, at(16, 9)); onboard(t); const { A, w } = t, d = w.document;
-    A.state.mind.entries = [{ id: 'j1', date: A.today(), text: 'private journal words', at: A.iso() }];
-    eq(Object.keys(A.ai.payload()).filter(k => k !== 'asked'), [], 'nothing is shared without consent');
-    A.act.aiConsent('finance', true); const p = A.ai.payload(); ok(p.finance && !p.health && !p.mind && !p.progress, 'only the allowed kind is included');
-    ok(!JSON.stringify(p).includes('private journal'), 'journal text is never included');
-    ok(!A.ai.status().ok, 'no provider is connected in this build');
-    goto(t, 'ai'); ok(d.querySelector('.ai-pre'), 'you can preview exactly what would be sent'); ok(d.body.textContent.includes('NOT CONNECTED'), 'status is honest');
-    A.act.aiConsent('finance', false); ok(!A.ai.payload().finance, 'consent can be taken back');
+    ok(!A.ai && !A.act.aiConsent && !A.ui.screens.ai, 'the AI administrator is gone: no engine, no screen, no actions');
+    ok(!('ai' in A.state), 'no AI data is kept in the save');
+    const seen = [];
+    for (const r of ['home', 'insights', 'settings', 'plans', 'missions', 'modules', 'status']) { goto(t, r); const vis = ['view', 'top', 'nav', 'sheetRoot'].map(id => (d.getElementById(id) || {}).textContent || '').join(' '); if (/\bAI\b/.test(vis)) seen.push(r); }
+    eq(seen, [], 'no screen mentions AI');
     eq(t.errors, [], 'no runtime errors');
   }
-
   section('v4 · Sound: music, effects and voice volumes');
   {
     const t = boot({}, at(16, 9)); onboard(t); const { A, w } = t, d = w.document, S = A.sound;
-    goto(t, 'settings'); ok(d.getElementById('vol_music') && d.getElementById('vol_sfx') && d.getElementById('vol_voice'), 'three volume sliders');
+    goto(t, 'settings'); ok(d.getElementById('vol_music') && d.getElementById('vol_sfx') && !d.getElementById('vol_voice'), 'music and effects sliders, no narrator voice');
     A.act.vol('music', 20); A.act.vol('sfx', 60); A.act.vol('voice', 0);
     eq([A.state.settings.vol.music, A.state.settings.vol.sfx, A.state.settings.vol.voice], [0.2, 0.6, 0], 'volumes saved separately');
     A.act.vol('music', 'loud'); eq(A.state.settings.vol.music, 0.2, 'bad input ignored');
@@ -196,7 +193,7 @@ module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
   section('v4 · Every new screen renders');
   {
     const t = boot({}, at(16, 9)); onboard(t); const { A, w } = t;
-    ['calendar', 'calendar/week', 'calendar/day', 'timeline', 'reports', 'reports/month/0', 'archive', 'archive/done', 'plans', 'ai', 'boss/sloth', 'settings', 'modules', 'home', 'missions'].forEach(r => {
+    ['calendar', 'calendar/week', 'calendar/day', 'timeline', 'reports', 'reports/month/0', 'archive', 'archive/done', 'plans', 'boss/sloth', 'settings', 'modules', 'home', 'missions'].forEach(r => {
       goto(t, r); ok(w.document.getElementById('view').innerHTML.length > 100, 'screen ' + r); });
     A.state.settings.motion = 'off'; goto(t, 'boss/sloth'); ok(w.document.querySelector('.arena'), 'arena works with animations off');
     eq(t.errors, [], 'no runtime errors');

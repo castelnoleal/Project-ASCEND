@@ -27,6 +27,24 @@ button:disabled{opacity:.5;cursor:default}
 .note{padding:10px;border-radius:9px;background:#0a101c;border:1px solid var(--line);font-size:13px}
 .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tabs button{padding:8px 12px}.tabs button.on{border-color:var(--blue);color:var(--blue)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14213a;border:1px solid #2a3b5c;padding:10px 14px;border-radius:10px;display:none;max-width:90%}
+/* v5.1: the same design system as the game. A hairline panel with lit corners, mono labels, one flat accent. */
+:root{--font:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;--font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--on-accent:#04121d;--line2:#2a3b5c}
+html,body{font-family:var(--font)}h1,h2,.tag,.mono,label{overflow-wrap:anywhere}
+.card{border-radius:min(var(--r),14px);overflow-wrap:anywhere}
+html.pn-frame .card{background-image:linear-gradient(var(--blue),var(--blue)),linear-gradient(var(--blue),var(--blue)),linear-gradient(var(--blue),var(--blue)),linear-gradient(var(--blue),var(--blue)),linear-gradient(var(--blue),var(--blue)),linear-gradient(var(--blue),var(--blue)),linear-gradient(var(--blue),var(--blue)),linear-gradient(var(--blue),var(--blue));background-repeat:no-repeat;background-size:12px 1.5px,1.5px 12px,12px 1.5px,1.5px 12px,12px 1.5px,1.5px 12px,12px 1.5px,1.5px 12px;background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%}
+html.pn-outline .card{background:transparent}
+html.pn-glass .card{background:color-mix(in srgb,var(--card) 62%,transparent);backdrop-filter:blur(10px)}
+html.cn-sharp{--r:2px}html.cn-soft{--r:10px}html.cn-round{--r:18px}html.cn-cut{--r:0px}
+html.cn-cut .card,html.cn-cut button{clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
+button,input,select,textarea,.note,.tag{border-radius:min(var(--r),10px)}
+.card h2{display:flex;align-items:center;gap:10px;font:700 11px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.card h2:after{content:"";flex:1;height:1px;background:var(--line)}
+button{white-space:normal;line-height:1.2;max-width:100%;font-weight:600}
+button.primary{background:var(--blue);border-color:var(--blue);color:var(--on-accent)}
+.tag{color:var(--blue);border-color:var(--blue)}.tabs button.on{border-color:var(--blue);color:var(--text);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.th-row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.th-row button{padding:8px 12px}.th-row button.on{border-color:var(--blue);color:var(--text);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.th-dot{width:34px;height:34px;border-radius:50%!important;padding:0;border:2px solid transparent}.th-dot.on{border-color:var(--text)}
+input[type=color]{width:48px;height:40px;padding:2px}
 </style>
 </head>
 <body>
@@ -40,7 +58,7 @@ button:disabled{opacity:.5;cursor:default}
    by tools/build_admin.py, which copies the game's online settings into it. */
 (() => {
 const CONFIG = {"repo": "castelnoleal/project-ascend", "branch": "data", "dataRepo": "castelnoleal/ASCEND-Online", "dataBranch": "main", "keyFile": "key.json", "scramble": "f1AiKTiCqpLrvDmOIXqVoGX1HVLVD1F3", "poll": 60, "keepDays": 7, "profileGap": 300};
-const VERSION = 'Admin 5.0.0-test';
+const VERSION = 'Admin 5.1.0-test';
 const AD = window.ADMIN = { version: VERSION, state: { tab: 'news', key: null, gameKey: '', unlocked: null, index: null, news: null, mod: null, busy: false, msg: '' } };
 const S = AD.state;
 const cfg = AD.config = () => Object.assign({}, CONFIG, window.ASCEND_ONLINE && window.ASCEND_ONLINE.repo ? window.ASCEND_ONLINE : {});
@@ -280,11 +298,47 @@ const playersCard = () => {
     <div class="tiny muted">Level ${esc(p.level)} · Rank ${esc(p.rank)} · ${p.board ? 'on the board' : 'not on the board'}${p.updatedAt ? ' · seen ' + esc(when(p.updatedAt)) : ''}</div></div>
     ${S.unlocked ? `<button class="${hidden.has(p.uid) ? '' : 'danger'}" onclick="ADMIN.ui.hide('${esc(p.uid)}',${!hidden.has(p.uid)})">${hidden.has(p.uid) ? 'Show' : 'Hide'}</button>` : ''}</div>`).join('') : '<p class="small dim">No players yet.</p>'}</section>`;
 };
+
+/* ---------- look: the game's themes, on the admin page too ---------- */
+const TH = AD.theme = {
+  PRESETS: { system: ['System', '#4fc3ff', 216, 1, 'sans', 'soft', 'frame'], monarch: ['Monarch', '#a98bff', 250, 0.25, 'cond', 'cut', 'frame'], ember: ['Ember', '#ff8a3d', 25, 0.28, 'sans', 'sharp', 'solid'],
+    jade: ['Jade Hunter', '#3ee0a6', 160, 0.6, 'mono', 'cut', 'outline'], crimson: ['Crimson Gate', '#ff4f6d', 345, 0.55, 'serif', 'sharp', 'frame'], steel: ['Steel', '#e8edf2', 215, 0.12, 'cond', 'sharp', 'outline'] },
+  BASES: { navy: [216, 1], black: [250, 0.25], charcoal: [25, 0.28], forest: [160, 0.6], wine: [345, 0.55], graphite: [215, 0.12], plum: [280, 0.6] },
+  FONTS: { sans: 'system-ui,-apple-system,Segoe UI,Roboto,sans-serif', cond: '"Roboto Condensed","Arial Narrow",sans-serif-condensed,system-ui,sans-serif', mono: 'ui-monospace,"SF Mono","Roboto Mono",monospace', serif: 'Georgia,"Noto Serif",serif' },
+  ACCENTS: ['#4fc3ff', '#a98bff', '#ff8a3d', '#3ee0a6', '#ff4f6d', '#f0c674', '#e8edf2', '#5b8cff', '#ff6fb5']
+};
+const BASE_OF = { system: 'navy', monarch: 'black', ember: 'charcoal', jade: 'forest', crimson: 'wine', steel: 'graphite' };
+TH.clean = t => { const d = { preset: 'system', accent: '#4fc3ff', base: 'navy', font: 'sans', corners: 'soft', panel: 'frame' }, o = Object.assign({}, d, t && typeof t === 'object' ? t : {});
+  if (!/^#[0-9a-f]{6}$/i.test(o.accent)) o.accent = d.accent; if (!TH.BASES[o.base]) o.base = d.base; if (!TH.FONTS[o.font]) o.font = d.font;
+  if (!['sharp', 'cut', 'soft', 'round'].includes(o.corners)) o.corners = d.corners; if (!['frame', 'solid', 'outline', 'glass'].includes(o.panel)) o.panel = d.panel;
+  return { preset: TH.PRESETS[o.preset] ? o.preset : 'custom', accent: o.accent.toLowerCase(), base: o.base, font: o.font, corners: o.corners, panel: o.panel }; };
+// Starts from the player's own theme in the game on this device, if there is one.
+TH.load = () => { try { const own = localStorage.getItem('ascend.admin.theme'); if (own) return TH.clean(JSON.parse(own)); const g = JSON.parse(localStorage.getItem('ascend.data.v2') || 'null'); return TH.clean(g && g.settings && g.settings.theme); } catch (e) { return TH.clean(null); } };
+TH.apply = t => { t = TH.clean(t); const [h, k] = TH.BASES[t.base], r = document.documentElement, set = (n, v) => r.style.setProperty(n, v);
+  set('--blue', t.accent); set('--bg', `hsl(${h} ${Math.round(48 * k)}% 5%)`); set('--card', `hsl(${h} ${Math.round(40 * k)}% 10%)`); set('--line', `hsl(${h} ${Math.round(32 * k)}% 19%)`); set('--line2', `hsl(${h} ${Math.round(32 * k)}% 26%)`);
+  set('--font', t.font === 'serif' ? TH.FONTS.sans : TH.FONTS[t.font]);
+  const c = parseInt(t.accent.slice(1), 16), lum = (0.299 * (c >> 16) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255)) / 255; set('--on-accent', lum > 0.55 ? '#06101a' : '#ffffff');
+  r.className = r.className.replace(/\b(pn|cn)-\S+/g, '').trim() + ` pn-${t.panel} cn-${t.corners}`;
+  document.querySelectorAll('h1,h2').forEach(e => { e.style.fontFamily = t.font === 'serif' ? TH.FONTS.serif : ''; });
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', `hsl(${h} ${Math.round(48 * k)}% 5%)`); return t; };
+TH.set = patch => { if (patch && 'accent' in patch && !/^#[0-9a-f]{6}$/i.test(String(patch.accent))) return; const t = TH.clean(Object.assign({}, S.theme, patch)); S.theme = t; try { localStorage.setItem('ascend.admin.theme', JSON.stringify(t)); } catch (e) {} AD.render(); };
+TH.preset = k => { const p = TH.PRESETS[k]; if (p) TH.set({ preset: k, accent: p[1], base: BASE_OF[k], font: p[4], corners: p[5], panel: p[6] }); };
+const lookCard = () => { const t = S.theme, opt = (key, list) => `<div class="th-row">${list.map(([v, l]) => `<button class="${t[key] === v ? 'on' : ''}" onclick="ADMIN.theme.set({preset:'custom',${key}:'${v}'})">${l}</button>`).join('')}</div>`;
+  return `<section class="card"><h2>Look</h2><p class="small muted">The same themes as the game. Saved on this device only.</p>
+    <label>Theme</label><div class="th-row">${Object.entries(TH.PRESETS).map(([k, p]) => `<button class="${t.preset === k ? 'on' : ''}" onclick="ADMIN.theme.preset('${k}')">${p[0]}</button>`).join('')}</div>
+    <label>Accent</label><div class="th-row">${TH.ACCENTS.map(a => `<button class="th-dot ${t.accent === a ? 'on' : ''}" style="background:${a}" aria-label="Accent ${a}" onclick="ADMIN.theme.set({preset:'custom',accent:'${a}'})"></button>`).join('')}<input type="color" id="thAccent" value="${t.accent}" aria-label="Your own accent" onchange="ADMIN.theme.set({preset:'custom',accent:this.value})"></div>
+    <label>Base</label>${opt('base', Object.keys(TH.BASES).map(b => [b, b[0].toUpperCase() + b.slice(1)]))}
+    <label>Font</label>${opt('font', [['sans', 'Clean'], ['cond', 'Condensed'], ['mono', 'Terminal'], ['serif', 'Classic']])}
+    <label>Corners</label>${opt('corners', [['sharp', 'Sharp'], ['cut', 'Cut'], ['soft', 'Soft'], ['round', 'Round']])}
+    <label>Panels</label>${opt('panel', [['frame', 'Framed'], ['solid', 'Solid'], ['outline', 'Outline'], ['glass', 'Glass']])}</section>`; };
+S.theme = TH.load();
 AD.render = () => {
   const app = document.getElementById('app'); if (!app) return;
-  const tabs = S.unlocked ? `<div class="tabs">${[['news', 'Announcements'], ['players', 'Players'], ['setup', 'Setup']].map(([k, v]) => `<button class="${S.tab === k ? 'on' : ''}" onclick="ADMIN.ui.tab('${k}')">${v}</button>`).join('')}</div>` : '';
-  const body = !S.unlocked ? keyCard() + setupCard() : S.tab === 'players' ? playersCard() : S.tab === 'setup' ? setupCard() : (AD.trust() !== 'trusted' ? `<p class="note ${TRUST[AD.trust()][0]}">${esc(TRUST[AD.trust()][1])}</p>` : '') + composeCard() + sentCard();
-  app.innerHTML = `<header><span class="tag">ADMIN</span><h1>ASCEND</h1><span class="grow"></span><span class="tiny dim">${esc(VERSION)}</span></header>${tabs}${body}${S.msg ? `<p class="small red">${esc(S.msg)}</p>` : ''}`;
+  const tabs = S.unlocked ? `<div class="tabs">${[['news', 'Announcements'], ['players', 'Players'], ['setup', 'Setup'], ['look', 'Look']].map(([k, v]) => `<button class="${S.tab === k ? 'on' : ''}" onclick="ADMIN.ui.tab('${k}')">${v}</button>`).join('')}</div>` : '';
+  const body = !S.unlocked ? keyCard() + setupCard() : S.tab === 'players' ? playersCard() : S.tab === 'setup' ? setupCard() : S.tab === 'look' ? lookCard() : (AD.trust() !== 'trusted' ? `<p class="note ${TRUST[AD.trust()][0]}">${esc(TRUST[AD.trust()][1])}</p>` : '') + composeCard() + sentCard();
+  TH.apply(S.theme);
+  app.innerHTML = `<header><span class="tag">ADMIN</span><h1>ASCEND</h1><span class="grow"></span><span class="tiny dim">${esc(VERSION)}</span></header>${tabs}${body}${S.msg ? `<p class="small red">${esc(S.msg)}</p>` : ''}${S.unlocked ? '' : `<p class="tiny dim"><button class="link" onclick="ADMIN.ui.tab('look');ADMIN.state.lookOpen=1;ADMIN.render()">Change the look</button></p>${S.lookOpen ? lookCard() : ''}`}`;
+  TH.apply(S.theme);
 };
 const val = id => { const e = document.getElementById(id); return e ? (e.type === 'checkbox' ? e.checked : e.value) : ''; };
 const run = async (fn, ok) => { S.busy = true; S.msg = ''; try { const r = await fn(); if (ok) toast(ok); return r; } catch (e) { S.msg = e.message || String(e); } finally { S.busy = false; AD.render(); } };

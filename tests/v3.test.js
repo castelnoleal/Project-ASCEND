@@ -1,7 +1,7 @@
 /* ASCEND v3 tests: record-to-complete missions & stats, rituals, Seven Sins, timed missions, give-up taunts,
    paths introduced over time, photo proof & gallery, scenes, motion setting, notification planner. */
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
+module.exports = async ({ boot, onboard, goto, ok, eq, section, rec }) => {
   const at = (d, h, m = 0) => new Date(2026, 11, d, h, m).getTime();
 
   section('v3 · Record-to-complete missions and growing stats');
@@ -146,7 +146,9 @@ module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
     const t = boot({}, at(14, 9)); onboard(t); const { A, w } = t, E = A.E;
     const c = { id: 'ep1', title: 'Run 10 km', desc: '', cat: 'health', cad: 'epic', diff: 'hard', attr: 'vitality', proof: true, source: 'system', status: 'active', doneKeys: [], createdAt: A.iso() };
     A.state.challenges.push(c);
-    A.act.complete('ep1'); ok(w.document.getElementById('pfFile'), 'proof mission asks for a photo');
+    A.act.complete('ep1'); ok(w.document.getElementById('rcSave'), 'it asks for the record first');
+    w.document.getElementById('rcText').value = 'Ran the full 10 km at an easy pace.'; A.act.recSave('ch', 'ep1');
+    ok(w.document.getElementById('pfFile'), 'proof mission asks for a photo');
     ok(w.document.getElementById('pfHonor').value === 'Epic Vanguard', 'honour prefilled');
     await A.act.saveProof('ep1'); ok(!E.isDone(c), 'cannot complete without a photo');
     A.act._photo = PNG; w.document.getElementById('pfHow').value = 'Trained 6 weeks'; w.document.getElementById('pfSac').value = 'Late nights out';
@@ -172,7 +174,7 @@ module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
     const t = boot({}, at(14, 9)); onboard(t); const { A, w } = t, E = A.E;
     A.fx.clear();
     const c = A.state.challenges.find(x => x.status === 'active' && !x.input && !x.proof && x.cad === 'weekly');
-    A.act.complete(c.id); const sc = w.document.querySelector('#fx .scene-complete');
+    rec(A, c); A.act.complete(c.id); const sc = w.document.querySelector('#fx .scene-complete');
     ok(sc && sc.querySelector('.sc-quote') && sc.querySelector('.sc-benefit') && sc.querySelector('.btn'), 'completion scene: reward, benefit, quote, Continue');
     A.fx.next(); A.fx.clear(); ok(!w.document.querySelector('#fx .scene-complete'), 'Continue closes it');
     goto(t, 'settings'); w.document.getElementById('setMotion').value = 'off'; A.act.saveSettings();

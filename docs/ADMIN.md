@@ -32,3 +32,7 @@ Kind (announcement, notice, event, maintenance, update), title (up to 80 charact
 - **The shared game key can delete or overwrite the news file.** It cannot forge news, which players' apps reject, but someone with the key could blank it. Git history keeps every version, and sending again restores it.
 - **Until an admin is named, nothing is trusted.** If someone publishes `admin/admin.json` before you and you have not set `ASCEND_ADMIN_ID`, set the variable to your ID to take it back.
 - **Not tested against the real GitHub API or on a phone yet.** All flows were tested against a simulated GitHub.
+
+## Look (v5.1)
+
+The Look tab sets the admin page's theme: the same six themes as the game, or your own accent, base, font, corners and panels. On a phone where you also play ASCEND, it starts from your game theme. It is saved on that device only.

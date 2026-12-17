@@ -924,6 +924,110 @@ body.m-off .cine-bar{height:9vh}
 body.m-off .cine-grain{display:none}
 body.m-off .atk2-slash,body.m-off .def2-crack{display:none}
 body.m-off .def2-art{opacity:.4}
+/* ===================== v5.1 · one design system: themes, readable text, records ===================== */
+/* Everything below reads from a few variables that the Look & theme screen sets. */
+:root{--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-head:var(--font);--font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+ --pad:14px;--gap:12px;--on-accent:#04121d;--panel-bg:var(--card);--frame:var(--blue)}
+body{font-family:var(--font)}
+h1,h2,h3,.card-head h2,.h5-name,.top-title,.brand{font-family:var(--font-head)}
+.mono,.pill,.bdg,.exp,.eyebrow,.section h2,.h5-lv span{font-family:var(--font-mono)}
+/* --- text is never cut off: it wraps inside its panel --- */
+.item .t,.item .s,.h5-name,.h5-sub,.h5-mini .t,.h5-mini .s{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.item .t{line-height:1.3}.item .s{line-height:1.35}
+.card,.sheet,.sys,.field,.item .grow,.row>*,.card-head>*{min-width:0}
+.card-head{flex-wrap:wrap}.card-head h2{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.card p,.sheet p,.sys .grow,.st-dlg,.sc-card{overflow-wrap:anywhere}
+.btn{white-space:normal;text-align:center;line-height:1.2;padding-top:8px;padding-bottom:8px;max-width:100%}
+.btn.block{width:100%}
+.pill,.bdg{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.bdgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.row{flex-wrap:wrap}.row.nowrap{flex-wrap:nowrap}
+.tabs button{flex:1 0 auto}
+.top-title{white-space:normal;line-height:1.2;font-size:15px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.h5-duo{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.h5-dock{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
+.h5-dock button{padding:6px 4px;text-align:center;line-height:1.15}
+.sheet{overflow-x:hidden}.sheet .actions{display:flex;flex-wrap:wrap;gap:8px}.sheet .actions .btn{flex:1 1 130px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+img,svg{max-width:100%}
+/* --- panels: a hairline window with lit corners, no soft glow --- */
+.card{background:var(--panel-bg);box-shadow:none;padding:var(--pad)}
+.stack{gap:var(--gap)}
+html.pn-frame .card,html.pn-frame .sys,html.pn-frame .sheet{background-image:
+ linear-gradient(var(--frame),var(--frame)),linear-gradient(var(--frame),var(--frame)),linear-gradient(var(--frame),var(--frame)),linear-gradient(var(--frame),var(--frame)),
+ linear-gradient(var(--frame),var(--frame)),linear-gradient(var(--frame),var(--frame)),linear-gradient(var(--frame),var(--frame)),linear-gradient(var(--frame),var(--frame));
+ background-repeat:no-repeat;background-size:12px 1.5px,1.5px 12px,12px 1.5px,1.5px 12px,12px 1.5px,1.5px 12px,12px 1.5px,1.5px 12px;
+ background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%;background-color:var(--panel-bg)}
+html.pn-outline .card{background:transparent;border-color:var(--line2)}
+html.pn-glass .card,html.pn-glass .sys{background:color-mix(in srgb,var(--card) 62%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html.pn-solid .card{background:var(--card)}
+/* corner styles */
+html.cn-sharp{--r:2px}html.cn-soft{--r:10px}html.cn-round{--r:18px}
+html.cn-cut{--r:0px}
+html.cn-cut .card,html.cn-cut .sys,html.cn-cut .btn,html.cn-cut .h5-dock button{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.btn,.sys,.h5-dock button,.ico-box,.chk,input,select,textarea,.tabs,.tabs button,.sheet,.h5-chip{border-radius:min(var(--r),12px)}
+.sheet{border-radius:min(var(--r),18px) min(var(--r),18px) 0 0}
+/* buttons: flat, solid, one accent */
+.btn{background:var(--card2);border-color:var(--line2);font-weight:650;letter-spacing:.01em}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:var(--on-accent);box-shadow:none}
+.btn.primary .i{color:var(--on-accent)}
+.btn.ghost{background:transparent}
+.nav .add{background:var(--blue);color:var(--on-accent);box-shadow:none}
+.nav button.on .i,.h5-dock button .i{color:var(--blue)}
+.chk.on{background:var(--blue);border-color:var(--blue);color:var(--on-accent)}
+/* section titles: a label and a rule */
+.section h2{display:flex;align-items:center;gap:10px;flex:1;font-size:11px;letter-spacing:.14em;color:var(--muted)}
+.section h2:after{content:"";flex:1;height:1px;background:var(--line)}
+/* density */
+html.d-compact{--pad:11px;--gap:9px}html.d-compact .item{min-height:46px;padding:9px 0}html.d-compact body{font-size:13.5px}
+html.d-roomy{--pad:17px;--gap:15px}html.d-roomy .item{min-height:58px;padding:13px 0}
+/* backgrounds */
+html.bg-plain{background:var(--bg)!important}
+html.bg-grid{background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px fixed,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/28px 28px fixed,var(--bg)!important}
+html.bg-grid body:before,html.bg-plain body:before,html.bg-scan body:before{display:none}
+html.bg-scan{background:repeating-linear-gradient(180deg,transparent 0 3px,color-mix(in srgb,var(--blue) 5%,transparent) 3px 4px) fixed,var(--bg)!important}
+/* --- record lines on steps and the record sheet --- */
+.rec-need,.rec-note{display:flex;align-items:flex-start;gap:6px;margin-top:4px;font-size:11.5px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
+.rec-need .i,.rec-note .i{margin-top:2px;color:var(--blue)}
+.rec-need.part{color:var(--gold)}.rec-need.part .i{color:var(--gold)}
+.rec-note{color:var(--text);opacity:.8}
+.rec-for{font-weight:650;margin:-6px 0 8px;overflow-wrap:anywhere}
+.rec-prog{font-family:var(--font-mono);font-size:12px;color:var(--gold);margin:0 0 8px}
+.bdg.rec{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+/* --- Look & theme screen --- */
+.th-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.th-card{position:relative;text-align:left;padding:10px;border:1px solid var(--line2);border-radius:min(var(--r),12px);background:var(--card2);color:var(--text);min-height:92px;display:flex;flex-direction:column;gap:8px}
+.th-card.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.th-card b{font-size:13px}.th-card span{font-size:11px;color:var(--muted);line-height:1.3}
+.th-sw{display:flex;gap:4px}.th-sw i{width:18px;height:18px;border-radius:3px;border:1px solid #ffffff22}
+.th-row{display:flex;flex-wrap:wrap;gap:8px}
+.th-opt{min-height:40px;padding:6px 12px;border:1px solid var(--line2);border-radius:min(var(--r),10px);background:transparent;color:var(--muted);font-size:12.5px}
+.th-opt.on{border-color:var(--blue);color:var(--text);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.th-dot{width:34px;height:34px;border-radius:50%;border:2px solid transparent;padding:0}
+.th-dot.on{border-color:var(--text)}
+.th-preview{border:1px solid var(--line);padding:12px;border-radius:min(var(--r),12px)}
+input[type=color]{width:48px;height:40px;min-height:40px;padding:2px;border-radius:8px}
+/* --- big titles shrink on narrow phones instead of running off the edge --- */
+.sin-name{font-size:clamp(20px,7vw,28px)}.um-title{font-size:clamp(22px,8.5vw,34px)}.um-d{font-size:clamp(18px,6vw,26px)}
+.st-quote{font-size:clamp(19px,6.6vw,26px)}.st-logo{font-size:clamp(28px,10vw,40px)}
+.sc-glitch{font-size:clamp(18px,6.6vw,26px);letter-spacing:.08em}.sc-exp{font-size:clamp(22px,8vw,30px)}
+.levelup .big{font-size:clamp(32px,12vw,44px)}.levelup-x .big{font-size:clamp(40px,15vw,60px)}.ob h1{font-size:clamp(21px,7vw,26px)}
+.cine,.sc-card,.um-d,.st-quote,.levelup,.ob,.lock-card,.arena,.briefing,.hud{overflow-wrap:anywhere}
+.hud-clock span{min-width:0}.eyebrow{overflow-wrap:anywhere}
+.nav button span{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
+.nav button.on .i,.btn .i{filter:none}
+/* --- prologue: readable lines over the figures, no glitch shimmer --- */
+#amb{display:none}
+.st-lines{padding:18px 22px 14px}
+.st-lines:before{content:"";position:absolute;left:0;right:0;top:-40px;bottom:-60px;z-index:-1;background:linear-gradient(180deg,transparent,#05030acc 38%,#05030ae6 70%,transparent)}
+.st-l{font-size:18px;overflow-wrap:break-word}
+.st-l.shadow{animation:none;text-shadow:0 1px 10px #000,0 0 14px #8a1f5a}
+.st-l.chorus{font-size:clamp(18px,6.4vw,26px);letter-spacing:.16em}
+.st-fig svg{opacity:1}
+.sh-smoke{animation:smoke 5s ease-in-out calc(var(--k)*-.9s) infinite alternate}
+@keyframes smoke{to{transform:translateX(4px) scaleX(1.15);opacity:.35}}
+.sin-portrait{overflow:visible}
+body.m-reduced .sh-smoke{animation:none}
 </style>
 </head>
 <body>

@@ -924,6 +924,110 @@ body.m-off .cine-bar{height:9vh}
 body.m-off .cine-grain{display:none}
 body.m-off .atk2-slash,body.m-off .def2-crack{display:none}
 body.m-off .def2-art{opacity:.4}
+/* ===================== v5.1 · one design system: themes, readable text, records ===================== */
+/* Everything below reads from a few variables that the Look & theme screen sets. */
+:root{--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-head:var(--font);--font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+ --pad:14px;--gap:12px;--on-accent:#04121d;--panel-bg:var(--card);--frame:var(--blue)}
+body{font-family:var(--font)}
+h1,h2,h3,.card-head h2,.h5-name,.top-title,.brand{font-family:var(--font-head)}
+.mono,.pill,.bdg,.exp,.eyebrow,.section h2,.h5-lv span{font-family:var(--font-mono)}
+/* --- text is never cut off: it wraps inside its panel --- */
+.item .t,.item .s,.h5-name,.h5-sub,.h5-mini .t,.h5-mini .s{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.item .t{line-height:1.3}.item .s{line-height:1.35}
+.card,.sheet,.sys,.field,.item .grow,.row>*,.card-head>*{min-width:0}
+.card-head{flex-wrap:wrap}.card-head h2{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.card p,.sheet p,.sys .grow,.st-dlg,.sc-card{overflow-wrap:anywhere}
+.btn{white-space:normal;text-align:center;line-height:1.2;padding-top:8px;padding-bottom:8px;max-width:100%}
+.btn.block{width:100%}
+.pill,.bdg{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.bdgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.row{flex-wrap:wrap}.row.nowrap{flex-wrap:nowrap}
+.tabs button{flex:1 0 auto}
+.top-title{white-space:normal;line-height:1.2;font-size:15px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.h5-duo{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.h5-dock{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
+.h5-dock button{padding:6px 4px;text-align:center;line-height:1.15}
+.sheet{overflow-x:hidden}.sheet .actions{display:flex;flex-wrap:wrap;gap:8px}.sheet .actions .btn{flex:1 1 130px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+img,svg{max-width:100%}
+/* --- panels: a hairline window with lit corners, no soft glow --- */
+.card{background:var(--panel-bg);box-shadow:none;padding:var(--pad)}
+.stack{gap:var(--gap)}
+html.pn-frame .card,html.pn-frame .sys,html.pn-frame .sheet{background-image:
+ linear-gradient(var(--frame),var(--frame)),linear-gradient(var(--frame),var(--frame)),linear-gradient(var(--frame),var(--frame)),linear-gradient(var(--frame),var(--frame)),
+ linear-gradient(var(--frame),var(--frame)),linear-gradient(var(--frame),var(--frame)),linear-gradient(var(--frame),var(--frame)),linear-gradient(var(--frame),var(--frame));
+ background-repeat:no-repeat;background-size:12px 1.5px,1.5px 12px,12px 1.5px,1.5px 12px,12px 1.5px,1.5px 12px,12px 1.5px,1.5px 12px;
+ background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%;background-color:var(--panel-bg)}
+html.pn-outline .card{background:transparent;border-color:var(--line2)}
+html.pn-glass .card,html.pn-glass .sys{background:color-mix(in srgb,var(--card) 62%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html.pn-solid .card{background:var(--card)}
+/* corner styles */
+html.cn-sharp{--r:2px}html.cn-soft{--r:10px}html.cn-round{--r:18px}
+html.cn-cut{--r:0px}
+html.cn-cut .card,html.cn-cut .sys,html.cn-cut .btn,html.cn-cut .h5-dock button{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.btn,.sys,.h5-dock button,.ico-box,.chk,input,select,textarea,.tabs,.tabs button,.sheet,.h5-chip{border-radius:min(var(--r),12px)}
+.sheet{border-radius:min(var(--r),18px) min(var(--r),18px) 0 0}
+/* buttons: flat, solid, one accent */
+.btn{background:var(--card2);border-color:var(--line2);font-weight:650;letter-spacing:.01em}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:var(--on-accent);box-shadow:none}
+.btn.primary .i{color:var(--on-accent)}
+.btn.ghost{background:transparent}
+.nav .add{background:var(--blue);color:var(--on-accent);box-shadow:none}
+.nav button.on .i,.h5-dock button .i{color:var(--blue)}
+.chk.on{background:var(--blue);border-color:var(--blue);color:var(--on-accent)}
+/* section titles: a label and a rule */
+.section h2{display:flex;align-items:center;gap:10px;flex:1;font-size:11px;letter-spacing:.14em;color:var(--muted)}
+.section h2:after{content:"";flex:1;height:1px;background:var(--line)}
+/* density */
+html.d-compact{--pad:11px;--gap:9px}html.d-compact .item{min-height:46px;padding:9px 0}html.d-compact body{font-size:13.5px}
+html.d-roomy{--pad:17px;--gap:15px}html.d-roomy .item{min-height:58px;padding:13px 0}
+/* backgrounds */
+html.bg-plain{background:var(--bg)!important}
+html.bg-grid{background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px fixed,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/28px 28px fixed,var(--bg)!important}
+html.bg-grid body:before,html.bg-plain body:before,html.bg-scan body:before{display:none}
+html.bg-scan{background:repeating-linear-gradient(180deg,transparent 0 3px,color-mix(in srgb,var(--blue) 5%,transparent) 3px 4px) fixed,var(--bg)!important}
+/* --- record lines on steps and the record sheet --- */
+.rec-need,.rec-note{display:flex;align-items:flex-start;gap:6px;margin-top:4px;font-size:11.5px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
+.rec-need .i,.rec-note .i{margin-top:2px;color:var(--blue)}
+.rec-need.part{color:var(--gold)}.rec-need.part .i{color:var(--gold)}
+.rec-note{color:var(--text);opacity:.8}
+.rec-for{font-weight:650;margin:-6px 0 8px;overflow-wrap:anywhere}
+.rec-prog{font-family:var(--font-mono);font-size:12px;color:var(--gold);margin:0 0 8px}
+.bdg.rec{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+/* --- Look & theme screen --- */
+.th-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.th-card{position:relative;text-align:left;padding:10px;border:1px solid var(--line2);border-radius:min(var(--r),12px);background:var(--card2);color:var(--text);min-height:92px;display:flex;flex-direction:column;gap:8px}
+.th-card.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.th-card b{font-size:13px}.th-card span{font-size:11px;color:var(--muted);line-height:1.3}
+.th-sw{display:flex;gap:4px}.th-sw i{width:18px;height:18px;border-radius:3px;border:1px solid #ffffff22}
+.th-row{display:flex;flex-wrap:wrap;gap:8px}
+.th-opt{min-height:40px;padding:6px 12px;border:1px solid var(--line2);border-radius:min(var(--r),10px);background:transparent;color:var(--muted);font-size:12.5px}
+.th-opt.on{border-color:var(--blue);color:var(--text);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.th-dot{width:34px;height:34px;border-radius:50%;border:2px solid transparent;padding:0}
+.th-dot.on{border-color:var(--text)}
+.th-preview{border:1px solid var(--line);padding:12px;border-radius:min(var(--r),12px)}
+input[type=color]{width:48px;height:40px;min-height:40px;padding:2px;border-radius:8px}
+/* --- big titles shrink on narrow phones instead of running off the edge --- */
+.sin-name{font-size:clamp(20px,7vw,28px)}.um-title{font-size:clamp(22px,8.5vw,34px)}.um-d{font-size:clamp(18px,6vw,26px)}
+.st-quote{font-size:clamp(19px,6.6vw,26px)}.st-logo{font-size:clamp(28px,10vw,40px)}
+.sc-glitch{font-size:clamp(18px,6.6vw,26px);letter-spacing:.08em}.sc-exp{font-size:clamp(22px,8vw,30px)}
+.levelup .big{font-size:clamp(32px,12vw,44px)}.levelup-x .big{font-size:clamp(40px,15vw,60px)}.ob h1{font-size:clamp(21px,7vw,26px)}
+.cine,.sc-card,.um-d,.st-quote,.levelup,.ob,.lock-card,.arena,.briefing,.hud{overflow-wrap:anywhere}
+.hud-clock span{min-width:0}.eyebrow{overflow-wrap:anywhere}
+.nav button span{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}
+.nav button.on .i,.btn .i{filter:none}
+/* --- prologue: readable lines over the figures, no glitch shimmer --- */
+#amb{display:none}
+.st-lines{padding:18px 22px 14px}
+.st-lines:before{content:"";position:absolute;left:0;right:0;top:-40px;bottom:-60px;z-index:-1;background:linear-gradient(180deg,transparent,#05030acc 38%,#05030ae6 70%,transparent)}
+.st-l{font-size:18px;overflow-wrap:break-word}
+.st-l.shadow{animation:none;text-shadow:0 1px 10px #000,0 0 14px #8a1f5a}
+.st-l.chorus{font-size:clamp(18px,6.4vw,26px);letter-spacing:.16em}
+.st-fig svg{opacity:1}
+.sh-smoke{animation:smoke 5s ease-in-out calc(var(--k)*-.9s) infinite alternate}
+@keyframes smoke{to{transform:translateX(4px) scaleX(1.15);opacity:.35}}
+.sin-portrait{overflow:visible}
+body.m-reduced .sh-smoke{animation:none}
 </style>
 </head>
 <body>
@@ -936,7 +1040,7 @@ body.m-off .def2-art{opacity:.4}
 /* ===== MODULE: core — utilities, dates, money, storage, migration ===== */
 'use strict';
 const A = window.ASC = window.ASC || {};
-A.VERSION = '5.0.0-test';
+A.VERSION = '5.1.0-test';
 A.SCHEMA = 2;
 A.KEY = 'ascend.data.v2';
 A.KEY_PREV = 'ascend.data.v2.prev';
@@ -998,7 +1102,7 @@ A.fresh = () => {
     // v3 (additive, same schema family): mind & relationships logs, rituals, paths, bosses, proof gallery, failures
     mind: { moods: [], entries: [], calm: [] }, social: { logs: [] },
     rituals: [], aspects: {}, bosses: {}, gallery: [], failures: [], notifySent: {},
-    settings: { currency: 'PHP', aiConsent: false, reduceMotion: false, motion: 'full', haptics: true, sound: true, voice: true, intro: true,
+    settings: { currency: 'PHP', reduceMotion: false, motion: 'full', haptics: true, sound: true, voice: true, intro: true,
       notify: { on: false, rituals: true, timed: true, boss: true, daily: '19:00' } }
   };
 };
@@ -1621,12 +1725,12 @@ A.MOODS = {
 A.PLANS = {
   free: { name: 'Free', blurb: 'Everything you need to grow and track your money.',
     has: ['All 15 modules, missions, rituals and the Seven Sins', 'Full finance ledger, budgets, goals, debts and analytics', 'Calendar, growth timeline, daily, weekly and monthly reports', 'Offline use, backup and restore, the Lockdown penalty'] },
-  premium: { name: 'ASCEND Premium', blurb: 'For players who want more insight and the AI administrator.',
-    has: ['ASCEND AI administrator, with your consent for each kind of data', 'Yearly reports', 'Cloud sync across devices, once accounts launch', 'Monthly Premium cosmetic and early access to new paths'],
+  premium: { name: 'ASCEND Premium', blurb: 'For players who want deeper reports and early access.',
+    has: ['Yearly reports', 'Cloud sync across devices, once accounts launch', 'Monthly Premium cosmetic and early access to new paths'],
     skus: { monthly: 'ascend_premium_monthly', annual: 'ascend_premium_annual' }, trialDays: 7 },
   supporter: { name: 'Supporter', blurb: 'A one-time thank-you that keeps ASCEND growing. Gives no gameplay advantage.', skus: { tier1: 'ascend_supporter_1', tier2: 'ascend_supporter_2', tier3: 'ascend_supporter_3' } }
 };
-A.PREMIUM_FEATURES = { ai: 'ASCEND AI administrator', yearly: 'Yearly reports', sync: 'Cloud sync' };
+A.PREMIUM_FEATURES = { yearly: 'Yearly reports', sync: 'Cloud sync' };
 A.COSMETICS = [
   { id: 'theme_aurora', kind: 'theme', name: 'Aurora theme', accent: '#7cf2d0', sku: 'ascend_theme_aurora' },
   { id: 'theme_crimson', kind: 'theme', name: 'Crimson Gate theme', accent: '#ff5c7a', sku: 'ascend_theme_crimson' },
@@ -1635,9 +1739,6 @@ A.COSMETICS = [
   { id: 'aura_storm', kind: 'aura', name: 'Storm aura for level-ups', accent: '#4fc3ff', sku: 'ascend_aura_storm' }
 ];
 
-/* ---------- AI data scopes the player can allow one by one ---------- */
-A.AI_SCOPES = { progress: 'Level, EXP, streak and mission titles', finance: 'Monthly totals by category (no account names or notes)',
-  health: 'Workout, sleep and water totals', mind: 'Mood scores (never journal text)' };
 
 /* ---------- Lockdown defaults ---------- */
 A.LOCK = { minMinutes: 5, maxMinutes: 120, maxPerDay: 3 };
@@ -2218,7 +2319,7 @@ A.media = (() => {
 </script>
 <script>
 /* ===== MODULE: engine v4 — elites and boss phases, mission archive and briefings, time, calendar, reports,
-   Lockdown, plans and entitlements, billing and AI interfaces, sync adapter =====
+   Lockdown, plans and entitlements, billing, sync adapter =====
    Game rewards never write to finance records; finance figures here are read-only summaries. */
 
 /* ---------- save format: additive v4 fields (same schema family, older saves fill in) ---------- */
@@ -2229,7 +2330,6 @@ A.fresh = () => {
     lockdown: { on: false, minutes: 15, onFail: true, onGiveUp: true, perDay: 2 } });
   s.lockdown = { until: null, startedAt: null, reason: '', log: [] };
   s.account = { plan: 'free', provider: null, sub: null, purchases: [], history: [], cosmetics: [], equipped: {} };
-  s.ai = { consent: {}, consentAt: null, usage: [] };
   return s;
 };
 const normalizeV3 = A.normalize;
@@ -2243,7 +2343,7 @@ A.normalize = s => {
   }
   if (!Array.isArray(s.lockdown.log)) s.lockdown.log = [];
   ['purchases', 'history', 'cosmetics'].forEach(k => { if (!Array.isArray(s.account[k])) s.account[k] = []; });
-  if (!Array.isArray(s.ai.usage)) s.ai.usage = [];
+  delete s.ai; // v5.1: the old assistant feature is removed
   return s;
 };
 
@@ -2485,29 +2585,6 @@ A.billing = {
   }
 };
 
-/* ---------- AI administrator: provider interface, consent per scope, usage meter ---------- */
-// No provider is configured in this build, so nothing is ever sent. The preview shows exactly what would be.
-A.ai = {
-  provider: null,   // { name, send(payload) → { text, tokens, cost } } — plugged in by a future backend
-  allowed: scope => !!S().ai.consent[scope],
-  payload: () => {
-    const s = S(), p = { asked: A.iso() }, m = E.report('month');
-    if (A.ai.allowed('progress')) { const L = E.levelInfo(); p.progress = { level: L.level, totalExp: L.total, streak: E.streakNow(), missions: s.mains.filter(x => x.status === 'active').map(x => x.title) }; }
-    if (A.ai.allowed('finance')) { p.finance = { month: m.period.label, income: m.income, expense: m.expense, byCategory: Object.fromEntries(F.byCategory()) }; }
-    if (A.ai.allowed('health')) p.health = { workoutsThisMonth: m.workouts, sleepLogs: s.health.logs.filter(l => l.type === 'sleep').slice(-7).map(l => l.value) };
-    if (A.ai.allowed('mind')) p.mind = { moods: s.mind.moods.slice(-7).map(x => x.mood) };
-    return p;
-  },
-  status: () => !E.has('ai') ? { ok: false, why: 'premium', text: 'The AI administrator is part of ASCEND Premium.' }
-    : !A.ai.provider ? { ok: false, why: 'provider', text: 'No AI provider is connected in this test build.' } : { ok: true, text: 'Ready' },
-  async ask(question) {
-    const st0 = A.ai.status(); if (!st0.ok) throw new Error(st0.text);
-    if (!Object.values(S().ai.consent).some(Boolean)) throw new Error('Choose what the AI may see first.');
-    const res = await A.ai.provider.send({ question: String(question).slice(0, 500), context: A.ai.payload() });
-    S().ai.usage.push({ at: A.iso(), tokens: res.tokens || 0, cost: res.cost || 0 }); A.save(); return res.text;
-  },
-  usage: () => { const mk = A.monthKey(), u = S().ai.usage.filter(x => String(x.at).slice(0, 7) === mk); return { calls: u.length, tokens: u.reduce((a, x) => a + x.tokens, 0), cost: u.reduce((a, x) => a + x.cost, 0), limit: 100 }; }
-};
 
 /* ---------- accounts and sync: adapter interface; only the on-device adapter exists in this build ---------- */
 A.sync = {
@@ -2770,6 +2847,220 @@ E.completeChallenge = id => {
 // Co-op missions expire quietly: a partner who runs out of time never hands a Sin a free heal.
 const sweepV4 = E.sweepExpired;
 E.sweepExpired = () => { E.coopSweep(); return sweepV4(); };
+})();
+
+</script>
+<script>
+/* ===== MODULE: engine v5.1 — every mission step needs a real record =====
+   Ticking is gone. Each challenge, sub-mission step, sub-mission and main mission now asks for the data it is about:
+   amounts, minutes, names, lists, plans or a written account of what was done. The record goes where it belongs
+   (spending to the ledger, workouts and sleep to Health, study to Learning, plans to Tasks, contacts to the
+   relationship log, savings to a goal) and into the Records log. Multi-day steps count real entries on separate days.
+   Without the record the mission cannot be completed, and timed missions still fail when their time runs out. */
+(() => {
+const S = () => A.state;
+const WORDS = { a: 1, an: 1, one: 1, two: 2, twice: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, ten: 10 };
+const numOf = w => (w == null ? null : /^\d+$/.test(w) ? Number(w) : WORDS[String(w).toLowerCase()] || null);
+
+/* ---------- what record a mission needs ----------
+   { k: kind, n: items per record, days: separate days needed, times: records needed, label } */
+E.REC_KINDS = Object.assign({}, ...Object.keys(A.INPUTS).map(k => ({ [k]: A.INPUTS[k] })), {
+  list: ['Write it down', 'list', 'Each item on its own line'],
+  plan: ['Make the plan', 'calendar', 'What, and when'],
+  note: ['Record what you did', 'pen', 'What you did and what came of it'],
+  amount: ['Record the amount', 'wallet', 'How much, and where it went']
+});
+const BASE = new Set(Object.keys(A.INPUTS));
+E.inferRec = (title, fixed, cat) => {
+  const t = String(title || '').toLowerCase(), r = {};
+  let m = t.match(/(\d+|a|one|two|three|four|five|seven|ten) (day|night)s?\b|(\d+|a|one|two|three|four) weeks?\b|for a month|for (\d+) days?/);
+  if (m && !/this week|every (monday|friday)|each day/.test(t.slice(0, m.index))) {
+    if (m[1]) r.days = numOf(m[1]); else if (m[3]) r.days = numOf(m[3]) * 7; else if (m[4]) r.days = Number(m[4]); else r.days = 30;
+  }
+  if ((!r.days || r.days === 1) && /for a week|all week/.test(t) && /a day|each day|every day|daily/.test(t)) r.days = 7;
+  if (r.days === 1) delete r.days;
+  if (/^plan meals for/.test(t)) delete r.days; if (r.days > 90) r.days = 90;
+  m = t.match(/(\d+|three|twice|two|four|five) (workouts|times|sessions)|\b(twice)\b/); if (m && !r.days) r.times = numOf(m[1] || m[3]) || 2;
+  const listN = (t.match(/^(?:list|write down|write your top|write|name|pick|choose|set budgets for your top|gather|find)\s+(?:your\s+|every\s+|the\s+|one\s+|a\s+)?(?:top\s+)?(\d+|one|two|three|five|ten)\b/) || [])[1];
+  const k = fixed && BASE.has(fixed) ? fixed
+    : /^(set budgets|plan meals|send \d|spot one|name one|write down|list)/.test(t) ? 'list'
+    : /spending|transactions|expenses?\b/.test(t) ? 'spend'
+    : /\bwater\b/.test(t) ? 'water'
+    : /\bsleep\b/.test(t) ? 'sleep'
+    : /\bmood/.test(t) ? 'mood'
+    : /grateful|gratitude/.test(t) ? 'gratitude'
+    : /breath|quiet|stillness|calm break|meditat/.test(t) ? 'breathe'
+    : /^(journal|write about|write a letter|weekly (reflection|mind check|values)|journal)/.test(t) || /journal|reflection|did well each day/.test(t) ? 'journal'
+    : /^(list|write down|write your top|write \d|write 3|name|pick|choose|set budgets|add the accounts|gather)/.test(t) ? 'list'
+    : /reach out|message|conversation|\bcall\b|thank|tell (them|someone)|listen|meet-?up|follow-up question|keep in touch|gathering|friendship|quality time|start one conversation/.test(t) ? 'connect'
+    : /contribution|\bsave\b|savings|extra payment|emergency fund|25% of the target/.test(t) ? 'amount'
+    : /workout|\bmove\b|active|exercise|\btrain|walk|jog|fitness|baseline|retest|low-impact/.test(t) ? 'move'
+    : /study|practi[sc]e|chapter|module|course|notes|lesson|questions|practice test|explain it/.test(t) ? 'study'
+    : /^plan|schedule|target date|review plan|give each|make a (review )?plan|plan tomorrow|plan your day/.test(t) ? 'plan'
+    : /priority task|finish your top/.test(t) ? 'task'
+    : 'note';
+  r.k = k;
+  if (k === 'note' && cat === 'fitness' && (r.days || r.times || /week/.test(t))) r.k = 'move';
+  if (k === 'note' && cat === 'learning' && (r.days || r.times)) r.k = 'study';
+  if (r.k === 'list') { const sn = t.match(/^(?:send|plan meals for) (\d+)/); r.n = Math.min(Math.max((sn && Number(sn[1])) || numOf(listN) || (/^list\b/.test(t) ? 3 : 1), 1), 12); }
+  if (k === 'connect') { const c = t.match(/(\d+|three|five) (people|of them)/); if (c && !r.days) r.n = Math.min(numOf(c[1]) || 1, 10); }
+  return r;
+};
+E.specOf = (item, type) => {
+  if (!item) return null;
+  if (!item.rec || typeof item.rec !== 'object' || !E.REC_KINDS[item.rec.k]) {
+    let cat = item.cat;
+    if (!cat && type === 'step') { const sub = S().subs.find(x => (x.tasks || []).includes(item)), m = sub && S().mains.find(y => y.id === sub.mainId); cat = m && m.cat; }
+    item.rec = E.inferRec(item.title, type === 'ch' ? item.input : null, cat);
+  }
+  return item.rec;
+};
+
+/* ---------- counting real entries ---------- */
+const weekStart = d => { let s = A.dayKey(d); const wk = A.weekKey(d); for (let i = 0; i < 7; i++) { const p = A.addDays(s, -1); if (A.weekKey(A.parseDay(p)) !== wk) break; s = p; } return s; };
+const dayOf = iso => { const d = iso ? new Date(iso) : null; return d && !isNaN(d) ? A.dayKey(d) : A.today(); };
+E.periodStart = c => {
+  if (!c || c.once || !['daily', 'weekly', 'monthly'].includes(c.cad)) return dayOf(c && c.createdAt);
+  return c.cad === 'daily' ? A.today() : c.cad === 'weekly' ? weekStart(A.now()) : A.monthKey() + '-01';
+};
+// Dates of entries of a kind since a day. Entries kept elsewhere in ASCEND count, so a workout logged in Health counts too.
+E.entryDates = (k, since, ref) => {
+  const s = S(), ok = d => d && d >= since;
+  const pick = (arr, f = x => x.date) => arr.map(f).filter(ok);
+  switch (k) {
+    case 'spend': return pick(s.finance.transactions.filter(t => t.type === 'expense')).concat((s.finance.noSpend || []).filter(ok));
+    case 'water': return pick(s.health.logs.filter(l => l.type === 'water'));
+    case 'sleep': return pick(s.health.logs.filter(l => l.type === 'sleep'));
+    case 'move': return pick(s.health.logs.filter(l => l.type === 'workout' || l.type === 'steps'));
+    case 'study': return pick(s.learning.sessions);
+    case 'task': return pick(s.tasks.filter(x => x.done), x => x.doneDay);
+    case 'mood': return pick(s.mind.moods);
+    case 'journal': return pick(s.mind.entries.filter(e => e.kind === 'journal'));
+    case 'gratitude': return pick(s.mind.entries.filter(e => e.kind === 'gratitude'));
+    case 'connect': return pick(s.social.logs);
+    case 'breathe': return pick(s.mind.calm);
+  }
+  return pick((s.records || []).filter(r => r.ref === ref));
+};
+// Where an item stands: { need, have, unit, ready, label }
+E.recState = (item, type) => {
+  const sp = E.specOf(item, type); if (!sp) return { ready: true, need: 0, have: 0 };
+  const since = type === 'ch' ? E.periodStart(item) : dayOf(item.createdAt);
+  const pk = type === 'ch' ? (item.once ? 'once' : E.periodKey(item.cad)) : 'once';
+  const own = (S().records || []).filter(r => r.ref === item.id && (type !== 'ch' || r.pk === pk));
+  let need, have, unit;
+  if (sp.days) { need = sp.days; unit = 'day'; have = new Set(E.entryDates(sp.k, since, item.id).concat(own.map(r => r.date))).size; }
+  else if (sp.times) { need = sp.times; unit = 'time'; have = Math.max(own.length, BASE.has(sp.k) ? E.entryDates(sp.k, since, item.id).length : 0); }
+  else { need = 1; unit = 'record'; have = own.length ? 1 : 0;
+    // Real data already logged elsewhere in ASCEND (the ledger, Health, Learning, Mind) counts too.
+    if (!have && BASE.has(sp.k) && E.entryDates(sp.k, since, item.id).length) have = 1;
+    if (!have && type === 'ch' && item.verify && E.VERIFY && E.VERIFY[item.verify]) { try { if (E.VERIFY[item.verify]()) have = 1; } catch (e) {} } }
+  return { need, have: Math.min(have, need), unit, ready: have >= need, spec: sp, recordedToday: own.some(r => r.date === A.today()) };
+};
+E.recLabel = st => st.unit === 'record' ? (st.ready ? 'Recorded' : 'Needs a record') : `${st.have} of ${st.need} ${st.unit}s recorded`;
+
+/* ---------- saving a record ---------- */
+E.baseSummary = (k, d) => { const n = x => Math.round(Number(x) || 0), cut = x => { x = String(x || '').trim(); return x.length > 90 ? x.slice(0, 88) + '…' : x; };
+  switch (k) {
+    case 'spend': { if (d.none) return 'No spending today'; const its = (d.items || []).filter(i => Number(i.amount) > 0); return its.map(i => A.money(Number(i.amount)) + ' ' + (i.note || i.cat || '')).join(', '); }
+    case 'water': return n(d.glasses) + ' glasses of water';
+    case 'sleep': return (Number(d.hours) || 0) + ' h of sleep, rested ' + n(d.quality || 3) + ' of 5';
+    case 'move': return n(d.minutes) + ' min' + (d.what ? ' · ' + cut(d.what) : '');
+    case 'study': return cut(d.subject) + ' · ' + n(d.minutes) + ' min';
+    case 'task': return cut(d.title) || 'Task finished';
+    case 'mood': return (E.MOODS && E.MOODS[n(d.mood) - 1]) || 'Mood logged';
+    case 'journal': return cut(d.text);
+    case 'gratitude': return (d.items || []).filter(Boolean).map(cut).join(' · ');
+    case 'connect': return cut(d.who) + (d.how ? ' · ' + d.how : '');
+    case 'breathe': return n(d.minutes) + ' min of calm';
+  } return ''; };
+const clip = (x, n) => String(x == null ? '' : x).trim().slice(0, n);
+E.saveRecord = (item, type, d = {}) => {
+  const s = S(), sp = E.specOf(item, type); if (!sp) return { ok: false, error: 'Nothing to record.' };
+  const t = A.today(), at = A.iso(), bad = error => ({ ok: false, error });
+  const title = item.title, pk = type === 'ch' ? (item.once ? 'once' : E.periodKey(item.cad)) : 'once';
+  let summary = '', data = {};
+  if (sp.k === 'connect' && (sp.n || 1) > 1) {
+    const who = (d.people || []).map(x => clip(x, 60)).filter(Boolean);
+    if (new Set(who.map(A.norm)).size < sp.n) return bad(`Write the names of ${sp.n} different people.`);
+    who.slice(0, sp.n).forEach(w => s.social.logs.push({ id: A.uid(), who: w, how: d.how || 'message', note: clip(d.note, 120), date: t, at }));
+    data = { people: who.slice(0, sp.n), how: d.how || 'message' }; summary = who.slice(0, sp.n).join(', ');
+  } else if (BASE.has(sp.k)) {
+    const r = E.recordInput(sp.k, d); if (!r.ok) return r;
+    data = Object.assign({}, d); delete data.accountId; summary = r.summary || E.baseSummary(sp.k, d) || A.INPUTS[sp.k][0];
+    if (r.created) data.createdWallet = true;
+  } else if (sp.k === 'list') {
+    const items = (d.items || []).map(x => clip(x, 160)).filter(Boolean), n = sp.n || 3;
+    if (items.length < n) return bad(n === 1 ? 'Write your answer first.' : `Write all ${n}. You have ${items.length}.`);
+    if (new Set(items.map(A.norm)).size < Math.min(items.length, n)) return bad('Each line should be different.');
+    data = { items: items.slice(0, 12) }; summary = items.slice(0, n).join(' · ');
+  } else if (sp.k === 'plan') {
+    const what = clip(d.what, 120), when = String(d.when || '');
+    if (what.length < 4) return bad('Write what you plan to do.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(when)) return bad('Pick the day.');
+    if (when < t) return bad('Pick today or a day ahead.');
+    s.tasks.push({ id: A.uid(), title: what, due: when, pri: 'high', cat: 'personal', done: false, createdAt: at, updatedAt: at });
+    data = { what, when }; summary = what + ' · ' + A.fmtDay(when);
+  } else if (sp.k === 'amount') {
+    const amt = A.round2(Number(d.amount)); if (!(amt > 0 && amt <= 1e9)) return bad('Enter the amount.');
+    const g = d.goalId && s.finance.goals.find(x => x.id === d.goalId);
+    if (g) { g.current = A.round2(Number(g.current || 0) + amt); A.touch(g); }
+    data = { amount: amt, note: clip(d.note, 120), goal: g ? g.name : '' }; summary = A.money(amt) + (g ? ' to ' + g.name : '') + (data.note ? ' · ' + data.note : '');
+  } else { // note
+    const text = clip(d.text, 2000); if (text.length < 15) return bad('Write a little more about what you did (at least 15 characters).');
+    data = { text }; summary = text.length > 90 ? text.slice(0, 88) + '…' : text;
+  }
+  s.records = s.records || [];
+  s.records.push({ id: A.uid(), ref: item.id, refType: type, pk, kind: sp.k, title: clip(title, 90), summary: clip(summary, 240), data, date: t, at });
+  if (s.records.length > 3000) s.records.splice(0, s.records.length - 3000);
+  item.updatedAt = at;
+  return { ok: true, summary, state: E.recState(item, type) };
+};
+
+/* ---------- completing now needs the record ---------- */
+const needRec = (st) => ({ granted: 0, reason: 'record', events: [], need: st });
+const completeV51 = E.completeChallenge;
+E.completeChallenge = (id, o = {}) => {
+  const c = S().challenges.find(x => x.id === id);
+  if (c && c.status === 'active' && !E.isDone(c) && !o.skipRecord) { const st = E.recState(c, 'ch'); if (!st.ready) return needRec(st); }
+  return completeV51(id);
+};
+const toggleV51 = E.toggleTask;
+E.toggleTask = (subId, taskId) => {
+  const x = S().subs.find(y => y.id === subId), t = x && x.tasks.find(k => k.id === taskId);
+  if (t && !t.done) { if (!t.createdAt) t.createdAt = x.createdAt; const st = E.recState(t, 'step'); if (!st.ready) return needRec(st); }
+  return toggleV51(subId, taskId);
+};
+// A sub-mission clears when its steps are done; one with no steps needs a written record of its own.
+const subV51 = E.completeSub;
+E.completeSub = id => {
+  const x = S().subs.find(y => y.id === id); if (!x) return { granted: 0, events: [] };
+  if (x.tasks.length ? x.tasks.some(k => !k.done) : !E.recState(x, 'sub').ready) return needRec(x.tasks.length ? { unit: 'step', need: x.tasks.length, have: x.tasks.filter(k => k.done).length } : E.recState(x, 'sub'));
+  return subV51(id);
+};
+const mainV51 = E.completeMain;
+E.completeMain = id => {
+  const m = S().mains.find(y => y.id === id); if (!m) return { granted: 0, events: [] };
+  const subs = S().subs.filter(x => x.mainId === id && x.status !== 'suggested' && x.status !== 'removed');
+  if (subs.length ? subs.some(x => x.status !== 'done') : !E.recState(m, 'main').ready) return needRec(subs.length ? { unit: 'sub-mission', need: subs.length, have: subs.filter(x => x.status === 'done').length } : E.recState(m, 'main'));
+  return mainV51(id);
+};
+E.reasonTextV51 = E.reasonText;
+E.reasonText = r => r === 'record' ? 'Record it first. This mission completes only with a real entry.' : (E.reasonTextV51 ? E.reasonTextV51(r) : '');
+E.recSpecFor = (item, type) => (type === 'sub' || type === 'main') && !item.rec ? (item.rec = { k: 'note' }) : E.specOf(item, type);
+
+/* ---------- save fields ---------- */
+const freshR = A.fresh;
+A.fresh = () => { const s = freshR(); s.records = []; return s; };
+const normR = A.normalize;
+A.normalize = s => {
+  normR(s);
+  if (!Array.isArray(s.records)) s.records = [];
+  s.records = s.records.filter(r => r && typeof r.ref === 'string' && E.REC_KINDS[r.kind]).slice(-3000);
+  (s.challenges || []).forEach(c => { if (c.rec && !E.REC_KINDS[c.rec.k]) delete c.rec; });
+  (s.subs || []).forEach(x => (x.tasks || []).forEach(t => { if (t.rec && !E.REC_KINDS[t.rec.k]) delete t.rec; if (!t.createdAt) t.createdAt = x.createdAt; }));
+  return s;
+};
 })();
 
 </script>
@@ -3148,7 +3439,7 @@ const P = {
   book: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/>',
   tasks: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
   repeat: '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
-  spark: '<path d="M12 3l1.9 5.6L19.5 10.5 13.9 12.4 12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/>',
+  spark: '<path d="M12 3l6 9-6 9-6-9z"/><path d="M12 8.5l2.3 3.5L12 15.5 9.7 12z"/>',
   briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -3391,6 +3682,7 @@ FX.arrive = () => {
 };
 // Slow motes of light drifting behind every screen (Full animations only).
 FX.ambient = () => {
+  return; // v5.1: the drifting dots read as stray marks over the panels, so they are gone.
   if (document.getElementById('amb')) return; const d = document.createElement('div'); d.id = 'amb'; d.setAttribute('aria-hidden', 'true');
   d.innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="--x:${(i * 61) % 100}%;--t:${14 + (i * 7) % 12}s;--dl:-${(i * 3.7).toFixed(1)}s;--z:${(0.5 + (i % 4) * 0.35).toFixed(2)}"></i>`).join('');
   document.body.insertBefore(d, document.body.firstChild);
@@ -3558,27 +3850,11 @@ SND.forRoute = (name, arg) => SND.music(name === 'boss' && A.ARENAS[arg] ? 'boss
 // The first tap anywhere unlocks audio (a browser rule) and starts the current music.
 document.addEventListener('pointerdown', () => { if (!SND.ctx || SND.ctx.state === 'suspended') SND.unlock(); }, { passive: true });
 
-/* ---------- voice (on-device text-to-speech) ---------- */
-SND.VOICES = { shadow: { pitch: 0.2, rate: 0.72, volume: 0.9 }, guide: { pitch: 1.15, rate: 0.86, volume: 1 },
-  system: { pitch: 0.85, rate: 1.02, volume: 0.9 }, hero: { pitch: 1.05, rate: 0.96, volume: 1 }, narr: { pitch: 0.9, rate: 0.88, volume: 0.95 } };
-SND.voice = () => {
-  const ss = window.speechSynthesis; if (!ss || !ss.getVoices) return null;
-  const vs = ss.getVoices().filter(v => /^en/i.test(v.lang)); if (!vs.length) return null;
-  return vs.find(v => v.localService && /en[-_]US/i.test(v.lang)) || vs.find(v => v.localService) || vs[0];
-};
-SND.canSpeak = () => !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
-// Resolves when the line has been spoken, or after a reading-time fallback when speech is off or unavailable.
-SND.say = (text, kind = 'guide', fast = false) => new Promise(res => {
-  const est = fast ? 0 : 700 + text.length * 55;
-  if (!SND.voiceOn() || !SND.canSpeak()) return setTimeout(res, est);
-  let doneT; const done = () => { clearTimeout(doneT); res(); };
-  doneT = setTimeout(done, fast ? 0 : est * 2 + 2500);
-  try {
-    const u = new window.SpeechSynthesisUtterance(text), v = SND.voice(), p = SND.VOICES[kind] || SND.VOICES.guide;
-    if (v) u.voice = v; u.lang = (v && v.lang) || 'en-US'; u.pitch = p.pitch; u.rate = p.rate; u.volume = A.clamp(p.volume * SND.vol('voice'), 0, 1);
-    u.onend = done; u.onerror = done; window.speechSynthesis.speak(u);
-  } catch (e) { done(); }
-});
+/* ---------- no narrator (v5.1) ----------
+   Story lines are shown as text only. Nothing is spoken: the old phone-voice narrator is gone.
+   SND.say keeps its shape so the story can pace each line by its reading time. */
+SND.canSpeak = () => false;
+SND.say = (text, kind = 'guide', fast = false) => new Promise(res => setTimeout(res, fast ? 0 : 700 + String(text || '').length * 55));
 SND.hush = () => { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} };
 
 </script>
@@ -4127,6 +4403,224 @@ FX.scenes.familiar = { tapToClose: true, auto: 5200,
 
 </script>
 <script>
+/* ===== MODULE: art v5.1 — hand-drawn, anime-leaning characters =====
+   The speaking shadows of the prologue are hooded figures with a face lost in shadow, sharp lit eyes, loose hair,
+   folded cloth and a hem that frays into smoke. The Seven Sins are characters, not blobs: each has a face,
+   hair, eyes, clothing and an object that tells you who they are, in that Sin's colours.
+   Every line is SVG drawn for ASCEND. No generated images, no downloads. */
+(() => {
+let n = 0;
+const uid = p => p + 'v' + (++n).toString(36);
+
+/* ---------- shared drawing parts ---------- */
+// An almond anime eye. side -1 = left, 1 = right. tilt > 0 lifts the outer corner (sharper look).
+const eye = (cx, cy, side, o = {}) => {
+  const w = o.w || 9, h = o.h || 4.6, t = o.tilt == null ? 1.2 : o.tilt, s = side;
+  const ox = cx + s * w / 2, ix = cx - s * w / 2;               // outer and inner corners
+  const shape = `M${ix} ${cy + 0.4}Q${cx - s * 0.5} ${cy - h} ${ox} ${cy - t}Q${cx + s * 0.6} ${cy + h * 0.62} ${ix} ${cy + 0.4}z`;
+  const iris = o.iris || '#fff', pupil = o.pupil || '#08040c';
+  const lid = o.lid ? `<path d="M${ix - s * 0.6} ${cy - 0.2}Q${cx} ${cy - h * 0.2} ${ox + s * 0.8} ${cy - t + 0.6}L${ox + s} ${cy - t - 1.6}Q${cx} ${cy - h - 1.4} ${ix - s * 0.6} ${cy - 1.8}z" fill="${o.skin || '#1a1020'}"/>` : '';
+  const pupilShape = o.slit ? `<ellipse cx="${cx + s * 0.4}" cy="${cy - 0.3}" rx=".55" ry="2.1" fill="${pupil}"/>` : `<circle cx="${cx + s * 0.4}" cy="${cy - 0.3}" r="${o.small ? 0.6 : 1}" fill="${pupil}"/>`;
+  return `<g class="fa-eye-g"><path d="${shape}" fill="${o.white || '#f4eef8'}" opacity="${o.glow ? 0.15 : 1}"/>
+    <clipPath id="${o.id}"><path d="${shape}"/></clipPath>
+    <g clip-path="url(#${o.id})"><circle class="fa-eye" cx="${cx + s * 0.4}" cy="${cy - 0.3}" r="${o.r || 2.5}" fill="${iris}"/>${pupilShape}
+      <circle cx="${cx + s * 0.4 - 0.9}" cy="${cy - 1.4}" r=".75" fill="#fff"/><circle cx="${cx + s * 0.4 + 0.8}" cy="${cy + 0.6}" r=".35" fill="#fff" opacity=".8"/></g>
+    <path d="M${ix - s * 0.4} ${cy - 0.1}Q${cx - s * 0.5} ${cy - h - 0.3} ${ox + s * 1.6} ${cy - t - 1.1}" fill="none" stroke="${o.line || '#07030a'}" stroke-width="${o.lash || 1.25}" stroke-linecap="round"/>
+    ${lid}</g>`;
+};
+const brow = (cx, cy, side, angle, col, wgt = 1.1) => `<path d="M${cx - side * 4.2} ${cy + angle * 0.4}Q${cx} ${cy - 1.2} ${cx + side * 4.6} ${cy - angle}" fill="none" stroke="${col}" stroke-width="${wgt}" stroke-linecap="round"/>`;
+const FACE = 'M50 19c-11.4 0-18.8 8.6-18.8 21 0 8.8 3.5 16.3 9.3 21.8L50 69.6l9.5-7.8c5.8-5.5 9.3-13 9.3-21.8 0-12.4-7.4-21-18.8-21z';
+
+/* ---------- a speaking shadow from the prologue ---------- */
+// Five figures, each with its own hood, height, hair and hand. Classes eye and mouth keep the talking animation.
+const SHADOW_KIT = [
+  { t: 3, peak: 6, wide: 27, hem: 158, hair: [[38, 33, -4, 30], [42, 31, -2, 22], [61, 33, 4, 26]], hand: null, horns: false },
+  { t: 6, peak: 2, wide: 28, hem: 166, hair: [[37, 36, -6, 36], [40, 34, -3, 28], [63, 35, 5, 34], [59, 33, 2, 20]], hand: 'right', horns: false },
+  { t: 1, peak: 9, wide: 26, hem: 162, hair: [[39, 32, -3, 24], [61, 32, 3, 24]], hand: null, horns: true },
+  { t: 8, peak: 1, wide: 25, hem: 154, hair: [[38, 35, -5, 40], [41, 34, -1, 34], [62, 35, 5, 38]], hand: 'left', horns: false },
+  { t: 4, peak: 5, wide: 26.5, hem: 160, hair: [[37, 34, -4, 28], [60, 33, 3, 30], [56, 32, 1, 16]], hand: null, horns: false }
+];
+// A torn hem from left to right.
+const hemPath = (y, seed) => { let d = ''; const steps = 14; for (let j = 1; j <= steps; j++) { const x = 14 + j * (72 / steps), dy = (((j * 7 + seed * 3) % 5) * 2.2) + (j % 2 ? 7 : -2); d += `L${x.toFixed(1)} ${(y + dy).toFixed(1)}`; } return d; };
+U.shadowFigure = (i) => {
+  const k = SHADOW_KIT[i % SHADOW_KIT.length], g = uid('sg'), r = uid('sr'), bl = uid('sb'), e1 = uid('se'), e2 = uid('se');
+  const t = k.t, w = k.wide, L = 50 - w, R = 50 + w;
+  const hood = `M50 ${t}C${50 - 9 + k.peak} ${t + 3} ${L + 1} ${t + 18} ${L} ${t + 38}C${L - 1} ${t + 48} ${L + 2} ${t + 56} ${L + 3} ${t + 62}C${L + 12} ${t + 66} ${50 - 6} ${t + 74} 50 ${t + 76}C${50 + 6} ${t + 74} ${R - 12} ${t + 66} ${R - 3} ${t + 62}C${R - 2} ${t + 56} ${R + 1} ${t + 48} ${R} ${t + 38}C${R - 1} ${t + 18} ${50 + 9 - k.peak} ${t + 3} 50 ${t}z`;
+  const cloak = `M${L + 2} ${t + 52}C${L - 8} ${t + 62} 16 ${t + 70} 15 96C13 118 13 140 14 ${k.hem}${hemPath(k.hem, i)}C87 140 87 118 85 96C84 ${t + 70} ${R + 8} ${t + 62} ${R - 2} ${t + 52}z`;
+  // Side locks: tapered, filled strands with a thin rim of light, the way anime hair reads.
+  const lock = (x, y, dx, len, w2) => `M${x - w2} ${y}Q${x + dx * 0.4 - w2} ${y + len * 0.55} ${x + dx} ${y + len}Q${x + dx * 0.45 + w2 * 0.6} ${y + len * 0.5} ${x + w2} ${y}z`;
+  const hair = k.hair.map(([x, y, dx, len], j) => `<path d="${lock(x, y + t - 3, dx, len, 1.9 - j * 0.2)}" fill="#1d0f23"/><path d="M${x + 0.4} ${y + t - 3}Q${x + dx * 0.4} ${y + t - 3 + len * 0.55} ${x + dx} ${y + t - 3 + len}" fill="none" stroke="#ff9db4" stroke-opacity=".22" stroke-width=".5"/>`).join('');
+  // Spiky bangs falling over the hidden face.
+  const bangs = (() => { const tips = [[34, 15], [38.5, 21], [43, 17], [47.5, 24], [52, 18], [56.5, 23], [61, 16], [65, 13]]; let d = `M31 ${t + 22}`;
+    tips.forEach(([x, len], j) => { const ln = len - ((j + i) % 3) * 2; d += `Q${x - 1.6} ${t + 18 + ln * 0.5} ${x} ${t + 14 + ln}Q${x + 0.8} ${t + 18 + ln * 0.4} ${x + 2.2} ${t + 18}`; });
+    d += `L69 ${t + 22}C66 ${t + 12} 59 ${t + 8} 50 ${t + 8}S34 ${t + 12} 31 ${t + 22}z`;
+    return `<path d="${d}" fill="#1a0d20"/><path d="${d}" fill="none" stroke="#ff9db4" stroke-opacity=".16" stroke-width=".45"/>`; })();
+  const horns = k.horns ? `<path d="M36 ${t + 16}c-6-6-8-13-5-19 1 6 5 10 10 13z" fill="#0a050c" stroke="#ff3d6e" stroke-opacity=".35" stroke-width=".6"/><path d="M64 ${t + 16}c6-6 8-13 5-19-1 6-5 10-10 13z" fill="#0a050c" stroke="#ff3d6e" stroke-opacity=".35" stroke-width=".6"/>` : '';
+  const hand = k.hand ? (() => { const s = k.hand === 'right' ? 1 : -1, bx = 50 + s * 22;
+    return `<path d="M${bx} 98c${s * 6}-6 ${s * 10}-14 ${s * 12}-22" fill="none" stroke="#140a17" stroke-width="7" stroke-linecap="round"/>
+      <g fill="none" stroke="#1e1022" stroke-width="2" stroke-linecap="round"><path d="M${bx + s * 12} 76l${s * 2}-9"/><path d="M${bx + s * 13} 77l${s * 5}-7"/><path d="M${bx + s * 12} 78l${s * 7}-3"/><path d="M${bx + s * 10} 76l${-s * 1}-8"/></g>
+      <g fill="none" stroke="#ff3d6e" stroke-opacity=".35" stroke-width=".5"><path d="M${bx + s * 12} 76l${s * 2}-9"/><path d="M${bx + s * 13} 77l${s * 5}-7"/></g>`; })() : '';
+  const folds = [[34, t + 72, -6, k.hem - t - 74], [44, t + 70, -2, k.hem - t - 64], [58, t + 70, 3, k.hem - t - 66], [67, t + 74, 7, k.hem - t - 80]].map(([x, y, dx, len]) => `<path d="M${x} ${y}q${dx} ${len * 0.5} ${dx * 1.6} ${len}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.4"/><path d="M${x + 1.4} ${y}q${dx} ${len * 0.5} ${dx * 1.6} ${len}" fill="none" stroke="#ff5c88" stroke-opacity=".07" stroke-width="1"/>`).join('');
+  const smoke = [0, 1, 2, 3, 4].map(j => `<ellipse class="sh-smoke" style="--k:${j}" cx="${20 + j * 15}" cy="${k.hem + 6 + (j % 2) * 3}" rx="${10 - (j % 3)}" ry="4.5" fill="#1a0d1d" opacity=".6"/>`).join('');
+  const ey = (x, s, id) => eye(x, t + 43, s, { id, iris: '#ff3d6e', white: '#ff3d6e', glow: true, tilt: 2.8, w: 10.5, h: 4.2, r: 2.7, slit: true, line: '#ff6b8e', lash: 0.8 }).replace('class="fa-eye"', 'class="eye"');
+  return `<svg viewBox="0 -2 100 176" aria-hidden="true"><defs>
+    <linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="170"><stop offset="0" stop-color="#261729"/><stop offset=".35" stop-color="#120a16"/><stop offset="1" stop-color="#030205"/></linearGradient>
+    <radialGradient id="${r}" cx="50%" cy="30%" r="40%"><stop offset="0" stop-color="#ff3d6e" stop-opacity=".2"/><stop offset="1" stop-color="#ff3d6e" stop-opacity="0"/></radialGradient>
+    <filter id="${bl}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>
+    <ellipse cx="50" cy="50" rx="44" ry="50" fill="url(#${r})"/>
+    <g filter="url(#${bl})">${smoke}</g>
+    ${horns}
+    <path d="${cloak}" fill="url(#${g})"/><path d="${cloak}" fill="none" stroke="#ff3d6e" stroke-opacity=".22" stroke-width=".7"/>
+    ${folds}
+    <path d="${hood}" fill="url(#${g})"/><path d="${hood}" fill="none" stroke="#ff3d6e" stroke-opacity=".3" stroke-width=".8"/>
+    <path d="M50 ${t + 9}c-12 1-19 12-19 24 0 9 3 16 8 21 3 3 7 4 11 4s8-1 11-4c5-5 8-12 8-21 0-12-7-23-19-24z" fill="#020103"/>
+    <path d="M33 ${t + 30}c4-9 10-13 17-13s13 4 17 13c-4-4-9-6-17-6s-13 2-17 6z" fill="#190d1c"/>
+    ${ey(42.5, -1, e1)}${ey(57.5, 1, e2)}
+    ${bangs}${hair}
+    <path d="M36 ${t + 47}q6 2 11 0M53 ${t + 47}q5 2 11 0" fill="none" stroke="#ff3d6e" stroke-opacity=".35" stroke-width=".5"/>
+    <ellipse class="mouth" cx="50" cy="${t + 56}" rx="4" ry="1.1"/>
+    ${hand}
+    <path d="M${L + 4} ${t + 62}c-6 24-9 56-9 ${k.hem - t - 66}" fill="none" stroke="#ff9db4" stroke-opacity=".1" stroke-width="1.6"/></svg>`;
+};
+/* ---------- the Seven Sins ---------- */
+// Each entry draws back hair, body and clothing, front hair and the details. Coordinates sit in the creature frame.
+const SIN_KIT = {
+  sloth: { // Vel'Drowse: wrapped in a heavy blanket cloak, hair over one eye, eyes half closed, a sand-glass on a cord.
+    eyes: { tilt: 0.2, lid: true, h: 4.2 }, brow: 0.4,
+    back: (h) => `<path d="M30 34c-6 18-6 38 0 58l10-6c-4-18-4-34 2-50z" fill="${h[1]}"/><path d="M70 34c6 18 6 38 0 58l-10-6c4-18 4-34-2-50z" fill="${h[1]}"/>`,
+    body: (h, sh) => `<path d="M8 136c0-30 8-52 26-60 8-3 24-3 32 0 18 8 26 30 26 60z" fill="${sh}"/>
+      <path d="M8 136c2-26 10-46 24-56l18 22 18-22c14 10 22 30 24 56z" fill="${h[1]}"/>
+      <path d="M22 84c6 8 18 14 28 14s22-6 28-14c-2 10-12 22-28 22S24 94 22 84z" fill="${h[0]}" opacity=".35"/>
+      <path d="M26 96c4 14 4 26 2 40M40 104c2 10 2 22 1 32M60 104c-2 10-2 22-1 32M74 96c-4 14-4 26-2 40" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.4"/>
+      <path d="M50 76v22" stroke="${h[2]}" stroke-width=".8"/><path d="M45 98h10l-4 6 4 6H45l4-6z" fill="none" stroke="${h[2]}" stroke-width="1.1"/><path d="M48 108h4" stroke="${h[0]}" stroke-width="1.6"/>`,
+    front: (h) => `<path d="M31 40c0-15 8-24 19-24 12 0 20 8 20 22-4-6-9-9-14-10 2 4 2 9 0 13-3-6-8-10-14-11-2 8-6 14-11 18z" fill="${h[1]}"/>
+      <path d="M50 16c-6 4-10 12-10 22 4-3 7-8 8-14 1 6 4 10 8 12-1-8-3-14-6-20z" fill="${h[0]}" opacity=".45"/>
+      <path d="M56 24c4 8 4 20-2 30" fill="none" stroke="${h[2]}" stroke-opacity=".3" stroke-width=".8"/>`,
+    extra: (h) => `<path d="M38 62c4 2 8 3 12 3" fill="none" stroke="${h[2]}" stroke-opacity=".5" stroke-width=".8"/><text x="66" y="22" font-size="7" fill="${h[2]}" opacity=".7" font-family="Georgia,serif" font-style="italic">z</text><text x="72" y="14" font-size="5" fill="${h[2]}" opacity=".5" font-family="Georgia,serif" font-style="italic">z</text>`
+  },
+  gluttony: { // Gorvak: a broad brute, short spiked hair, a wide grin full of teeth, chains and a bib of armour.
+    eyes: { tilt: 0.4, h: 4.8, w: 8, small: true, r: 2.2 }, brow: 2.4, face: 'M50 20c-13 0-21 9-21 21 0 9 2 15 6 20l15 10 15-10c4-5 6-11 6-20 0-12-8-21-21-21z',
+    back: () => '',
+    body: (h, sh) => `<path d="M-4 136c0-34 10-56 30-64 14-5 34-5 48 0 20 8 30 30 30 64z" fill="${sh}"/>
+      <path d="M20 80c8-6 18-8 30-8s22 2 30 8l4 56H16z" fill="${h[1]}"/>
+      <path d="M30 84h40l-4 30H34z" fill="${h[0]}" opacity=".5"/><path d="M34 92h32M35 100h30M36 108h28" stroke="#000" stroke-opacity=".4"/>
+      <g fill="none" stroke="${h[2]}" stroke-opacity=".6" stroke-width="1.6"><ellipse cx="18" cy="96" rx="3" ry="4.5"/><ellipse cx="22" cy="104" rx="3" ry="4.5"/><ellipse cx="26" cy="112" rx="3" ry="4.5"/><ellipse cx="82" cy="96" rx="3" ry="4.5"/><ellipse cx="78" cy="104" rx="3" ry="4.5"/></g>
+      <path d="M6 82c4-6 10-10 16-10l-2 12c-6 0-10 2-14 4z" fill="${h[0]}"/><path d="M94 82c-4-6-10-10-16-10l2 12c6 0 10 2 14 4z" fill="${h[0]}"/>`,
+    front: (h) => `<path d="M29 38l3-14 5 8 4-14 5 10 4-14 4 13 5-11 4 13 5-8 3 15c-6-5-13-7-21-7s-15 2-21 9z" fill="${h[1]}"/>
+      <path d="M41 18l5 10 4-14" fill="none" stroke="${h[0]}" stroke-opacity=".6" stroke-width="1"/>`,
+    extra: (h) => `<path d="M37 56c8 7 18 7 26 0-1 7-6 11-13 11s-12-4-13-11z" fill="#120404"/>
+      <path d="M38 56.5l2.2 3.6 2.2-3.2 2.4 3.6 2.4-3.4 2.6 3.8 2.6-3.6 2.4 3.4 2.4-3.6 2.2 3.2 2.2-3.6" fill="#fff4e6" stroke="#fff4e6" stroke-width=".4" stroke-linejoin="round"/>
+      <path d="M42 64l2-2.6 2 2.4 2-2.6 2 2.6 2-2.6 2 2.4 2-2.6 2 2.6" fill="none" stroke="#fff4e6" stroke-width=".8"/>
+      <path d="M33 50l4 2M67 50l-4 2" stroke="${h[0]}" stroke-opacity=".5"/>`
+  },
+  greed: { // Mammora: slick hair with gold pins, a coin monocle, a high collar and a coat lined with coins.
+    eyes: { tilt: 1.8, h: 4.2 }, brow: 1.6, monocle: true,
+    back: (h) => `<path d="M31 38c-3 12-2 22 2 30l6-4c-3-8-3-16-1-24z" fill="${h[1]}"/><path d="M69 38c3 12 2 22-2 30l-6-4c3-8 3-16 1-24z" fill="${h[1]}"/>`,
+    body: (h, sh) => `<path d="M6 136c2-30 12-50 28-58 10-4 22-4 32 0 16 8 26 28 28 58z" fill="${sh}"/>
+      <path d="M34 66c-6 6-10 14-10 22l14 8 12-18 12 18 14-8c0-8-4-16-10-22l-16 12z" fill="${h[0]}"/>
+      <path d="M38 96l12-18 12 18-6 40H44z" fill="#f6efe0" opacity=".9"/><path d="M50 80v56" stroke="${h[1]}" stroke-width="1.4"/>
+      <g fill="${h[0]}"><circle cx="50" cy="104" r="1.6"/><circle cx="50" cy="114" r="1.6"/><circle cx="50" cy="124" r="1.6"/></g>
+      <path d="M14 112c6-2 12-2 18 0M68 112c6-2 12-2 18 0" stroke="${h[0]}" stroke-opacity=".7" stroke-width="1.2"/>
+      <g fill="none" stroke="${h[0]}" stroke-width="1.1"><circle cx="20" cy="124" r="4"/><circle cx="80" cy="124" r="4"/></g>`,
+    front: (h) => `<path d="M31 38c1-14 9-21 19-21s19 7 19 20c-6-6-14-9-22-8-6 1-11 4-16 9z" fill="${h[1]}"/>
+      <path d="M36 28c6-6 14-8 24-6" fill="none" stroke="${h[2]}" stroke-opacity=".5" stroke-width="1.2"/>
+      <path d="M60 22l6-4 2 2-6 5z" fill="${h[0]}"/><circle cx="66" cy="18" r="2.2" fill="${h[0]}"/>`,
+    extra: (h) => `<circle cx="58" cy="43.6" r="6" fill="none" stroke="${h[0]}" stroke-width="1.4"/><path d="M64 45c4 6 6 14 4 22" fill="none" stroke="${h[0]}" stroke-width=".7"/>
+      <path d="M44 60c4 2 9 2 13-1" fill="none" stroke="#07030a" stroke-width="1"/><circle cx="31" cy="52" r="2" fill="${h[0]}"/><circle cx="69" cy="52" r="2" fill="${h[0]}"/>`
+  },
+  envy: { // Viridia: a long braid that turns into a serpent, slit pupils, a mask over the mouth, scale shoulders.
+    eyes: { tilt: 2.4, slit: true, h: 4 }, brow: 2,
+    back: (h) => `<path d="M64 30c12 10 16 30 10 52-4 16 2 28 12 34-12 2-20-8-20-22 0-14 6-30-2-48z" fill="${h[1]}"/>
+      <path d="M68 52c4 4 6 8 6 12M70 70c3 3 4 7 3 11M70 88c3 3 5 6 6 10" fill="none" stroke="${h[0]}" stroke-opacity=".5" stroke-width="1.4"/>
+      <path d="M86 116c4-2 8 0 10 4-3 2-6 2-9 0z" fill="${h[0]}"/><circle cx="92" cy="117" r=".8" fill="#fff"/>`,
+    body: (h, sh) => `<path d="M8 136c0-30 10-50 26-58 10-4 22-4 32 0 16 8 26 28 26 58z" fill="${sh}"/>
+      <path d="M8 96c2-12 10-20 22-22l4 16c-10 0-18 4-26 6zM92 96c-2-12-10-20-22-22l-4 16c10 0 18 4 26 6z" fill="${h[0]}"/>
+      <path d="M12 90c4-2 8-3 12-3M14 84c4-2 7-3 11-3M88 90c-4-2-8-3-12-3M86 84c-4-2-7-3-11-3" stroke="${h[1]}" stroke-width="1"/>
+      <path d="M36 80l14 56 14-56c-4-2-9-3-14-3s-10 1-14 3z" fill="${h[1]}"/><path d="M50 80v56" stroke="${h[0]}" stroke-opacity=".6"/>`,
+    front: (h) => `<path d="M31 42c-1-16 8-26 20-26 11 0 19 8 19 22l-6-7c-2 5-6 8-11 9 1-4 0-8-2-11-3 6-9 10-16 11-1 1-3 1-4 2z" fill="${h[1]}"/>
+      <path d="M38 22c6-4 14-4 20 0" fill="none" stroke="${h[2]}" stroke-opacity=".35" stroke-width="1"/>`,
+    extra: (h) => `<path d="M37 52c6 1 9 3 13 3s7-2 13-3c0 8-5 15-13 15s-13-7-13-15z" fill="${h[1]}" stroke="${h[0]}" stroke-width=".8"/>
+      <path d="M40 56c3 2 7 3 10 3s7-1 10-3M42 61c3 1 5 2 8 2s5-1 8-2" fill="none" stroke="${h[0]}" stroke-opacity=".6" stroke-width=".6"/>`
+  },
+  wrath: { // Ignar: flame-shaped hair, short horns, a scar over one eye, burning eyes and a cracked armoured collar.
+    eyes: { tilt: 2.6, h: 3.8, w: 8.6 }, brow: 3.2, browW: 1.6,
+    back: (h) => `<path d="M30 40c-6-8-6-20 0-28 0 8 4 12 8 14-2-10 2-20 10-24-2 8 0 14 4 16 2-8 8-14 16-14-4 6-4 12-2 16 4-4 10-4 14 0-4 2-6 6-6 10 4 0 8 2 8 6-6 0-10 2-12 6z" fill="${h[1]}"/>`,
+    body: (h, sh) => `<path d="M4 136c0-32 12-54 30-62 10-4 22-4 32 0 18 8 30 30 30 62z" fill="${sh}"/>
+      <path d="M22 76l12-6 16 10 16-10 12 6 8 18-14 6-6-10-16 10-16-10-6 10-14-6z" fill="${h[1]}" stroke="${h[0]}" stroke-width=".9"/>
+      <path d="M30 80l6 10 4-6M70 80l-6 10-4-6M48 84l2 10 2-10" fill="none" stroke="${h[0]}" stroke-width="1"/>
+      <path d="M38 100l12 36 12-36" fill="none" stroke="${h[0]}" stroke-opacity=".5" stroke-width="1.2"/>`,
+    front: (h) => `<path d="M30 40c2-14 10-24 20-24 12 0 20 10 20 24l-5-6-1 7-5-9-3 7-4-10-4 9-3-8-3 8-4-7-2 8z" fill="${h[1]}"/>
+      <path d="M34 22l-6-12 10 6M66 22l6-12-10 6" fill="${h[1]}" stroke="${h[0]}" stroke-width=".8"/>
+      <path d="M38 30c-2 6-4 10-8 12M62 30c2 6 4 10 8 12" fill="none" stroke="${h[0]}" stroke-opacity=".55" stroke-width="1"/>`,
+    extra: (h) => `<path d="M60 34l-4 18" stroke="${h[2]}" stroke-width="1" stroke-opacity=".8"/><path d="M42 61c5-2 11-2 16 0" fill="none" stroke="#07030a" stroke-width="1.3"/>
+      <path d="M44 61l1.2 1.8 1.2-1.6M53.6 61l1.2 1.8 1.2-1.6" fill="#fff" />`
+  },
+  lust: { // Luxar: a masquerade mask, long wavy hair, a high-collared coat with ribbons and a rose. Elegant, never revealing.
+    eyes: { tilt: 1.4, h: 4.4 }, brow: 1, mask: true,
+    back: (h) => `<path d="M30 36c-8 16-10 36-6 52 2 10 6 18 4 28 8-6 10-16 8-26-2-12-2-30 4-44z" fill="${h[1]}"/><path d="M70 36c8 16 10 36 6 52-2 10-6 18-4 28-8-6-10-16-8-26 2-12 2-30-4-44z" fill="${h[1]}"/>
+      <path d="M28 52c-3 12-2 24 2 36M72 52c3 12 2 24-2 36" fill="none" stroke="${h[0]}" stroke-opacity=".35" stroke-width="1"/>`,
+    body: (h, sh) => `<path d="M10 136c0-28 10-48 26-56 10-4 18-4 28 0 16 8 26 28 26 56z" fill="${sh}"/>
+      <path d="M38 64c-4 6-6 12-6 18l18 10 18-10c0-6-2-12-6-18l-12 12z" fill="${h[0]}"/>
+      <path d="M32 82l18 10 18-10v54H32z" fill="${h[1]}"/><path d="M50 92v44" stroke="${h[0]}" stroke-opacity=".6"/>
+      <path d="M50 92c-6-4-12-2-14 2 4 2 10 2 14-2zM50 92c6-4 12-2 14 2-4 2-10 2-14-2z" fill="${h[0]}"/><path d="M48 94l-6 16M52 94l6 16" stroke="${h[0]}" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="26" cy="104" r="4" fill="${h[0]}"/><path d="M24 102c2 1 4 1 4 3M26 108v10" fill="none" stroke="${h[1]}" stroke-width="1"/>`,
+    front: (h) => `<path d="M31 40c0-15 8-24 19-24 12 0 20 9 19 24-3-7-8-12-14-13-1 4-4 7-8 9 0-3 0-6-2-8-4 6-9 10-14 12z" fill="${h[1]}"/>
+      <path d="M44 20c-6 4-9 10-10 18M58 20c4 4 7 10 8 18" fill="none" stroke="${h[2]}" stroke-opacity=".3" stroke-width="1"/>`,
+    extra: (h) => `<path d="M33 42c4-4 9-5 13-3 2 1 3 2 4 2s2-1 4-2c4-2 9-1 13 3-2 5-6 8-11 8-3 0-5-2-6-3-1 1-3 3-6 3-5 0-9-3-11-8z" fill="${h[1]}" stroke="${h[0]}" stroke-width=".9"/>
+      <path d="M33 42l-5-4M67 42l5-4" stroke="${h[0]}" stroke-width=".9"/><path d="M45 60c3 1.5 7 1.5 10 0" fill="none" stroke="#07030a" stroke-width=".9"/>`
+  },
+  pride: { // Superbia: a crown of light, long straight hair, one eye closed in contempt, a regal high collar and light wings.
+    eyes: { tilt: 1.2, h: 4.6 }, brow: 0.8, closedRight: true,
+    back: (h) => `<g opacity=".55" fill="none" stroke="${h[0]}" stroke-width="1"><path d="M30 70C10 60 -2 40 -4 20c10 12 20 20 32 24"/><path d="M28 78C6 74 -6 60 -10 44c12 10 24 16 36 18"/><path d="M70 70c20-10 32-30 34-50-10 12-20 20-32 24"/><path d="M72 78c22-4 34-18 38-34-12 10-24 16-36 18"/></g>
+      <path d="M30 36c-6 24-8 52-4 100h12c-4-40-4-70 0-96zM70 36c6 24 8 52 4 100H62c4-40 4-70 0-96z" fill="${h[1]}"/>`,
+    body: (h, sh) => `<path d="M10 136c0-28 10-48 26-56 10-4 18-4 28 0 16 8 26 28 26 56z" fill="${sh}"/>
+      <path d="M34 60l-6 16 22 12 22-12-6-16-16 14z" fill="${h[0]}" opacity=".9"/><path d="M28 76l22 12 22-12" fill="none" stroke="${h[2]}" stroke-width=".8"/>
+      <path d="M36 86l14 50 14-50-14 8z" fill="#eaf6ff" opacity=".85"/><circle cx="50" cy="98" r="3" fill="${h[0]}"/>`,
+    front: (h) => `<path d="M31 42c0-16 8-25 19-25 12 0 19 9 19 25-3-8-8-13-14-15-3 3-8 5-14 5-4 2-7 6-10 10z" fill="${h[1]}"/>
+      <path d="M50 17c-4 6-5 12-4 18M57 19c2 6 2 12 0 18" fill="none" stroke="${h[2]}" stroke-opacity=".35" stroke-width=".9"/>
+      <path class="cr-crown" d="M35 16l4-10 5 7 6-11 6 11 5-7 4 10c-5-2-10-3-15-3s-10 1-15 3z" fill="${h[2]}" stroke="${h[0]}" stroke-width=".8"/>`,
+    extra: (h) => `<path d="M44 61c4 1 8 0 11-2" fill="none" stroke="#07030a" stroke-width=".9"/>`
+  }
+};
+U.sinPortrait = (sinId, o = {}) => {
+  const d = A.SIN_ID[sinId]; if (!d || !SIN_KIT[sinId]) return null;
+  const k = SIN_KIT[sinId], h = d.hue, sk = uid('sk'), sh = uid('cl'), au = uid('au'), bl = uid('bl'), e1 = uid('e'), e2 = uid('e');
+  const skinTop = '#2a2230', skinBot = '#120d16', shade = `url(#${sh})`;
+  const eo = Object.assign({ iris: h[2], white: '#f6f0fb', skin: skinTop }, k.eyes || {});
+  const leftEye = eye(42, 44, -1, Object.assign({ id: e1 }, eo));
+  const rightEye = k.closedRight ? `<path d="M53.5 44.6q4.5 2.2 9-1.4" fill="none" stroke="#07030a" stroke-width="1.3" stroke-linecap="round"/><path d="M62 43.4l1.8-1.2" stroke="#07030a" stroke-width="1"/>` : eye(58, 44, 1, Object.assign({ id: e2 }, eo));
+  const sig = d.sigil;
+  return `<svg class="creature sin-portrait cr-m-${d.motion} ${o.boss !== false ? 'cr-boss' : ''} ${o.cls || ''}" style="--h0:${h[0]};--h1:${h[1]};--h2:${h[2]}" viewBox="-10 -14 120 150" role="img" aria-label="${esc(o.label || (A.SIN[sinId] && A.SIN[sinId].name) || sinId)}">
+  <defs>
+    <linearGradient id="${sk}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${skinTop}"/><stop offset="1" stop-color="${skinBot}"/></linearGradient>
+    <linearGradient id="${sh}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${h[1]}"/><stop offset="1" stop-color="#030205"/></linearGradient>
+    <radialGradient id="${au}" cx="50%" cy="40%" r="55%"><stop offset="0" stop-color="${h[0]}" stop-opacity=".5"/><stop offset="1" stop-color="${h[0]}" stop-opacity="0"/></radialGradient>
+    <filter id="${bl}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+  <g class="cr-halo" stroke="${h[0]}" fill="none" opacity=".45"><circle cx="50" cy="52" r="56" stroke-dasharray="1.5 6"/>${sig ? `<g transform="translate(26 -12) scale(.48)" stroke-width="3">${sig}</g>` : ''}</g>
+  <ellipse class="cr-aura" cx="50" cy="60" rx="56" ry="64" fill="url(#${au})"/>
+  <g class="cr-body">
+    ${k.back(h)}
+    ${k.body(h, shade)}
+    <path d="M44 62v14c2 2 4 3 6 3s4-1 6-3V62z" fill="${skinBot}"/><path d="M44 70c4 3 8 3 12 0" fill="none" stroke="#000" stroke-opacity=".5"/>
+    <path d="${k.face || FACE}" fill="url(#${sk})"/>
+    <path d="${k.face || FACE}" fill="none" stroke="${h[0]}" stroke-opacity=".55" stroke-width=".8"/>
+    <path d="M36 52c3 8 8 13 14 15" fill="none" stroke="${h[0]}" stroke-opacity=".25" stroke-width="1.2"/>
+    ${brow(42, 37.5, -1, k.brow, '#07030a', k.browW)}${brow(58, 37.5, 1, k.brow, '#07030a', k.browW)}
+    ${k.mask ? '' : leftEye + rightEye}
+    <path d="M50 46v6l-1.2 1" fill="none" stroke="#000" stroke-opacity=".45" stroke-width=".7"/>
+    ${k.front(h)}
+    ${k.extra(h)}
+    ${k.mask ? leftEye.replace(/<path d="M[^"]*" fill="#f6f0fb" opacity="1"\/>/, '') + rightEye.replace(/<path d="M[^"]*" fill="#f6f0fb" opacity="1"\/>/, '') : ''}
+    <g class="cr-sigil" transform="translate(44 112) scale(.12)" fill="none" stroke="${h[0]}" stroke-width="6" stroke-linecap="round">${sig}</g>
+  </g></svg>`;
+};
+// Sin bosses use their portrait everywhere a boss is drawn; their minions keep the creature bodies.
+const creatureB = U.creature;
+U.creature = (shape, sinId, o = {}) => (o.boss && sinId && SIN_KIT[sinId] && U.sinPortrait(sinId, o)) || creatureB(shape, sinId, o);
+})();
+
+</script>
+<script>
 /* ===== MODULE: screens — Home, Missions, Main Mission, Modules, Status, Settings, Advisor ===== */
 const V = U.screens;
 const st = () => A.state;
@@ -4195,9 +4689,10 @@ V.home = () => {
 };
 function challengeRow(c) {
   const d = E.isDone(c), paused = c.status === 'paused', over = c.status === 'done', sin = c.sin && A.SIN[c.sin], left = E.timeLeft(c);
-  const badges = [c.input ? `<span class="bdg">${I('pen', 11)} log</span>` : '', c.proof ? `<span class="bdg">${I('camera', 11)} proof</span>` : '', c.deadline && !d && !over ? `<span class="bdg ${left < 3600e3 ? 'hot' : ''}">${I('clock', 11)} ${esc(E.fmtLeft(left))}</span>` : ''].join('');
+  const rs = !d && !over && E.recState ? E.recState(c, 'ch') : null;
+  const badges = [rs && !rs.ready ? `<span class="bdg rec">${I('pen', 11)} ${rs.unit === 'record' ? 'record' : esc(rs.have + '/' + rs.need + ' ' + rs.unit + 's')}</span>` : '', c.proof ? `<span class="bdg">${I('camera', 11)} proof</span>` : '', c.deadline && !d && !over ? `<span class="bdg ${left < 3600e3 ? 'hot' : ''}">${I('clock', 11)} ${esc(E.fmtLeft(left))}</span>` : ''].join('');
   return `<div class="item ch ${d || over ? 'done' : ''} ${sin ? 'sin' : ''}" ${sin ? `style="--sin:${sin.color}"` : ''}>
-    <button class="chk ${d || over ? 'on' : ''}" aria-label="Complete challenge" ${d || paused || over ? 'disabled' : ''} onclick="ASC.act.complete('${c.id}')">${I(c.input && !d ? 'pen' : 'check', 16)}</button>
+    <button class="chk ${d || over ? 'on' : ''}" aria-label="Complete challenge" ${d || paused || over ? 'disabled' : ''} onclick="ASC.act.complete('${c.id}')">${I(rs && !rs.ready ? 'pen' : 'check', 16)}</button>
     <div class="grow" onclick="ASC.act.challengeMenu('${c.id}')"><div class="t">${esc(c.title)}</div><div class="s">${sin ? esc(c.minion || sin.name) + ' · ' : ''}${cadName[c.cad]} · ${esc(catName(c.cat))}${c.verify ? ' · auto-verify' : ''}${paused ? ' · paused' : ''}</div>${badges ? `<div class="bdgs">${badges}</div>` : ''}</div>
     <span class="exp">+${E.challengeExp(c)}</span></div>`;
 }
@@ -4257,7 +4752,7 @@ function subCard(x) {
     <div class="row between"><div class="grow"><div style="font-weight:600;${done ? 'color:var(--gold)' : ''}">${esc(x.title)}</div><div class="s small muted">${p.done}/${p.total} steps${paused ? ' · paused' : ''}${done ? ' · cleared' : ''}</div></div>
     <button class="icon-btn" aria-label="Sub-mission briefing" onclick="ASC.act.subBrief('${x.id}')">${I('flag', 18)}</button><button class="icon-btn" aria-label="Sub-mission options" onclick="ASC.act.subMenu('${x.id}')">${I('dots')}</button></div>
     <div style="margin:10px 0 4px">${U.bar(p.pct, done ? 'gold' : '')}</div>
-    ${paused ? '' : `<div class="list">${x.tasks.map(t => `<div class="item ${t.done ? 'done' : ''}"><button class="chk ${t.done ? 'on' : ''}" aria-label="Toggle step" onclick="ASC.act.task('${x.id}','${t.id}')">${I('check', 16)}</button><div class="grow"><div class="t" style="white-space:normal">${esc(t.title)}</div></div></div>`).join('')}
+    ${paused ? '' : `<div class="list">${x.tasks.map(t => `<div class="item ${t.done ? 'done' : ''}"><button class="chk ${t.done ? 'on' : ''}" aria-label="${t.done ? 'Step done' : 'Record this step'}" onclick="ASC.act.task('${x.id}','${t.id}')">${I(t.done ? 'check' : 'pen', 16)}</button><div class="grow"><div class="t" style="white-space:normal">${esc(t.title)}</div>${U.recLine ? U.recLine(t, 'step') : ''}</div></div>`).join('')}
       <button class="link" onclick="ASC.act.newTask('${x.id}')">${I('plus', 14)} Add step</button></div>`}
   </section>`;
 }
@@ -4318,8 +4813,6 @@ V.advisor = () => {
     <div class="list">${recs.map(r => `<div class="item tap" onclick="ASC.ui.go('${r.go}')"><div class="grow"><div class="t" style="white-space:normal">${esc(r.text)}</div></div>${I('chev', 16)}</div>`).join('') || U.empty('All clear. Keep going.')}</div></section>
   <section class="card"><div class="card-head"><h2>Last 7 days by attribute</h2></div>
     ${A.ATTR_KEYS.map(k => `<div class="attr-row"><span class="small">${A.ATTRS[k]}</span><b class="mono small">${byCat[k] || 0}</b>${U.bar((byCat[k] || 0) / max * 100)}</div>`).join('')}</section>
-  <section class="card tap" onclick="ASC.ui.go('ai')"><div class="card-head"><h2>ASCEND AI</h2><span class="pill">NOT CONNECTED</span></div>
-    <p class="small muted">These recommendations run on your device with fixed rules. The AI administrator only ever sees what you allow, one kind of data at a time. Tap to choose and to preview exactly what it would see.</p></section>
   </div>`;
 };
 
@@ -4335,9 +4828,8 @@ V.settings = () => {
     <div class="field"><label for="setMotion">Animations</label><select id="setMotion">${U.opts([['full', 'Full · scenes, particles and transitions'], ['reduced', 'Reduced · gentle fades only'], ['off', 'Off']], s.settings.motion)}</select></div>
     <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="setHap" style="width:20px;min-height:20px" ${s.settings.haptics !== false ? 'checked' : ''}> Vibrate on rewards and failures</label>
     <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="setSound" style="width:20px;min-height:20px" ${s.settings.sound !== false ? 'checked' : ''}> Sound effects</label>
-    <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="setVoice" style="width:20px;min-height:20px" ${s.settings.voice !== false ? 'checked' : ''}> Story voice (uses your phone's own voice)</label>
     <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="setMusic" style="width:20px;min-height:20px" ${s.settings.music !== false ? 'checked' : ''}> Music</label>
-    ${U.volRow('music', 'Music volume')}${U.volRow('sfx', 'Effects volume')}${U.volRow('voice', 'Voice volume')}
+    ${U.volRow('music', 'Music volume')}${U.volRow('sfx', 'Effects volume')}
     <div class="field"><label for="setClock">Clock</label><select id="setClock">${U.opts([['12', '12-hour · 3:05 PM'], ['24', '24-hour · 15:05']], s.settings.clock24 ? '24' : '12')}</select></div>
     <button class="btn primary block" onclick="ASC.act.saveSettings()">Save</button></section>
   ${U.lockCard()}
@@ -4354,7 +4846,7 @@ V.settings = () => {
     <div class="two"><button class="btn" onclick="ASC.act.exportData()">${I('download', 18)} Export</button><button class="btn" onclick="document.getElementById('importFile').click()">${I('upload', 18)} Import</button></div>
     <input id="importFile" type="file" accept="application/json,.json" hidden onchange="ASC.act.importData(event)">
   </section>
-  <section class="card"><div class="card-head"><h2>Privacy</h2></div><p class="small muted">No data leaves this device in this build. There are no analytics, no cloud calls and no AI calls. When AI and sync arrive, each needs your permission first.</p></section>
+  <section class="card"><div class="card-head"><h2>Privacy</h2></div><p class="small muted">Your records stay on this device. There are no analytics and no tracking. Online play is off until you turn it on, and then it shares only your public player card.</p></section>
   <section class="card"><div class="card-head"><h2>Reset</h2></div><p class="small muted" style="margin-bottom:12px">Erase all ASCEND data on this device and start the System Awakening again.</p><button class="btn danger block" onclick="ASC.act.resetAll()">${I('trash', 18)} Erase all data</button></section>
   <p class="tiny dim mono" style="text-align:center">ASCEND ${A.VERSION} · DATA v${A.SCHEMA}${s.meta.migratedFrom ? ' · MIGRATED FROM ' + esc(s.meta.migratedFrom.toUpperCase()) : ''}</p>
   </div>`;
@@ -4468,13 +4960,13 @@ V.notifyCard = () => {
 </script>
 <script>
 /* ===== MODULE: screens v4 — live clock, calendar, growth timeline, reports, Mission Archive, briefings,
-   boss arenas, Plans & Premium, ASCEND AI, Lockdown ===== */
+   boss arenas, Plans & Premium, Lockdown ===== */
 Object.assign(P, {
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   music: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>'
 });
-Object.assign(U.titles, { calendar: 'Calendar', timeline: 'Growth timeline', reports: 'Reports', archive: 'Mission Archive', briefing: 'Mission briefing', plans: 'Plans & Premium', ai: 'ASCEND AI' });
+Object.assign(U.titles, { calendar: 'Calendar', timeline: 'Growth timeline', reports: 'Reports', archive: 'Mission Archive', briefing: 'Mission briefing', plans: 'Plans & Premium' });
 E.summary.calendar = () => { const n = E.dayLog(A.today()).length; return n ? `${n} entr${n === 1 ? 'y' : 'ies'} today` : 'Nothing logged today yet'; };
 E.summary.archive = () => { const a = E.archive(); const d = a.filter(x => x.status === 'done').length, f = a.filter(x => x.status === 'failed').length; return `${d} completed · ${f} failed`; };
 
@@ -4646,22 +5138,6 @@ V.plans = () => {
   </div>`;
 };
 
-/* ---------- ASCEND AI ---------- */
-V.ai = () => {
-  const s = st(), stt = A.ai.status(), u = A.ai.usage();
-  return `<div class="stack">
-  <section class="card"><div class="card-head"><h2>ASCEND AI administrator</h2><span class="pill">${stt.ok ? 'READY' : 'NOT CONNECTED'}</span></div>
-    <p class="small muted">${esc(stt.text)} The rule-based System Administrator keeps working offline either way.</p></section>
-  <section class="card"><div class="card-head"><h2>What the AI may see</h2></div>
-    <p class="small muted" style="margin-bottom:10px">Nothing is shared unless you switch it on here. Journal text, account names and notes are never shared.</p>
-    ${Object.entries(A.AI_SCOPES).map(([k, l]) => `<label class="row small" style="margin-bottom:10px;align-items:flex-start"><input type="checkbox" style="width:20px;min-height:20px" ${s.ai.consent[k] ? 'checked' : ''} onchange="ASC.act.aiConsent('${k}',this.checked)"> <span><b>${esc(k[0].toUpperCase() + k.slice(1))}</b><br><span class="muted">${esc(l)}</span></span></label>`).join('')}
-    ${s.ai.consentAt ? `<p class="tiny dim">Last changed ${esc(A.fmtDay(s.ai.consentAt.slice(0, 10)))}.</p>` : ''}</section>
-  <section class="card"><div class="card-head"><h2>Preview</h2><span class="tiny dim">exactly what would be sent</span></div><pre class="ai-pre">${esc(JSON.stringify(A.ai.payload(), null, 2))}</pre></section>
-  <section class="card"><div class="card-head"><h2>Usage this month</h2></div><p class="small">${u.calls} of ${u.limit} questions · ${u.tokens} tokens · cost ${u.cost ? '$' + u.cost.toFixed(2) : '$0.00'}</p>
-    <div class="field" style="margin-top:10px"><label for="aiQ">Ask the administrator</label><input id="aiQ" maxlength="300" placeholder="How can I save more this month?" ${stt.ok ? '' : 'disabled'}></div>
-    <button class="btn primary block" ${stt.ok ? 'onclick="ASC.act.aiAsk()"' : 'disabled'}>Ask</button>${stt.ok ? '' : `<p class="tiny dim" style="margin-top:8px">${esc(stt.why === 'premium' ? 'Part of ASCEND Premium.' : 'Waiting for a provider to be connected.')}</p>`}</section>
-  </div>`;
-};
 
 /* ---------- router hooks: lock screen, music by screen, arenas, enemy attacks, phases ---------- */
 const renderV3 = U.render;
@@ -5301,9 +5777,8 @@ act.finishChallenge = id => {
 /* ---------- input sheets: record what you actually did ---------- */
 const field = (id, label, input) => `<div class="field"><label for="${id}">${label}</label>${input}</div>`;
 const num = (id, attrs = '') => `<input id="${id}" type="number" inputmode="decimal" ${attrs}>`;
-act.inputSheet = (type, chId) => {
-  const c = chId && findCh(chId), meta = A.INPUTS[type], s = st();
-  const q = c ? `<p class="sc-quote small" style="margin:-6px 0 12px">“${esc(E.quote(c.id))}”</p>` : '';
+act.inputBody = type => {
+  const s = st();
   let body = '';
   switch (type) {
     case 'spend': body = `<div id="spLines">${act.spendLine()}</div><button type="button" class="link" onclick="ASC.act.addSpendLine()">${I('plus', 14)} Add another expense</button>
@@ -5323,6 +5798,12 @@ act.inputSheet = (type, chId) => {
     case 'connect': body = `<div class="two">${field('inW', 'Who', '<input id="inW" maxlength="60" placeholder="Name">')}${field('inH', 'How', `<select id="inH">${U.opts([['message', 'Message'], ['call', 'Call'], ['in person', 'In person']])}</select>`)}</div>${field('inN', 'Note (optional)', '<input id="inN" maxlength="120">')}`; break;
     case 'breathe': body = field('inV', 'Minutes of calm', num('inV', 'min="1" max="120" step="1" value="3"')); break;
   }
+  return body;
+};
+act.inputSheet = (type, chId) => {
+  const c = chId && findCh(chId), meta = A.INPUTS[type], s = st();
+  const q = c ? `<p class="sc-quote small" style="margin:-6px 0 12px">“${esc(E.quote(c.id))}”</p>` : '';
+  const body = act.inputBody(type);
   U.sheet(meta[0], `${c ? `<p class="small muted" style="margin:-8px 0 8px">${esc(c.title)}</p>` : ''}${q}${body}
     <div class="actions"><button type="button" class="btn ghost" onclick="ASC.ui.close()">Cancel</button><button type="button" class="btn primary" id="inSave" onclick="ASC.act.saveInput('${type}','${chId || ''}')">${c ? 'Record & complete' : 'Save'}</button></div>`);
   if (type === 'spend') act.spendTotal();
@@ -5448,7 +5929,7 @@ act.challengeMenu = id => {
     ${c.desc ? `<p class="small" style="margin-bottom:8px">${esc(c.desc)}</p>` : ''}
     ${E.stalling(c) ? `<div class="sc-taunt" style="--sin:${E.sinFor(c).color}"><span class="eyebrow" style="color:${E.sinFor(c).color}">${esc(E.sinFor(c).name)}</span><p>“${esc(E.taunt(c).line)}”</p></div>` : `<p class="sc-quote small">“${esc(E.quote(c.id))}”</p>`}
     <div class="menu-list">
-    ${c.status === 'active' && !E.isDone(c) ? `<button type="button" onclick="ASC.ui.close(()=>ASC.act.complete('${id}'))">${I(c.input ? 'pen' : c.proof ? 'camera' : 'check')} ${c.input ? 'Record & complete' : c.proof ? 'Complete with proof' : 'Complete'}</button>` : ''}
+    ${c.status === 'active' && !E.isDone(c) ? `<button type="button" onclick="ASC.ui.close(()=>ASC.act.complete('${id}'))">${I('pen')} Record & complete</button>` : ''}
     ${c.status === 'active' && !c.deadline ? `<button type="button" onclick="ASC.act.chStatus('${id}','paused')">${I('pause')} Pause</button>` : c.status === 'paused' ? `<button type="button" onclick="ASC.act.chStatus('${id}','active')">${I('play')} Resume</button>` : ''}
     ${alt.length && c.status !== 'done' ? `<button type="button" onclick="ASC.act.chReplace('${id}')">${I('swap')} Replace with “${esc(alt[0][0])}”</button>` : ''}
     <button type="button" onclick="ASC.act.chRemove('${id}')">${I(c.deadline || sin ? 'x' : 'trash')} ${c.deadline || sin ? 'Give up' : 'Remove'}</button></div>`);
@@ -5531,7 +6012,6 @@ act.aspectPromote = cat => { const r = E.promoteAspect(cat); A.save(); U.refresh
 act.saveSettings = () => { const s = st(), n = U.val('setName'); if (!n) return U.toast('Enter a player name.', 'warn');
   s.profile.name = n.slice(0, 28); s.profile.difficulty = U.val('setDiff'); s.settings.currency = U.val('setCur');
   if ($('setSound')) s.settings.sound = $('setSound').checked;
-  if ($('setVoice')) s.settings.voice = $('setVoice').checked;
   if ($('setMotion')) { s.settings.motion = U.val('setMotion'); s.settings.reduceMotion = s.settings.motion !== 'full'; }
   if ($('setHap')) s.settings.haptics = $('setHap').checked;
   U.commit(); U.toast('Settings saved'); };
@@ -5560,7 +6040,7 @@ act.replayIntro = () => { if (A.sound) A.sound.unlock(); A.story.play({ back: 's
 
 </script>
 <script>
-/* ===== MODULE: actions v4 — settings, Lockdown, briefings, archive, plans, AI, cosmetics ===== */
+/* ===== MODULE: actions v4 — settings, Lockdown, briefings, archive, plans, cosmetics ===== */
 const saveSettingsV3 = act.saveSettings;
 act.saveSettings = () => {
   const s = st();
@@ -5644,17 +6124,6 @@ act.equip = id => { const s = st(); if (!E.owns(id)) return U.toast('That item i
 U.applyCosmetic = () => { const s = A.state, id = s && s.account && s.account.equipped.theme, c = id && E.owns(id) && A.COSMETICS.find(x => x.id === id);
   if (c) document.documentElement.style.setProperty('--blue', c.accent); else document.documentElement.style.removeProperty('--blue'); };
 
-/* ---------- ASCEND AI consent ---------- */
-act.aiConsent = (scope, on) => {
-  const s = st(); if (!A.AI_SCOPES[scope]) return;
-  s.ai.consent[scope] = !!on; s.ai.consentAt = A.iso(); A.save(); U.refresh();
-  U.toast(on ? `The AI may now see your ${scope} summary` : `The AI can no longer see your ${scope} summary`);
-};
-act.aiAsk = async () => {
-  const q = U.val('aiQ'); if (!q) return U.toast('Type a question first.', 'warn');
-  try { const t = await A.ai.ask(q); U.sheet('ASCEND AI', `<p class="small" style="white-space:pre-wrap">${esc(t)}</p><div class="actions"><button type="button" class="btn primary" onclick="ASC.ui.close()">Close</button></div>`); U.refresh(); }
-  catch (e) { U.toast(e && e.message ? e.message : 'The AI could not answer right now.', 'warn'); }
-};
 
 </script>
 <script>
@@ -5761,6 +6230,120 @@ act.boardLoad = async scope => {
   n._loading = false; if (U.current.name === 'board') U.refresh();
 };
 })();
+
+</script>
+<script>
+/* ===== MODULE: actions v5.1 — record sheets. Nothing completes by a tap alone. =====
+   Challenges, steps, sub-missions without steps and main missions without sub-missions each open a record sheet
+   that asks for the data the mission is about. The record is checked, saved where it belongs, and only then
+   does the mission complete. Steps that span days show how many days are recorded so far. */
+Object.assign(P, { list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>' });
+
+const recFind = (type, id, subId) => type === 'ch' ? st().challenges.find(x => x.id === id)
+  : type === 'step' ? ((st().subs.find(x => x.id === subId) || { tasks: [] }).tasks.find(t => t.id === id))
+  : type === 'sub' ? st().subs.find(x => x.id === id) : st().mains.find(x => x.id === id);
+U.recLine = (item, type) => {
+  const r = E.recState(item, type); if (!r.spec) return '';
+  const k = E.REC_KINDS[r.spec.k] || E.REC_KINDS.note, last = (st().records || []).filter(x => x.ref === item.id).slice(-1)[0];
+  if (item.done && last) return `<div class="rec-note">${I(k[1], 12)}<span>${esc(last.summary)}</span></div>`;
+  if (item.done) return '';
+  return `<div class="rec-need ${r.have ? 'part' : ''}">${I(k[1], 12)}<span>${r.unit === 'record' ? esc(k[0]) + (r.spec.n > 1 ? ' · ' + r.spec.n : '') : esc(E.recLabel(r))}</span></div>`;
+};
+
+/* ---------- the record sheet ---------- */
+const rf = (id, label, input) => `<div class="field"><label for="${id}">${label}</label>${input}</div>`;
+act.recSheet = (type, id, subId = '') => {
+  const item = recFind(type, id, subId); if (!item) return;
+  const sp = E.recSpecFor(item, type), r = E.recState(item, type), k = E.REC_KINDS[sp.k] || E.REC_KINDS.note, s = st();
+  let body = '';
+  if (sp.k === 'connect' && (sp.n || 1) > 1) body = Array.from({ length: sp.n }, (_, i) => rf('rcP' + i, 'Person ' + (i + 1), `<input id="rcP${i}" maxlength="60" placeholder="Name">`)).join('')
+    + rf('inH', 'How you reached them', `<select id="inH">${U.opts([['message', 'Message'], ['call', 'Call'], ['in person', 'In person']])}</select>`) + rf('inN', 'Note (optional)', '<input id="inN" maxlength="120">');
+  else if (A.INPUTS[sp.k]) body = act.inputBody(sp.k);
+  else if (sp.k === 'list') body = Array.from({ length: sp.n || 3 }, (_, i) => rf('rcL' + i, (sp.n || 3) > 1 ? String(i + 1) + '.' : 'Your answer', `<input id="rcL${i}" maxlength="160">`)).join('');
+  else if (sp.k === 'plan') body = rf('rcWhat', 'What you will do', '<input id="rcWhat" maxlength="120">') + rf('rcWhen', 'When', `<input id="rcWhen" type="date" min="${A.today()}" value="${A.addDays(A.today(), 1)}">`)
+    + '<p class="small muted">It goes into your Tasks with this date.</p>';
+  else if (sp.k === 'amount') body = `<div class="two">${rf('rcAmt', 'Amount', '<input id="rcAmt" type="number" inputmode="decimal" min="0.01" step="0.01">')}${s.finance.goals.length ? rf('rcGoal', 'Add to goal', `<select id="rcGoal">${U.opts([['', 'No goal'], ...s.finance.goals.map(g => [g.id, g.name])])}</select>`) : ''}</div>` + rf('rcNote', 'Note', '<input id="rcNote" maxlength="120" placeholder="Where it went">');
+  else body = rf('rcText', 'What you did, and how it went', '<textarea id="rcText" maxlength="2000" style="min-height:120px"></textarea>');
+  const prog = r.unit !== 'record' ? `<div class="rec-prog"><b>${r.have}</b> of ${r.need} ${r.unit}s recorded${r.recordedToday && r.unit === 'day' ? ' · today is done' : ''}</div>` : '';
+  const final = r.have + 1 >= r.need;
+  U.sheet(k[0], `<p class="rec-for">${esc(item.title)}</p>${prog}<p class="small muted" style="margin:0 0 10px">${esc(k[2])}. This mission completes only with this record.</p>${body}
+    <div class="actions"><button type="button" class="btn ghost" onclick="ASC.ui.close()">Cancel</button><button type="button" class="btn primary" id="rcSave" onclick="ASC.act.recSave('${type}','${id}','${subId}')">${final ? 'Record & complete' : 'Record'}</button></div>`);
+  if (sp.k === 'spend') act.spendTotal();
+};
+act.recRead = sp => {
+  if (sp.k === 'connect' && (sp.n || 1) > 1) return { people: Array.from({ length: sp.n }, (_, i) => U.val('rcP' + i)), how: U.val('inH'), note: U.val('inN') };
+  if (A.INPUTS[sp.k]) return act.readInput(sp.k);
+  if (sp.k === 'list') return { items: Array.from({ length: sp.n || 3 }, (_, i) => U.val('rcL' + i)) };
+  if (sp.k === 'plan') return { what: U.val('rcWhat'), when: U.val('rcWhen') };
+  if (sp.k === 'amount') return { amount: U.val('rcAmt'), goalId: U.val('rcGoal'), note: U.val('rcNote') };
+  return { text: U.val('rcText') };
+};
+act.recSave = (type, id, subId = '') => {
+  const item = recFind(type, id, subId); if (!item) return U.close();
+  if (type === 'ch' && (item.status !== 'active' || E.isDone(item))) { U.close(); return U.toast('Already complete.'); }
+  const sp = E.recSpecFor(item, type), r = E.saveRecord(item, type, act.recRead(sp));
+  if (!r.ok) return U.toast(r.error, 'warn');
+  if (r.state.ready) {
+    if (type === 'ch') { pending = { id, type: A.INPUTS[sp.k] ? sp.k : null, summary: r.summary }; if (item.proof) return act.proofSheet(id); U.close(); return act.finishChallenge(id); }
+    U.close();
+    if (type === 'step') return act.task(subId, id);
+    if (type === 'sub') { const res = E.completeSub(id); return finishWith(res, 'Sub-mission cleared'); }
+    const res = E.completeMain(id); return finishWith(res, 'Main mission cleared');
+  }
+  U.close(); A.save(); U.refresh(); SND.play && SND.play('tap');
+  U.toast(`Recorded. ${E.recLabel(r.state)}. Come back ${r.state.unit === 'day' ? 'tomorrow' : 'when you do the next one'}.`);
+};
+
+/* ---------- entry points now ask for the record ---------- */
+act.complete = id => {
+  const c = findCh(id); if (!c) return;
+  if (c.status !== 'active' || E.isDone(c)) return U.toast('Already complete.');
+  const r = E.recState(c, 'ch');
+  if (!r.ready) return act.recSheet('ch', id);
+  pending = { id, type: null, summary: 'Already in your records' };
+  if (c.proof) return act.proofSheet(id);
+  act.finishChallenge(id);
+};
+act.task = (subId, taskId) => {
+  const x = st().subs.find(y => y.id === subId), t = x && x.tasks.find(k => k.id === taskId); if (!t) return;
+  if (!t.done && !E.recState(t, 'step').ready) return act.recSheet('step', taskId, subId);
+  const res = E.toggleTask(subId, taskId); if (!res || res.reason === 'record') return;
+  A.save(); U.refresh(); if (res.sub) U.reward(res.sub, 'Sub-mission cleared'); else if (res.granted) U.reward(res, 'Step done'); else U.reward(res);
+};
+act.subDone = id => {
+  const x = st().subs.find(y => y.id === id); if (!x) return;
+  const open = x.tasks.filter(t => !t.done).length;
+  if (open) { U.close(); return U.toast(`${open} step${open > 1 ? 's' : ''} still need${open > 1 ? '' : 's'} a record. Each step clears when you record it.`, 'warn'); }
+  if (!x.tasks.length && !E.recState(x, 'sub').ready) return act.recSheet('sub', id);
+  const res = E.completeSub(id); U.close(); finishWith(res, 'Sub-mission cleared');
+};
+act.finishMain = id => {
+  const m = st().mains.find(x => x.id === id); if (!m) return;
+  const subs = st().subs.filter(x => x.mainId === id && x.status !== 'suggested' && x.status !== 'removed'), open = subs.filter(x => x.status !== 'done').length;
+  if (open) { U.close(); return U.toast(`${open} sub-mission${open > 1 ? 's are' : ' is'} still open. Clear ${open > 1 ? 'them' : 'it'} first.`, 'warn'); }
+  if (!subs.length && !E.recState(m, 'main').ready) return act.recSheet('main', id);
+  const res = E.completeMain(id); U.close(); finishWith(res, 'Main mission cleared');
+};
+const subMenuR = act.subMenu;
+act.subMenu = id => { subMenuR(id); const b = document.querySelector('.sheet .menu-list button'); if (b && /Mark as cleared/.test(b.textContent)) b.lastChild.textContent = ' Clear sub-mission'; };
+// New steps written by the player get their record kind from their wording, like the built-in ones.
+const saveTaskR = act.saveTask;
+act.saveTask = subId => { saveTaskR(subId); const x = st().subs.find(y => y.id === subId); if (x) x.tasks.forEach(t => { if (!t.createdAt) t.createdAt = A.iso(); E.specOf(t, 'step'); }); A.save(); };
+
+/* ---------- Records log ---------- */
+U.titles.records = 'Records';
+V.records = () => {
+  const recs = (st().records || []).slice().reverse(), byDay = {};
+  recs.forEach(r => { (byDay[r.date] = byDay[r.date] || []).push(r); });
+  const days = Object.keys(byDay).slice(0, 60);
+  return `<div class="page">
+    <p class="small muted" style="margin:2px 2px 12px">Everything you recorded to complete a mission. Spending, health, study, tasks and contacts also live in their own modules.</p>
+    ${days.map(d => `<div class="section"><h2>${esc(A.fmtDay(d))}</h2></div><div class="card"><div class="list">${byDay[d].map(r => { const k = E.REC_KINDS[r.kind] || E.REC_KINDS.note;
+      return `<div class="item rec-row"><div class="ico-box">${I(k[1], 18)}</div><div class="grow"><div class="t">${esc(r.title)}</div><div class="s">${esc(r.summary)}</div></div></div>`; }).join('')}</div></div>`).join('') || U.empty('Nothing recorded yet. Records appear here as you complete missions.')}
+  </div>`;
+};
+const modulesR = V.modules;
+V.modules = () => modulesR().replace('<div class="section"><h2>Your life</h2></div>', `<div class="card" style="margin-top:12px"><div class="list"><div class="item tap" onclick="ASC.ui.go('records')"><div class="ico-box">${I('list')}</div><div class="grow"><div class="t" style="font-weight:600">Records</div><div class="s">${(st().records || []).length} entries from your missions</div></div>${I('chev', 18)}</div></div></div><div class="section"><h2>Your life</h2></div>`);
 
 </script>
 <script>
@@ -6078,6 +6661,13 @@ ST.shouldPlay = () => { const s = A.state; return !s.profile.onboarded && !s.met
 
 </script>
 <script>
+/* ===== MODULE: story art v5.1 — the prologue's speaking shadows use the hand-drawn figures from art v5.1 ===== */
+if (A.story && U.shadowFigure) {
+  A.story.fig = (i, x, y, s) => `<div class="st-fig" data-i="${i}" style="--x:${x}%;--y:${y}%;--s:${s};--d:${(i * 0.7).toFixed(1)}s">${U.shadowFigure(i)}</div>`;
+}
+
+</script>
+<script>
 /* ===== MODULE: v5 late overrides — the opening's shadows use the creature art (smoke body, trailing eyes) ===== */
 (() => {
 if (!A.story || !U.creature) return;
@@ -6202,6 +6792,130 @@ let last = 0;
 const tickN = U.tick;
 U.tick = quiet => { tickN(quiet); const s = S(); if (s && s.profile.onboarded && Date.now() - last > 10 * 60e3) { last = Date.now(); N.refresh(); } };
 window.addEventListener('online', () => { last = 0; if (S()) N.refresh(); });
+})();
+
+</script>
+<script>
+/* ===== MODULE: Look & theme (v5.1) =====
+   The player picks a theme or builds their own: accent colour, base tint, font, corners, panels, spacing and background.
+   The theme engine recolours the whole stylesheet by colour family (accent, panels, text) so every screen follows,
+   not only the parts that use variables. Everything stays on the device. */
+(() => {
+const st = () => A.state;
+const TH = A.theme = {};
+TH.PRESETS = {
+  system: { name: 'System', note: 'Ink navy, cyan light. The original.', accent: '#4fc3ff', base: 'navy', font: 'sans', corners: 'soft', panel: 'frame', density: 'normal', bg: 'glow' },
+  monarch: { name: 'Monarch', note: 'Black glass, violet edge.', accent: '#a98bff', base: 'black', font: 'cond', corners: 'cut', panel: 'frame', density: 'normal', bg: 'plain' },
+  ember: { name: 'Ember', note: 'Warm charcoal, hot orange.', accent: '#ff8a3d', base: 'charcoal', font: 'sans', corners: 'sharp', panel: 'solid', density: 'normal', bg: 'scan' },
+  jade: { name: 'Jade Hunter', note: 'Deep forest, jade light.', accent: '#3ee0a6', base: 'forest', font: 'mono', corners: 'cut', panel: 'outline', density: 'compact', bg: 'grid' },
+  crimson: { name: 'Crimson Gate', note: 'Dark wine, red signal.', accent: '#ff4f6d', base: 'wine', font: 'serif', corners: 'sharp', panel: 'frame', density: 'normal', bg: 'glow' },
+  steel: { name: 'Steel', note: 'Graphite and white. No colour.', accent: '#e8edf2', base: 'graphite', font: 'cond', corners: 'sharp', panel: 'outline', density: 'normal', bg: 'plain' }
+};
+// Base tints: the hue and strength of the dark panels and the background.
+TH.BASES = { navy: ['Navy', 216, 1], black: ['Black', 250, 0.25], charcoal: ['Charcoal', 25, 0.28], forest: ['Forest', 160, 0.6], wine: ['Wine', 345, 0.55], graphite: ['Graphite', 215, 0.12], plum: ['Plum', 280, 0.6] };
+TH.FONTS = { sans: ['Clean', 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', ''],
+  cond: ['Condensed', '"Roboto Condensed","Arial Narrow",sans-serif-condensed,system-ui,sans-serif', ''],
+  mono: ['Terminal', 'ui-monospace,"SF Mono","Roboto Mono",monospace', ''],
+  serif: ['Classic', 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', 'Georgia,"Noto Serif","Times New Roman",serif'] };
+TH.CORNERS = { sharp: 'Sharp', cut: 'Cut', soft: 'Soft', round: 'Round' };
+TH.PANELS = { frame: 'Framed', solid: 'Solid', outline: 'Outline', glass: 'Glass' };
+TH.DENSITY = { compact: 'Compact', normal: 'Normal', roomy: 'Roomy' };
+TH.BGS = { glow: 'Glow', grid: 'Grid', scan: 'Scanlines', plain: 'Plain' };
+TH.ACCENTS = ['#4fc3ff', '#a98bff', '#ff8a3d', '#3ee0a6', '#ff4f6d', '#f0c674', '#e8edf2', '#5b8cff', '#ff6fb5'];
+
+TH.def = () => Object.assign({ preset: 'system' }, TH.PRESETS.system);
+TH.clean = t => {
+  const d = TH.def(), o = Object.assign({}, d, t && typeof t === 'object' ? t : {});
+  if (!/^#[0-9a-f]{6}$/i.test(o.accent)) o.accent = d.accent;
+  ['base', 'font', 'corners', 'panel', 'density', 'bg'].forEach(k => { const set = { base: TH.BASES, font: TH.FONTS, corners: TH.CORNERS, panel: TH.PANELS, density: TH.DENSITY, bg: TH.BGS }[k]; if (!set[o[k]]) o[k] = d[k]; });
+  if (o.preset !== 'custom' && !TH.PRESETS[o.preset]) o.preset = 'custom';
+  return { preset: o.preset, accent: o.accent.toLowerCase(), base: o.base, font: o.font, corners: o.corners, panel: o.panel, density: o.density, bg: o.bg };
+};
+
+/* ---------- colour maths ---------- */
+const hex2 = h => { h = h.replace('#', ''); if (h.length <= 4) h = h.split('').map(c => c + c).join(''); return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16), a: h.length === 8 ? h.slice(6, 8) : '' }; };
+const toHsl = ({ r, g, b }) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0;
+  if (mx !== mn) { const d = mx - mn; s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; } return { h, s, l }; };
+const toHex = (h, s, l) => { s = A.clamp(s, 0, 1); l = A.clamp(l, 0, 1); const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+  return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); };
+TH.hsl = h => toHsl(hex2(h));
+TH.lum = h => { const { r, g, b } = hex2(h), c = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * c(r) + 0.7152 * c(g) + 0.0722 * c(b); };
+// Map one colour of the original stylesheet into the theme. Gold, red, green and Sin colours keep their meaning.
+TH.mapColor = (hx, t) => {
+  const c = hex2(hx), { h, s, l } = toHsl(c), acc = TH.hsl(t.accent), base = TH.BASES[t.base];
+  const blue = h >= 188 && h <= 228;
+  if (!blue || (s < 0.12 && l > 0.2 && l < 0.97)) return null;
+  let out;
+  if (l < 0.3) out = toHex(base[1], Math.min(1, s * base[2]), l);                         // panels and background
+  else if (l > 0.78) out = toHex(acc.s < 0.15 ? base[1] : acc.h, Math.min(s, acc.s < 0.15 ? 0.08 : 0.55), l); // pale text
+  else if (s < 0.4) out = toHex(base[1], Math.min(1, s * Math.max(base[2], 0.35)), l);    // muted greys
+  else out = toHex(acc.h, acc.s < 0.15 ? acc.s : Math.min(1, s * (acc.s / 0.85 || 1)), A.clamp(l + (acc.l - 0.62) * 0.8, 0.12, 0.96)); // accent family
+  return out + c.a;
+};
+TH.recolor = (css, t) => css.replace(/#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g, (m) => TH.mapColor(m, t) || m);
+
+/* ---------- applying ---------- */
+TH.current = () => TH.clean(st() && st().settings && st().settings.theme);
+TH.apply = (t = TH.current()) => {
+  const style = document.querySelector('style'); if (!style) return;
+  if (TH._css0 == null) TH._css0 = style.textContent;
+  const sys = t.accent === TH.PRESETS.system.accent && t.base === 'navy';
+  style.textContent = sys ? TH._css0 : TH.recolor(TH._css0, t);
+  const html = document.documentElement, f = TH.FONTS[t.font];
+  html.className = html.className.split(/\s+/).filter(c => c && !/^(pn|cn|d|bg|f)-/.test(c)).concat(['pn-' + t.panel, 'cn-' + t.corners, 'd-' + t.density, 'bg-' + t.bg, 'f-' + t.font]).join(' ');
+  html.style.setProperty('--font', f[1]); html.style.setProperty('--font-head', f[2] || f[1]);
+  if (t.font === 'mono') html.style.setProperty('--font-mono', f[1]); else html.style.removeProperty('--font-mono');
+  html.style.setProperty('--on-accent', TH.lum(t.accent) > 0.36 ? '#05080d' : '#ffffff');
+  const meta = document.querySelector('meta[name=theme-color]'); if (meta) { const b = TH.BASES[t.base]; meta.setAttribute('content', toHex(b[1], 0.45 * b[2], 0.05)); }
+};
+TH.set = patch => {
+  if (patch && 'accent' in patch && !/^#[0-9a-f]{6}$/i.test(String(patch.accent))) return; // keep the current colour
+  const s = st(); s.settings.theme = TH.clean(Object.assign({}, TH.current(), patch));
+  TH.apply(s.settings.theme); A.save(); U.refresh();
+};
+
+/* ---------- save field ---------- */
+const freshT = A.fresh;
+A.fresh = () => { const s = freshT(); s.settings.theme = TH.def(); return s; };
+const normT = A.normalize;
+A.normalize = s => { normT(s); s.settings = s.settings || {}; s.settings.theme = TH.clean(s.settings.theme); return s; };
+
+/* ---------- Look & theme screen ---------- */
+U.titles.theme = 'Look & theme';
+const opt = (key, set, cur) => `<div class="th-row">${Object.entries(set).map(([k, v]) => `<button type="button" class="th-opt ${cur === k ? 'on' : ''}" onclick="ASC.act.theme('${key}','${k}')">${esc(Array.isArray(v) ? v[0] : v)}</button>`).join('')}</div>`;
+V.theme = () => {
+  const t = TH.current();
+  return `<div class="stack">
+  <section class="card"><div class="card-head"><h2>Themes</h2></div>
+    <div class="th-grid">${Object.entries(TH.PRESETS).map(([k, p]) => { const b = TH.BASES[p.base];
+      return `<button type="button" class="th-card ${t.preset === k ? 'on' : ''}" onclick="ASC.act.themePreset('${k}')"><div class="th-sw"><i style="background:${toHex(b[1], 0.5 * b[2], 0.07)}"></i><i style="background:${toHex(b[1], 0.45 * b[2], 0.14)}"></i><i style="background:${p.accent}"></i></div><b>${esc(p.name)}</b><span>${esc(p.note)}</span></button>`; }).join('')}</div></section>
+  <section class="card"><div class="card-head"><h2>Accent colour</h2><span class="pill">${t.preset === 'custom' ? 'CUSTOM' : esc(TH.PRESETS[t.preset].name.toUpperCase())}</span></div>
+    <div class="th-row" style="align-items:center">${TH.ACCENTS.map(c => `<button type="button" class="th-dot ${t.accent === c ? 'on' : ''}" style="background:${c}" aria-label="Accent ${c}" onclick="ASC.act.theme('accent','${c}')"></button>`).join('')}
+      <input type="color" id="thAccent" value="${t.accent}" aria-label="Any colour" onchange="ASC.act.theme('accent',this.value)"></div></section>
+  <section class="card"><div class="card-head"><h2>Base</h2></div>${opt('base', TH.BASES, t.base)}</section>
+  <section class="card"><div class="card-head"><h2>Font</h2></div>${opt('font', TH.FONTS, t.font)}</section>
+  <section class="card"><div class="card-head"><h2>Corners</h2></div>${opt('corners', TH.CORNERS, t.corners)}</section>
+  <section class="card"><div class="card-head"><h2>Panels</h2></div>${opt('panel', TH.PANELS, t.panel)}</section>
+  <section class="card"><div class="card-head"><h2>Spacing</h2></div>${opt('density', TH.DENSITY, t.density)}</section>
+  <section class="card"><div class="card-head"><h2>Background</h2></div>${opt('bg', TH.BGS, t.bg)}</section>
+  <section class="card th-preview"><div class="eyebrow blue">Preview</div><div class="list"><div class="item"><button class="chk" aria-label="Example">${I('pen', 16)}</button><div class="grow"><div class="t">Record your spending for 7 days</div><div class="rec-need part">${I('wallet', 12)}<span>3 of 7 days recorded</span></div></div><span class="exp">+40</span></div></div>
+    <div class="actions" style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" style="flex:1" onclick="ASC.act.themeReset()">Reset</button><button class="btn primary" style="flex:1" onclick="ASC.ui.go('settings')">Done</button></div></section>
+  </div>`;
+};
+A.act.theme = (k, v) => TH.set({ [k]: v, preset: 'custom' });
+A.act.themePreset = k => { if (TH.PRESETS[k]) TH.set(Object.assign({ preset: k }, TH.PRESETS[k])); };
+A.act.themeReset = () => TH.set(TH.def());
+// Settings gets an entry at the top.
+const settingsT = V.settings;
+V.settings = () => settingsT().replace(/^(\s*<div class="stack">)/, `$1<section class="card tap" onclick="ASC.ui.go('theme')"><div class="row" style="flex-wrap:nowrap;gap:12px"><div class="ico-box">${I('eye')}</div><div class="grow"><div style="font-weight:650">Look & theme</div><div class="small muted">${esc(TH.current().preset === 'custom' ? 'Custom' : TH.PRESETS[TH.current().preset].name)} · colours, font, corners, panels</div></div>${I('chev', 18)}</div></section>`);
+// Owned cosmetic themes now set the accent through the theme engine instead of overriding one colour.
+U.applyCosmetic = () => document.documentElement.style.removeProperty('--blue');
+const equipT = A.act.equip;
+A.act.equip = id => { equipT(id); const c = A.COSMETICS.find(x => x.id === id); if (c && c.kind === 'theme' && E.owns(id)) TH.set({ accent: c.accent, preset: 'custom' }); };
+// Apply on every render (cheap after the first) and as soon as the save is loaded.
+const renderT = U.render;
+let applied = '';
+U.render = k => { const key = JSON.stringify(TH.current()); if (key !== applied) { applied = key; TH.apply(); } return renderT(k); };
 })();
 
 </script>

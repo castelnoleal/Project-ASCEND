@@ -127,12 +127,12 @@ A.MOODS = {
 A.PLANS = {
   free: { name: 'Free', blurb: 'Everything you need to grow and track your money.',
     has: ['All 15 modules, missions, rituals and the Seven Sins', 'Full finance ledger, budgets, goals, debts and analytics', 'Calendar, growth timeline, daily, weekly and monthly reports', 'Offline use, backup and restore, the Lockdown penalty'] },
-  premium: { name: 'ASCEND Premium', blurb: 'For players who want more insight and the AI administrator.',
-    has: ['ASCEND AI administrator, with your consent for each kind of data', 'Yearly reports', 'Cloud sync across devices, once accounts launch', 'Monthly Premium cosmetic and early access to new paths'],
+  premium: { name: 'ASCEND Premium', blurb: 'For players who want deeper reports and early access.',
+    has: ['Yearly reports', 'Cloud sync across devices, once accounts launch', 'Monthly Premium cosmetic and early access to new paths'],
     skus: { monthly: 'ascend_premium_monthly', annual: 'ascend_premium_annual' }, trialDays: 7 },
   supporter: { name: 'Supporter', blurb: 'A one-time thank-you that keeps ASCEND growing. Gives no gameplay advantage.', skus: { tier1: 'ascend_supporter_1', tier2: 'ascend_supporter_2', tier3: 'ascend_supporter_3' } }
 };
-A.PREMIUM_FEATURES = { ai: 'ASCEND AI administrator', yearly: 'Yearly reports', sync: 'Cloud sync' };
+A.PREMIUM_FEATURES = { yearly: 'Yearly reports', sync: 'Cloud sync' };
 A.COSMETICS = [
   { id: 'theme_aurora', kind: 'theme', name: 'Aurora theme', accent: '#7cf2d0', sku: 'ascend_theme_aurora' },
   { id: 'theme_crimson', kind: 'theme', name: 'Crimson Gate theme', accent: '#ff5c7a', sku: 'ascend_theme_crimson' },
@@ -141,9 +141,6 @@ A.COSMETICS = [
   { id: 'aura_storm', kind: 'aura', name: 'Storm aura for level-ups', accent: '#4fc3ff', sku: 'ascend_aura_storm' }
 ];
 
-/* ---------- AI data scopes the player can allow one by one ---------- */
-A.AI_SCOPES = { progress: 'Level, EXP, streak and mission titles', finance: 'Monthly totals by category (no account names or notes)',
-  health: 'Workout, sleep and water totals', mind: 'Mood scores (never journal text)' };
 
 /* ---------- Lockdown defaults ---------- */
 A.LOCK = { minMinutes: 5, maxMinutes: 120, maxPerDay: 3 };

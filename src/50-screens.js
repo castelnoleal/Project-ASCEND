@@ -66,9 +66,10 @@ V.home = () => {
 };
 function challengeRow(c) {
   const d = E.isDone(c), paused = c.status === 'paused', over = c.status === 'done', sin = c.sin && A.SIN[c.sin], left = E.timeLeft(c);
-  const badges = [c.input ? `<span class="bdg">${I('pen', 11)} log</span>` : '', c.proof ? `<span class="bdg">${I('camera', 11)} proof</span>` : '', c.deadline && !d && !over ? `<span class="bdg ${left < 3600e3 ? 'hot' : ''}">${I('clock', 11)} ${esc(E.fmtLeft(left))}</span>` : ''].join('');
+  const rs = !d && !over && E.recState ? E.recState(c, 'ch') : null;
+  const badges = [rs && !rs.ready ? `<span class="bdg rec">${I('pen', 11)} ${rs.unit === 'record' ? 'record' : esc(rs.have + '/' + rs.need + ' ' + rs.unit + 's')}</span>` : '', c.proof ? `<span class="bdg">${I('camera', 11)} proof</span>` : '', c.deadline && !d && !over ? `<span class="bdg ${left < 3600e3 ? 'hot' : ''}">${I('clock', 11)} ${esc(E.fmtLeft(left))}</span>` : ''].join('');
   return `<div class="item ch ${d || over ? 'done' : ''} ${sin ? 'sin' : ''}" ${sin ? `style="--sin:${sin.color}"` : ''}>
-    <button class="chk ${d || over ? 'on' : ''}" aria-label="Complete challenge" ${d || paused || over ? 'disabled' : ''} onclick="ASC.act.complete('${c.id}')">${I(c.input && !d ? 'pen' : 'check', 16)}</button>
+    <button class="chk ${d || over ? 'on' : ''}" aria-label="Complete challenge" ${d || paused || over ? 'disabled' : ''} onclick="ASC.act.complete('${c.id}')">${I(rs && !rs.ready ? 'pen' : 'check', 16)}</button>
     <div class="grow" onclick="ASC.act.challengeMenu('${c.id}')"><div class="t">${esc(c.title)}</div><div class="s">${sin ? esc(c.minion || sin.name) + ' · ' : ''}${cadName[c.cad]} · ${esc(catName(c.cat))}${c.verify ? ' · auto-verify' : ''}${paused ? ' · paused' : ''}</div>${badges ? `<div class="bdgs">${badges}</div>` : ''}</div>
     <span class="exp">+${E.challengeExp(c)}</span></div>`;
 }
@@ -128,7 +129,7 @@ function subCard(x) {
     <div class="row between"><div class="grow"><div style="font-weight:600;${done ? 'color:var(--gold)' : ''}">${esc(x.title)}</div><div class="s small muted">${p.done}/${p.total} steps${paused ? ' · paused' : ''}${done ? ' · cleared' : ''}</div></div>
     <button class="icon-btn" aria-label="Sub-mission briefing" onclick="ASC.act.subBrief('${x.id}')">${I('flag', 18)}</button><button class="icon-btn" aria-label="Sub-mission options" onclick="ASC.act.subMenu('${x.id}')">${I('dots')}</button></div>
     <div style="margin:10px 0 4px">${U.bar(p.pct, done ? 'gold' : '')}</div>
-    ${paused ? '' : `<div class="list">${x.tasks.map(t => `<div class="item ${t.done ? 'done' : ''}"><button class="chk ${t.done ? 'on' : ''}" aria-label="Toggle step" onclick="ASC.act.task('${x.id}','${t.id}')">${I('check', 16)}</button><div class="grow"><div class="t" style="white-space:normal">${esc(t.title)}</div></div></div>`).join('')}
+    ${paused ? '' : `<div class="list">${x.tasks.map(t => `<div class="item ${t.done ? 'done' : ''}"><button class="chk ${t.done ? 'on' : ''}" aria-label="${t.done ? 'Step done' : 'Record this step'}" onclick="ASC.act.task('${x.id}','${t.id}')">${I(t.done ? 'check' : 'pen', 16)}</button><div class="grow"><div class="t" style="white-space:normal">${esc(t.title)}</div>${U.recLine ? U.recLine(t, 'step') : ''}</div></div>`).join('')}
       <button class="link" onclick="ASC.act.newTask('${x.id}')">${I('plus', 14)} Add step</button></div>`}
   </section>`;
 }
@@ -189,8 +190,6 @@ V.advisor = () => {
     <div class="list">${recs.map(r => `<div class="item tap" onclick="ASC.ui.go('${r.go}')"><div class="grow"><div class="t" style="white-space:normal">${esc(r.text)}</div></div>${I('chev', 16)}</div>`).join('') || U.empty('All clear. Keep going.')}</div></section>
   <section class="card"><div class="card-head"><h2>Last 7 days by attribute</h2></div>
     ${A.ATTR_KEYS.map(k => `<div class="attr-row"><span class="small">${A.ATTRS[k]}</span><b class="mono small">${byCat[k] || 0}</b>${U.bar((byCat[k] || 0) / max * 100)}</div>`).join('')}</section>
-  <section class="card tap" onclick="ASC.ui.go('ai')"><div class="card-head"><h2>ASCEND AI</h2><span class="pill">NOT CONNECTED</span></div>
-    <p class="small muted">These recommendations run on your device with fixed rules. The AI administrator only ever sees what you allow, one kind of data at a time. Tap to choose and to preview exactly what it would see.</p></section>
   </div>`;
 };
 
@@ -206,9 +205,8 @@ V.settings = () => {
     <div class="field"><label for="setMotion">Animations</label><select id="setMotion">${U.opts([['full', 'Full · scenes, particles and transitions'], ['reduced', 'Reduced · gentle fades only'], ['off', 'Off']], s.settings.motion)}</select></div>
     <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="setHap" style="width:20px;min-height:20px" ${s.settings.haptics !== false ? 'checked' : ''}> Vibrate on rewards and failures</label>
     <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="setSound" style="width:20px;min-height:20px" ${s.settings.sound !== false ? 'checked' : ''}> Sound effects</label>
-    <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="setVoice" style="width:20px;min-height:20px" ${s.settings.voice !== false ? 'checked' : ''}> Story voice (uses your phone's own voice)</label>
     <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="setMusic" style="width:20px;min-height:20px" ${s.settings.music !== false ? 'checked' : ''}> Music</label>
-    ${U.volRow('music', 'Music volume')}${U.volRow('sfx', 'Effects volume')}${U.volRow('voice', 'Voice volume')}
+    ${U.volRow('music', 'Music volume')}${U.volRow('sfx', 'Effects volume')}
     <div class="field"><label for="setClock">Clock</label><select id="setClock">${U.opts([['12', '12-hour · 3:05 PM'], ['24', '24-hour · 15:05']], s.settings.clock24 ? '24' : '12')}</select></div>
     <button class="btn primary block" onclick="ASC.act.saveSettings()">Save</button></section>
   ${U.lockCard()}
@@ -225,7 +223,7 @@ V.settings = () => {
     <div class="two"><button class="btn" onclick="ASC.act.exportData()">${I('download', 18)} Export</button><button class="btn" onclick="document.getElementById('importFile').click()">${I('upload', 18)} Import</button></div>
     <input id="importFile" type="file" accept="application/json,.json" hidden onchange="ASC.act.importData(event)">
   </section>
-  <section class="card"><div class="card-head"><h2>Privacy</h2></div><p class="small muted">No data leaves this device in this build. There are no analytics, no cloud calls and no AI calls. When AI and sync arrive, each needs your permission first.</p></section>
+  <section class="card"><div class="card-head"><h2>Privacy</h2></div><p class="small muted">Your records stay on this device. There are no analytics and no tracking. Online play is off until you turn it on, and then it shares only your public player card.</p></section>
   <section class="card"><div class="card-head"><h2>Reset</h2></div><p class="small muted" style="margin-bottom:12px">Erase all ASCEND data on this device and start the System Awakening again.</p><button class="btn danger block" onclick="ASC.act.resetAll()">${I('trash', 18)} Erase all data</button></section>
   <p class="tiny dim mono" style="text-align:center">ASCEND ${A.VERSION} · DATA v${A.SCHEMA}${s.meta.migratedFrom ? ' · MIGRATED FROM ' + esc(s.meta.migratedFrom.toUpperCase()) : ''}</p>
   </div>`;

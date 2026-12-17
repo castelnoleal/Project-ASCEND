@@ -158,25 +158,9 @@ SND.forRoute = (name, arg) => SND.music(name === 'boss' && A.ARENAS[arg] ? 'boss
 // The first tap anywhere unlocks audio (a browser rule) and starts the current music.
 document.addEventListener('pointerdown', () => { if (!SND.ctx || SND.ctx.state === 'suspended') SND.unlock(); }, { passive: true });
 
-/* ---------- voice (on-device text-to-speech) ---------- */
-SND.VOICES = { shadow: { pitch: 0.2, rate: 0.72, volume: 0.9 }, guide: { pitch: 1.15, rate: 0.86, volume: 1 },
-  system: { pitch: 0.85, rate: 1.02, volume: 0.9 }, hero: { pitch: 1.05, rate: 0.96, volume: 1 }, narr: { pitch: 0.9, rate: 0.88, volume: 0.95 } };
-SND.voice = () => {
-  const ss = window.speechSynthesis; if (!ss || !ss.getVoices) return null;
-  const vs = ss.getVoices().filter(v => /^en/i.test(v.lang)); if (!vs.length) return null;
-  return vs.find(v => v.localService && /en[-_]US/i.test(v.lang)) || vs.find(v => v.localService) || vs[0];
-};
-SND.canSpeak = () => !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
-// Resolves when the line has been spoken, or after a reading-time fallback when speech is off or unavailable.
-SND.say = (text, kind = 'guide', fast = false) => new Promise(res => {
-  const est = fast ? 0 : 700 + text.length * 55;
-  if (!SND.voiceOn() || !SND.canSpeak()) return setTimeout(res, est);
-  let doneT; const done = () => { clearTimeout(doneT); res(); };
-  doneT = setTimeout(done, fast ? 0 : est * 2 + 2500);
-  try {
-    const u = new window.SpeechSynthesisUtterance(text), v = SND.voice(), p = SND.VOICES[kind] || SND.VOICES.guide;
-    if (v) u.voice = v; u.lang = (v && v.lang) || 'en-US'; u.pitch = p.pitch; u.rate = p.rate; u.volume = A.clamp(p.volume * SND.vol('voice'), 0, 1);
-    u.onend = done; u.onerror = done; window.speechSynthesis.speak(u);
-  } catch (e) { done(); }
-});
+/* ---------- no narrator (v5.1) ----------
+   Story lines are shown as text only. Nothing is spoken: the old phone-voice narrator is gone.
+   SND.say keeps its shape so the story can pace each line by its reading time. */
+SND.canSpeak = () => false;
+SND.say = (text, kind = 'guide', fast = false) => new Promise(res => setTimeout(res, fast ? 0 : 700 + String(text || '').length * 55));
 SND.hush = () => { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} };

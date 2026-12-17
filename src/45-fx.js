@@ -113,6 +113,7 @@ FX.arrive = () => {
 };
 // Slow motes of light drifting behind every screen (Full animations only).
 FX.ambient = () => {
+  return; // v5.1: the drifting dots read as stray marks over the panels, so they are gone.
   if (document.getElementById('amb')) return; const d = document.createElement('div'); d.id = 'amb'; d.setAttribute('aria-hidden', 'true');
   d.innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="--x:${(i * 61) % 100}%;--t:${14 + (i * 7) % 12}s;--dl:-${(i * 3.7).toFixed(1)}s;--z:${(0.5 + (i % 4) * 0.35).toFixed(2)}"></i>`).join('');
   document.body.insertBefore(d, document.body.firstChild);

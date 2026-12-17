@@ -1,5 +1,43 @@
 # Changelog
 
+## v5.1 test build (2026-12-17)
+
+No narrator, redrawn shadows and Sins, text that fits, missions that need real records, and your own themes. The admin page gets the same look. Older saves upgrade automatically.
+
+### Removed
+
+- The spoken narrator. Story lines are shown as text only, and the voice settings are gone.
+- The AI assistant screen, its consent switch and its data. Old saves drop the setting. The sparkle icon is now a plain diamond.
+- The drifting dots behind every screen, which read as stray marks on the panels, and the glitch shimmer on prologue lines.
+
+### Missions need real records
+
+Every step, challenge, sub-mission without steps and main mission without sub-missions now asks for the record it is about. A step like "List 5 people" needs five different names. "Plan time with one" needs a plan and a date, which goes into Tasks. "Walk 20 minutes a day for a week" needs seven days of walks. Money steps need an amount, notes need a real sentence. Tapping the box opens the record sheet; nothing completes without it and no EXP is given. Records are kept on the new Records screen (Modules).
+
+### Look & theme
+
+Settings > Look & theme: six themes (System, Monarch, Ember, Jade Hunter, Crimson Gate, Steel), or build your own from accent colour (any colour), base tint, font, corners, panels, spacing and background. The whole stylesheet follows the theme. Saved on the device.
+
+### Art
+
+The five speaking shadows of the prologue are hooded figures with anime eyes, bangs, side locks, folds and a hem that frays into smoke. The Seven Sins are drawn as characters with faces, hair, clothes and their own objects. All drawn in SVG for ASCEND.
+
+### Text that fits
+
+List titles, step names, buttons, screen titles and badges wrap inside their panel instead of being cut. Big titles shrink on narrow phones. Prologue lines sit on a dark band so they stay readable over the figures.
+
+### Admin
+
+The admin page has a Look tab with the same themes, and starts from the game's theme on the same device.
+
+### Files
+
+New: `src/38-engine-v51.js`, `src/49b-art-v51.js`, `src/69b-actions-v51.js`, `src/72b-story-art.js`, `src/76-theme.js`, `tests/v51.test.js`. Changed: `src/00-head.html`, `src/10-core.js` (5.1.0-test), `src/23-data-v4.js`, `src/36-engine-v4.js`, `src/40-ui.js`, `src/45-fx.js`, `src/46-sound.js`, `src/50-screens.js`, `src/56-screens-v4.js`, `src/67-actions-v3.js`, `src/68-actions-v4.js`, `sw.js` (cache v5-2), `admin/admin.src.html`, tests.
+
+### Not checked
+
+How it looks on a phone. The tests check the code, not the screen, so the art and the layout still need a look on your device.
+
 ## v5.0 test build (2026-12-16)
 
 Fixes, a simpler home, the familiar, Sin identities, cinematic scenes, new sound and music, and online play. Older saves upgrade automatically.

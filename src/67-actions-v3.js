@@ -22,9 +22,8 @@ act.finishChallenge = id => {
 /* ---------- input sheets: record what you actually did ---------- */
 const field = (id, label, input) => `<div class="field"><label for="${id}">${label}</label>${input}</div>`;
 const num = (id, attrs = '') => `<input id="${id}" type="number" inputmode="decimal" ${attrs}>`;
-act.inputSheet = (type, chId) => {
-  const c = chId && findCh(chId), meta = A.INPUTS[type], s = st();
-  const q = c ? `<p class="sc-quote small" style="margin:-6px 0 12px">“${esc(E.quote(c.id))}”</p>` : '';
+act.inputBody = type => {
+  const s = st();
   let body = '';
   switch (type) {
     case 'spend': body = `<div id="spLines">${act.spendLine()}</div><button type="button" class="link" onclick="ASC.act.addSpendLine()">${I('plus', 14)} Add another expense</button>
@@ -44,6 +43,12 @@ act.inputSheet = (type, chId) => {
     case 'connect': body = `<div class="two">${field('inW', 'Who', '<input id="inW" maxlength="60" placeholder="Name">')}${field('inH', 'How', `<select id="inH">${U.opts([['message', 'Message'], ['call', 'Call'], ['in person', 'In person']])}</select>`)}</div>${field('inN', 'Note (optional)', '<input id="inN" maxlength="120">')}`; break;
     case 'breathe': body = field('inV', 'Minutes of calm', num('inV', 'min="1" max="120" step="1" value="3"')); break;
   }
+  return body;
+};
+act.inputSheet = (type, chId) => {
+  const c = chId && findCh(chId), meta = A.INPUTS[type], s = st();
+  const q = c ? `<p class="sc-quote small" style="margin:-6px 0 12px">“${esc(E.quote(c.id))}”</p>` : '';
+  const body = act.inputBody(type);
   U.sheet(meta[0], `${c ? `<p class="small muted" style="margin:-8px 0 8px">${esc(c.title)}</p>` : ''}${q}${body}
     <div class="actions"><button type="button" class="btn ghost" onclick="ASC.ui.close()">Cancel</button><button type="button" class="btn primary" id="inSave" onclick="ASC.act.saveInput('${type}','${chId || ''}')">${c ? 'Record & complete' : 'Save'}</button></div>`);
   if (type === 'spend') act.spendTotal();
@@ -169,7 +174,7 @@ act.challengeMenu = id => {
     ${c.desc ? `<p class="small" style="margin-bottom:8px">${esc(c.desc)}</p>` : ''}
     ${E.stalling(c) ? `<div class="sc-taunt" style="--sin:${E.sinFor(c).color}"><span class="eyebrow" style="color:${E.sinFor(c).color}">${esc(E.sinFor(c).name)}</span><p>“${esc(E.taunt(c).line)}”</p></div>` : `<p class="sc-quote small">“${esc(E.quote(c.id))}”</p>`}
     <div class="menu-list">
-    ${c.status === 'active' && !E.isDone(c) ? `<button type="button" onclick="ASC.ui.close(()=>ASC.act.complete('${id}'))">${I(c.input ? 'pen' : c.proof ? 'camera' : 'check')} ${c.input ? 'Record & complete' : c.proof ? 'Complete with proof' : 'Complete'}</button>` : ''}
+    ${c.status === 'active' && !E.isDone(c) ? `<button type="button" onclick="ASC.ui.close(()=>ASC.act.complete('${id}'))">${I('pen')} Record & complete</button>` : ''}
     ${c.status === 'active' && !c.deadline ? `<button type="button" onclick="ASC.act.chStatus('${id}','paused')">${I('pause')} Pause</button>` : c.status === 'paused' ? `<button type="button" onclick="ASC.act.chStatus('${id}','active')">${I('play')} Resume</button>` : ''}
     ${alt.length && c.status !== 'done' ? `<button type="button" onclick="ASC.act.chReplace('${id}')">${I('swap')} Replace with “${esc(alt[0][0])}”</button>` : ''}
     <button type="button" onclick="ASC.act.chRemove('${id}')">${I(c.deadline || sin ? 'x' : 'trash')} ${c.deadline || sin ? 'Give up' : 'Remove'}</button></div>`);
@@ -252,7 +257,6 @@ act.aspectPromote = cat => { const r = E.promoteAspect(cat); A.save(); U.refresh
 act.saveSettings = () => { const s = st(), n = U.val('setName'); if (!n) return U.toast('Enter a player name.', 'warn');
   s.profile.name = n.slice(0, 28); s.profile.difficulty = U.val('setDiff'); s.settings.currency = U.val('setCur');
   if ($('setSound')) s.settings.sound = $('setSound').checked;
-  if ($('setVoice')) s.settings.voice = $('setVoice').checked;
   if ($('setMotion')) { s.settings.motion = U.val('setMotion'); s.settings.reduceMotion = s.settings.motion !== 'full'; }
   if ($('setHap')) s.settings.haptics = $('setHap').checked;
   U.commit(); U.toast('Settings saved'); };

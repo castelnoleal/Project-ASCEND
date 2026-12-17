@@ -1,4 +1,4 @@
-# ASCEND — test build v5.0
+# ASCEND — test build v5.1
 
 ASCEND turns real progress (money, health, study, work, habits) into an RPG: missions, EXP, levels, ranks, attributes and achievements. This build is the offline, guest-mode version that runs fully on the phone.
 
@@ -36,6 +36,16 @@ Everything else is one tap away: **Missions**, **Modules** and **Status** in the
 | Other modules | Health log (steps, workout, water, sleep, weight), study sessions, to-dos, habits with 7-day view |
 | Data | Local storage with a recovery copy, JSON backup and restore (v1 and v2 files), erase all, offline service worker |
 
+## New in v5.1
+
+- **No narrator.** Story lines show as text only. The voice settings are gone.
+- **Missions need real records.** Tapping a step, challenge or mission opens the record it is about: names for a list, a plan and date, minutes walked each day, an amount, or a written note. Nothing completes, and no EXP is given, without it. Modules > Records keeps them all.
+- **Look & theme.** Settings > Look & theme: six themes or your own accent, base, font, corners, panels, spacing and background.
+- **Redrawn art.** Anime-style hooded shadows in the prologue, and the Seven Sins drawn as characters.
+- **Text that fits.** Titles, steps and buttons wrap inside their panel; big titles shrink on narrow phones.
+- **No AI.** The AI assistant screen and its setting are removed.
+- **Admin.** The admin page has a Look tab with the same themes.
+
 ## New in v5.0
 
 - **Layout fixes.** Buttons no longer get cut off on Rituals or any other list (the cause and fix are in `docs/AUDIT-v5.md`).
@@ -58,7 +68,6 @@ Everything else is one tap away: **Missions**, **Modules** and **Status** in the
 - **Time:** a live clock (12 or 24 hour, with your time zone) on Home and mission screens; a **calendar** with month, week and day views and coloured marks for each area (tap a day to see everything logged); a **growth timeline** (7, 30 or 90 days); **reports** for a day, week, month or year compared with the period before.
 - **Lockdown (opt-in):** if you turn it on, failing or giving up on a challenge locks ASCEND for 5 minutes to 2 hours. Rewards and missions close; your finance ledger and an **Emergency exit** stay open. ASCEND can't lock your phone or other apps; `docs/NATIVE-LOCKDOWN.md` explains what a native add-on would take.
 - **Plans & Premium:** a Plans screen with Free, Premium and Supporter, cosmetics, subscription status, restore, billing history and a link to cancel in Google Play. **No purchase can happen in this build:** the buttons stay disabled until Google Play Billing and a verification server exist (`docs/BILLING.md`). Pricing research and a proposal are in `docs/PRICING.md`.
-- **ASCEND AI screen:** choose exactly which kinds of data an AI may see, preview the exact data, and see usage. No AI provider is connected yet, so nothing is ever sent.
 
 ## New in v3.1: the Prologue
 
@@ -75,7 +84,7 @@ The first launch now opens with a short animated story before registration:
 
 - **Skip** is on screen the whole time, and a **Sound** switch mutes it. It plays once; returning players never see it automatically. **Settings › Replay the prologue** plays it again.
 - **Sound:** every effect is generated on the phone with Web Audio, so there are no audio files and it works offline. In-game scenes (mission complete, failed, achievement, level up, enemy defeated, Sin awakens) now have sounds too. Settings › Sound effects turns them off.
-- **Voice:** the phone's own text-to-speech speaks the lines (deep and slow for the shadows, gentle for the light, firm for the System). On Android it works offline when the phone's English voice is downloaded (Settings › Text-to-speech on the phone). Voice quality depends on the phone. Settings › Story voice turns it off; the words always show on screen.
+- **Lines:** shown on screen as text (the spoken voice was removed in v5.1).
 - **More in-game animation:** slow motes of light drift behind every screen, primary buttons shine, and finishing registration teleports you into the game. All of it follows Settings › Animations (Full, Reduced, Off).
 - The faint grid and glow behind screens in v3 were hidden by the page background; they now show.
 
@@ -103,7 +112,6 @@ v2 switched every animation off when the phone's own "Remove animations" (reduce
 
 - Real purchases. Google Play Billing needs the app installed from Google Play and a purchase-verification server (`docs/BILLING.md`).
 - Registered accounts (Google or email sign-in) and cloud sync. Settings shows *Guest*. The plan, without Supabase, is in `docs/ACCOUNTS.md`.
-- A connected AI provider. The consent screen and data preview are built; recommendations still come from offline rules.
 - Locking the phone or other apps. That needs a native Android add-on (`docs/NATIVE-LOCKDOWN.md`).
 - Packaging with instApped.
 - A first real run of online play. It goes live when the game owner creates ASCEND-Online and saves its key from Allies (`docs/ONLINE.md`).
@@ -116,16 +124,17 @@ npm install jsdom
 TZ=Asia/Manila node tests/app.test.js
 ```
 
-926 automated checks run the real `index.html` in jsdom and pass in Asia/Manila, UTC and America/Los_Angeles time:
+1,012 automated checks run the real `index.html` in jsdom and pass in Asia/Manila, UTC and America/Los_Angeles time:
 
 - `tests/app.test.js`: onboarding, every screen and form, reward rules and anti-farming, finance maths in cents, migration, backup import, storage recovery, local dates.
 - `tests/v3.test.js`: record-to-complete missions, rituals, the Seven Sins, Sin attacks and timed failure, new paths, photo proof, scenes, notification planner.
 - `tests/story.test.js`: the opening plays first, scenes in order, choices, skip, replay, sound and voice settings, safe story wording.
-- `tests/v4.test.js`: upgrade from a v3.1 save, live clock and 12/24 hour, calendar views and day history, growth timeline, reports and period comparison, EXP never changing finance records, briefings and acceptance, abandon and resume, Mission Archive, enemy forces and Sin phases, Lockdown (off by default, limits, emergency exit, ledger stays open), subscription states, purchase safety (unverified purchases ignored, buttons disabled, no card fields), AI consent per data type, volume settings, every new screen with animations off.
+- `tests/v4.test.js`: upgrade from a v3.1 save, live clock and 12/24 hour, calendar views and day history, growth timeline, reports and period comparison, EXP never changing finance records, briefings and acceptance, abandon and resume, Mission Archive, enemy forces and Sin phases, Lockdown (off by default, limits, emergency exit, ledger stays open), subscription states, purchase safety (unverified purchases ignored, buttons disabled, no card fields), volume settings, every new screen with animations off.
 - `tests/v5.test.js`: layout rules, the simpler home, the familiar's whole life, click sounds, Sin identities, cinematic scenes, the privacy whitelist, and two simulated players going through allies, rallies, co-op, the board and the offline outbox, and the GitHub version against a simulated GitHub (owner key setup, signed player files, finding new players by ID, messages, the board builder, forged files, tampered profiles, an expired key).
+- `tests/v51.test.js`: no spoken lines, records each kind of mission needs (refused when empty or too short), the Records screen, every theme setting and its save, the redrawn shadows and Sins, text wrapping rules, and the admin Look tab.
 - `tests/admin.test.js`: the admin page (admin key and passphrase, backup and restore, saving the game key, naming the admin), announcements reaching players (signature checks, Home line, News screen, one notification, targeted and retracted items, expiry, news off) and hiding players from the board, including forged news and forged hide lists.
 
-Not covered by these tests, so not claimed as working: how animations, the cinematic and the music look and sound on a phone, smoothness on a mid-range Android phone, real Google Play purchases, the real GitHub API, sign-in, cloud sync, AI answers, notifications on a device, installing as an app and deployment. See `docs/ARCHITECTURE.md`, "Manual checks".
+Not covered by these tests, so not claimed as working: how animations, the cinematic and the music look and sound on a phone, smoothness on a mid-range Android phone, real Google Play purchases, the real GitHub API, sign-in, cloud sync, notifications on a device, installing as an app and deployment. See `docs/ARCHITECTURE.md`, "Manual checks".
 
 ## Folder
 
@@ -137,7 +146,7 @@ icons/                app icons
 admin/                the admin page (index.html is generated from admin.src.html by tools/build_admin.py)
 src/                  the app split into modules
 tools/build.py        python3 tools/build.py src index.html
-tests/                app.test.js runs all suites (v3, story, v4, v5)
+tests/                app.test.js runs all suites (v3, story, v4, v5, admin, v5.1)
 docs/                 ARCHITECTURE, AUDIT-v4, AUDIT-v5, ONLINE, PRICING, BILLING, ACCOUNTS, NATIVE-LOCKDOWN
 tools/board.js        builds the online board (run by GitHub Actions)
 .github/workflows/    tests, GitHub Pages publishing, the online board

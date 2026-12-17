@@ -14,7 +14,7 @@
 | 35-engine-v3.js | `ASC.E`, `ASC.media` | Boss damage (wraps `E.grant`), Sin attacks and Trials, timed failure, paths, rituals, `recordInput` and `stats`, proof gallery, photo store (IndexedDB) |
 | 40-ui.js | `ASC.ui` | Hash router, sheets, toasts, reward routing, game tick |
 | 45-fx.js | `ASC.fx` | Scene queue (complete, fail, achievement, level, foe, intro), particles, ripples, haptics, screen transitions |
-| 46-sound.js | `ASC.sound` | Synthesized sound effects (Web Audio, no files), drones, on-device voice (speechSynthesis) with a reading-time fallback |
+| 46-sound.js | `ASC.sound` | Synthesized sound effects (Web Audio, no files), drones, a reading-time pause for story lines (the spoken voice was removed in v5.1) |
 | 47-notify.js | `ASC.notify` | Notification planner (pure), firing and de-duplication, schedule handed to the service worker |
 | 50-screens.js | — | Home, Missions, Mission detail, Modules, Status, Advisor, Settings |
 | 55-screens-v3.js | — | Sins, boss detail, Hall of Proof, Rituals, Mind & Heart, Insights, ritual check-in, notification settings |
@@ -115,11 +115,9 @@ Suggested path, to decide before building:
 
 Sync design (either option): on first sign-in, upload the guest state as-is (records already have ids, `updatedAt` and tombstones). After that, push changed records and pull newer ones, last writer wins per record, with the rewards ledger merged by `key` so EXP is never paid twice across devices. `mode` changes from `guest` to `account`; a guest backup is taken first.
 
-## AI administrator (consent built, no provider)
+## AI administrator (removed in v5.1)
 
-v4 adds `A.ai`: a replaceable provider slot, consent per data type (progress, finance, health, mind), a preview of the exact payload (totals only, never journal text, notes or account names) and a monthly usage meter capped at 100 questions. Earlier notes:
-
-Offline rules (`E.recommend`) always work. A future AI provider would sit behind one function with the same output shape, switched on in Settings only after the user agrees. Before each request the app would send only what the user allowed (for example mission titles and totals), never account names, transactions or notes, unless the user turns that on explicitly.
+The AI screen, `A.ai`, its consent data and scopes were removed in v5.1. `A.normalize` deletes `s.ai` from older saves. Recommendations come from offline rules (`E.recommend`).
 
 ## Manual checks still needed on a phone
 
@@ -138,3 +136,11 @@ Offline rules (`E.recommend`) always work. A future AI provider would sit behind
 13. v4: boss screens show weather and art; boss intro, encounter, attack and phase scenes look right on a 360 px screen and in landscape.
 14. v4: Lockdown on a phone: give up on a challenge, check the lock screen, the finance banner and Emergency exit.
 15. v4: no sideways scrolling on any screen; safe areas on phones with a notch.
+
+## v5.1
+
+New files: `38-engine-v51.js` (record specs per step and challenge, `E.inferRec`, `E.recState`, `E.saveRecord`, completion gates that refuse with reason `record`), `49b-art-v51.js` (`U.shadowFigure`, `U.sinPortrait`), `69b-actions-v51.js` (record sheets, Records screen), `72b-story-art.js` (prologue uses the new figures), `76-theme.js` (`A.theme`: presets, recolouring the stylesheet by colour family, html classes `pn-`, `cn-`, `d-`, `bg-`, `f-`).
+
+New data: `records[]` ({id, ref, refType, pk, kind, title, summary, data, date, at}, last 3,000 kept), `settings.theme` ({preset, accent, base, font, corners, panel, density, bg}), `rec` on steps and challenges. Removed: `ai`, `settings.aiConsent`.
+
+Manual checks for v5.1: the shadows and Sins on a phone, every theme on Home, Missions and a record sheet, and long mission names on a narrow phone.

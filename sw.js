@@ -1,6 +1,6 @@
 /* ASCEND service worker: offline app shell, refreshed in the background when online,
    plus best-effort reminders from the schedule the app saves (see src/47-notify.js). */
-const CACHE = 'ascend-shell-v5-1';
+const CACHE = 'ascend-shell-v5-2';
 const KEEP = [CACHE, 'ascend-notify'];
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => {

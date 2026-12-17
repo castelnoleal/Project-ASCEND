@@ -1,7 +1,7 @@
 /* ASCEND v5 tests: layout fixes, the simpler home screen, the familiar (hatch, grow, neglect, fade, revive, fall),
    button click sounds, Sin identities and cinematic scenes, and online play through the in-memory adapter
    (two windows acting as two players) and the GitHub adapter (no player accounts, signed files) against a simulated GitHub, including the board builder. The real GitHub API, how things look on a phone and how audio sounds are not covered. */
-module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
+module.exports = async ({ boot, onboard, goto, ok, eq, section, rec }) => {
   const A_FIELDS = ['uid', 'pid', 'name', 'level', 'rank', 'title', 'streak', 'weekMissions', 'familiar', 'board', 'updatedAt', 'week', 'pending', '_u'];
   const at = (d, h, m = 0) => new Date(2026, 11, d, h, m).getTime();
   const wait = (ms = 25) => new Promise(r => setTimeout(r, ms));
@@ -224,10 +224,10 @@ module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
     await wait(); const k2 = A2.state.online.coops.find(k => k.id === co.coop.id); ok(k2, 'your ally gets the same co-op mission');
     const c1 = A1.state.challenges.find(c => c.id === co.coop.cid), c2 = A2.state.challenges.find(c => c.id === k2.cid);
     ok(c1 && c2 && c1.source === 'coop', 'it shows up as a mission for both');
-    const x1 = A1.E.totalXp(), r1 = A1.E.completeChallenge(c1.id);
+    const x1 = A1.E.totalXp(); rec(A1, c1); const r1 = A1.E.completeChallenge(c1.id);
     ok(r1.coop && !r1.coopBonus, 'finishing your part first waits for your ally');
     await wait();
-    const x2 = A2.E.totalXp(), r2 = A2.E.completeChallenge(c2.id);
+    const x2 = A2.E.totalXp(); rec(A2, c2); const r2 = A2.E.completeChallenge(c2.id);
     ok(r2.coopBonus > 0, 'when both are done the shared bonus is granted');
     await wait(50);
     eq(A1.state.online.coops.find(k => k.id === co.coop.id).status, 'done', 'it is done on your side too');
@@ -351,8 +351,8 @@ module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
     // co-op
     const co = O1.net.coop(ru, 2); await w8(); await R.net.pollNow();
     const k2 = R.state.online.coops.find(k => k.id === co.coop.id); ok(k2, 'a co-op mission reaches the ally');
-    O1.E.completeChallenge(co.coop.cid); await w8(); await R.net.pollNow();
-    const r2 = R.E.completeChallenge(k2.cid); ok(r2.coopBonus > 0, 'the ally finishes and gets the shared bonus');
+    rec(O1, O1.state.challenges.find(c => c.id === co.coop.cid)); O1.E.completeChallenge(co.coop.cid); await w8(); await R.net.pollNow();
+    rec(R, R.state.challenges.find(c => c.id === k2.cid)); const r2 = R.E.completeChallenge(k2.cid); ok(r2.coopBonus > 0, 'the ally finishes and gets the shared bonus');
     await w8(); await O1.net.pollNow();
     eq(O1.state.online.coops.find(k => k.id === co.coop.id).status, 'done', 'the owner gets it too');
     // someone uses the shared key to send in another player's name
@@ -387,7 +387,7 @@ module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
     for (const r of ['home', 'familiar', 'social', 'board', 'settings', 'modules', 'rituals', 'missions', 'status'])
       { goto(t, r); ok(d.getElementById('view').children.length > 0, `${r} renders`); }
     goto(t, 'modules'); ok(/Familiar/.test(d.getElementById('view').textContent) && /Allies/.test(d.getElementById('view').textContent), 'Familiar and Allies are reachable from the module list');
-    eq(A.VERSION, '5.0.0-test', 'version is 5.0.0-test');
+    eq(A.VERSION, '5.1.0-test', 'version is 5.1.0-test');
     eq(t.errors, [], 'no runtime errors');
   }
 };

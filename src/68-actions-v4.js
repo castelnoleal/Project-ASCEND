@@ -1,4 +1,4 @@
-/* ===== MODULE: actions v4 — settings, Lockdown, briefings, archive, plans, AI, cosmetics ===== */
+/* ===== MODULE: actions v4 — settings, Lockdown, briefings, archive, plans, cosmetics ===== */
 const saveSettingsV3 = act.saveSettings;
 act.saveSettings = () => {
   const s = st();
@@ -82,14 +82,3 @@ act.equip = id => { const s = st(); if (!E.owns(id)) return U.toast('That item i
 U.applyCosmetic = () => { const s = A.state, id = s && s.account && s.account.equipped.theme, c = id && E.owns(id) && A.COSMETICS.find(x => x.id === id);
   if (c) document.documentElement.style.setProperty('--blue', c.accent); else document.documentElement.style.removeProperty('--blue'); };
 
-/* ---------- ASCEND AI consent ---------- */
-act.aiConsent = (scope, on) => {
-  const s = st(); if (!A.AI_SCOPES[scope]) return;
-  s.ai.consent[scope] = !!on; s.ai.consentAt = A.iso(); A.save(); U.refresh();
-  U.toast(on ? `The AI may now see your ${scope} summary` : `The AI can no longer see your ${scope} summary`);
-};
-act.aiAsk = async () => {
-  const q = U.val('aiQ'); if (!q) return U.toast('Type a question first.', 'warn');
-  try { const t = await A.ai.ask(q); U.sheet('ASCEND AI', `<p class="small" style="white-space:pre-wrap">${esc(t)}</p><div class="actions"><button type="button" class="btn primary" onclick="ASC.ui.close()">Close</button></div>`); U.refresh(); }
-  catch (e) { U.toast(e && e.message ? e.message : 'The AI could not answer right now.', 'warn'); }
-};

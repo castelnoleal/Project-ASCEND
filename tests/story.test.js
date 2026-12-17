@@ -1,6 +1,6 @@
-/* ASCEND v3.1 tests: the prologue (story intro), its choices, skip and replay, sound and voice settings,
+/* ASCEND v3.1 tests: the prologue (story intro), its choices, skip and replay, sound settings (no narrator since v5.1),
    in-game teleport and ambient light. Real audio, speech and animation feel need a phone; see README. */
-module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
+module.exports = async ({ boot, onboard, goto, ok, eq, section, rec }) => {
   const at = (d, h, m = 0) => new Date(2026, 11, d, h, m).getTime();
   const wait = async (cond, ms = 3000) => { const t0 = Date.now(); while (!cond()) { if (Date.now() - t0 > ms) return false; await new Promise(r => setTimeout(r, 5)); } return true; };
 
@@ -63,10 +63,10 @@ module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
     const t = boot({}, at(15, 21)); const { A, w } = t, d = w.document; d.getElementById('stSkip').click(); onboard(t);
     goto(t, 'settings');
     ok(d.getElementById('replayIntro'), 'Settings has “Replay the prologue”');
-    ok(d.getElementById('setSound').checked && d.getElementById('setVoice').checked, 'sound and voice start on');
-    d.getElementById('setSound').checked = false; d.getElementById('setVoice').checked = false; A.act.saveSettings();
-    eq([A.state.settings.sound, A.state.settings.voice], [false, false], 'sound and voice can be switched off');
-    ok(!A.sound.sfxOn() && !A.sound.voiceOn(), 'switched off means silent');
+    ok(d.getElementById('setSound').checked && !d.getElementById('setVoice'), 'sound starts on, and there is no narrator voice to set');
+    d.getElementById('setSound').checked = false; A.act.saveSettings();
+    eq(A.state.settings.sound, false, 'sound can be switched off');
+    ok(!A.sound.sfxOn(), 'switched off means silent');
     A.act.replayIntro(); ok(d.getElementById('story'), 'replay opens the story');
     A.story.fast = true; d.getElementById('stBegin').click();
     await wait(() => d.getElementById('stYes')); d.getElementById('stYes').click();
@@ -89,14 +89,14 @@ module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
     ok(!/suicid|kill|die\b|dying|death|dead|drown|harm|hurt yourself|end it|blood|cut/i.test(all), 'the shadows speak of giving up, never of harm');
     ok(ST.SHADOWS.length >= 4 && ST.CHARGE.length >= 4, 'enough lines for both moods');
     ok(!/https?:|\.mp3|\.wav|\.ogg/.test(t.w.document.documentElement.innerHTML.replace(/https?:\/\/www\.w3\.org[^"']*/g, '').replace(/https:\/\/play\.google\.com\/(billing|store\/account\/subscriptions)/g, '').replace(/https:\\\/\\\//g, '').replace(/https:\/\/(api\.github\.com|raw\.githubusercontent\.com|github\.com\/settings\/personal-access-tokens)[^\s\"'`]*/g, '')), 'no downloaded audio: sounds are generated on the device');
-    // Speech: uses the phone's own text-to-speech when present, falls back to reading time.
+    // v5.1: no narrator. Nothing is ever spoken, even where the phone offers a voice.
     const spoken = []; const w = t.w;
     w.SpeechSynthesisUtterance = function (x) { this.text = x; };
-    w.speechSynthesis = { getVoices: () => [{ lang: 'en-US', localService: true, name: 'Local' }], speak: u => { spoken.push([u.text, u.pitch]); setTimeout(() => u.onend && u.onend(), 1); }, cancel: () => {} };
-    await A.sound.say('You can do this.', 'hero');
-    eq(spoken.map(x => x[0]), ['You can do this.'], 'lines are spoken with the on-device voice');
-    await A.sound.say('Give up.', 'shadow'); ok(spoken[1][1] < 0.5, 'the shadows use a low, slow voice');
-    A.state.settings.voice = false; await A.sound.say('quiet', 'guide', true); eq(spoken.length, 2, 'voice off: nothing is spoken');
+    w.speechSynthesis = { getVoices: () => [{ lang: 'en-US', localService: true, name: 'Local' }], speak: u => { spoken.push(u.text); }, cancel: () => {} };
+    await A.sound.say('You can do this.', 'hero', true); await A.sound.say('Give up.', 'shadow', true);
+    eq(spoken.length, 0, 'no narrator: story lines are text only, nothing is spoken');
+    ok(!A.sound.canSpeak(), 'the phone voice is never used');
+    goto(t, 'settings'); ok(!w.document.getElementById('setVoice') && !/Voice volume|Story voice/.test(w.document.body.textContent), 'no voice settings left');
     // Sound effects never throw, even where Web Audio is missing.
     let threw = false; try { Object.keys(A.sound.fx).forEach(k => A.sound.play(k)); A.sound.drone('x', [55]); A.sound.stop('x'); A.sound.stopAll(); } catch (e) { threw = true; }
     ok(!threw, 'every sound effect is safe without audio hardware');
@@ -114,7 +114,7 @@ module.exports = async ({ boot, onboard, goto, ok, eq, section }) => {
   section('v3.1 · In-game animation');
   {
     const t = boot({}, at(15, 21)); const { A, w } = t, d = w.document; d.getElementById('stSkip').click(); onboard(t);
-    eq(d.querySelectorAll('#amb i').length, 16, 'drifting motes of light behind every screen');
+    eq(d.querySelectorAll('#amb i').length, 0, 'no drifting dots over the panels (v5.1)');
     ok(/#amb/.test(d.querySelector('style').textContent) && /m-reduced #amb/.test(d.querySelector('style').textContent), 'motes are hidden on Reduced and Off');
     ok(/\.btn\.primary:after/.test(d.querySelector('style').textContent), 'primary buttons shine');
     A.fx.teleport(); ok(d.querySelector('.tele .warp i'), 'teleport effect can be played anywhere');

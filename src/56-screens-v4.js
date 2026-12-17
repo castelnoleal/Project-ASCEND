@@ -1,11 +1,11 @@
 /* ===== MODULE: screens v4 — live clock, calendar, growth timeline, reports, Mission Archive, briefings,
-   boss arenas, Plans & Premium, ASCEND AI, Lockdown ===== */
+   boss arenas, Plans & Premium, Lockdown ===== */
 Object.assign(P, {
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   music: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>'
 });
-Object.assign(U.titles, { calendar: 'Calendar', timeline: 'Growth timeline', reports: 'Reports', archive: 'Mission Archive', briefing: 'Mission briefing', plans: 'Plans & Premium', ai: 'ASCEND AI' });
+Object.assign(U.titles, { calendar: 'Calendar', timeline: 'Growth timeline', reports: 'Reports', archive: 'Mission Archive', briefing: 'Mission briefing', plans: 'Plans & Premium' });
 E.summary.calendar = () => { const n = E.dayLog(A.today()).length; return n ? `${n} entr${n === 1 ? 'y' : 'ies'} today` : 'Nothing logged today yet'; };
 E.summary.archive = () => { const a = E.archive(); const d = a.filter(x => x.status === 'done').length, f = a.filter(x => x.status === 'failed').length; return `${d} completed · ${f} failed`; };
 
@@ -177,22 +177,6 @@ V.plans = () => {
   </div>`;
 };
 
-/* ---------- ASCEND AI ---------- */
-V.ai = () => {
-  const s = st(), stt = A.ai.status(), u = A.ai.usage();
-  return `<div class="stack">
-  <section class="card"><div class="card-head"><h2>ASCEND AI administrator</h2><span class="pill">${stt.ok ? 'READY' : 'NOT CONNECTED'}</span></div>
-    <p class="small muted">${esc(stt.text)} The rule-based System Administrator keeps working offline either way.</p></section>
-  <section class="card"><div class="card-head"><h2>What the AI may see</h2></div>
-    <p class="small muted" style="margin-bottom:10px">Nothing is shared unless you switch it on here. Journal text, account names and notes are never shared.</p>
-    ${Object.entries(A.AI_SCOPES).map(([k, l]) => `<label class="row small" style="margin-bottom:10px;align-items:flex-start"><input type="checkbox" style="width:20px;min-height:20px" ${s.ai.consent[k] ? 'checked' : ''} onchange="ASC.act.aiConsent('${k}',this.checked)"> <span><b>${esc(k[0].toUpperCase() + k.slice(1))}</b><br><span class="muted">${esc(l)}</span></span></label>`).join('')}
-    ${s.ai.consentAt ? `<p class="tiny dim">Last changed ${esc(A.fmtDay(s.ai.consentAt.slice(0, 10)))}.</p>` : ''}</section>
-  <section class="card"><div class="card-head"><h2>Preview</h2><span class="tiny dim">exactly what would be sent</span></div><pre class="ai-pre">${esc(JSON.stringify(A.ai.payload(), null, 2))}</pre></section>
-  <section class="card"><div class="card-head"><h2>Usage this month</h2></div><p class="small">${u.calls} of ${u.limit} questions · ${u.tokens} tokens · cost ${u.cost ? '$' + u.cost.toFixed(2) : '$0.00'}</p>
-    <div class="field" style="margin-top:10px"><label for="aiQ">Ask the administrator</label><input id="aiQ" maxlength="300" placeholder="How can I save more this month?" ${stt.ok ? '' : 'disabled'}></div>
-    <button class="btn primary block" ${stt.ok ? 'onclick="ASC.act.aiAsk()"' : 'disabled'}>Ask</button>${stt.ok ? '' : `<p class="tiny dim" style="margin-top:8px">${esc(stt.why === 'premium' ? 'Part of ASCEND Premium.' : 'Waiting for a provider to be connected.')}</p>`}</section>
-  </div>`;
-};
 
 /* ---------- router hooks: lock screen, music by screen, arenas, enemy attacks, phases ---------- */
 const renderV3 = U.render;

@@ -29,6 +29,19 @@ function boot(storage = {}, clock) {
   return { w, A: w.ASC, doc: w.document, errors, dump: () => { const o = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); o[k] = w.localStorage.getItem(k); } return o; } };
 }
 const click = (w, sel) => { const el = w.document.querySelector(sel); if (!el) throw new Error('missing ' + sel); el.click(); };
+// v5.1: missions need real records. Fills a valid record for a challenge, step, sub-mission or main mission.
+// Multi-day steps get one record per day (dated ahead in the test only, so the count is reached in one go).
+const SAMPLE = { spend: { items: [{ amount: '5', cat: 'Food', note: 'lunch' }] }, water: { glasses: 2 }, sleep: { hours: 7, quality: 3 }, move: { minutes: 20, what: 'Walk' },
+  study: { minutes: 25, subject: 'Maths' }, task: { title: 'Finish the report' }, mood: { mood: 3 }, journal: { text: 'Wrote about the day and how it went.' },
+  gratitude: { items: ['Family', 'Health', 'Rain'] }, connect: { who: 'Sam', how: 'call' }, breathe: { minutes: 3 }, amount: { amount: 10, note: 'savings' }, note: { text: 'Did it properly and it went well.' } };
+function rec(A, item, type = 'ch') {
+  const E = A.E, sp = E.recSpecFor(item, type);
+  const d = sp.k === 'list' ? { items: Array.from({ length: sp.n || 3 }, (_, i) => 'Item ' + (i + 1)) } : sp.k === 'plan' ? { what: 'Do the thing', when: A.today() }
+    : sp.k === 'connect' && sp.n > 1 ? { people: Array.from({ length: sp.n }, (_, i) => 'Friend ' + i), how: 'call' } : SAMPLE[sp.k];
+  let r = E.saveRecord(item, type, d); if (!r.ok) throw new Error('record failed: ' + r.error + ' ' + item.title);
+  for (let i = 1; !r.state.ready && i < 120; i++) { A.state.records.push({ id: 'tr' + i + item.id, ref: item.id, refType: type, pk: 'once', kind: sp.k, title: item.title, summary: 'test', data: {}, date: A.addDays(A.today(), i), at: A.iso() }); r.state = E.recState(item, type); }
+  return r;
+}
 const goto = (t, hash) => { t.w.location.hash = hash; t.A.ui.render(); };
 
 function onboard(t, o = {}) {
@@ -105,13 +118,16 @@ section('Challenge rewards: idempotency, periods, verification');
   const { A } = t, E = A.E;
   const c = A.state.challenges.find(x => x.cad === 'daily' && !x.verify);
   const before = E.totalXp();
-  const r1 = E.completeChallenge(c.id);
+  eq(E.completeChallenge(c.id).reason, 'record', 'a challenge cannot be completed without its record');
+  ok(!E.isDone(c), 'tapping alone does not complete it');
+  rec(A, c); const r1 = E.completeChallenge(c.id);
   ok(r1.granted === E.challengeExp(c), 'first completion grants base EXP');
   const r2 = E.completeChallenge(c.id);
   eq(r2.granted, 0, 'second completion same day grants nothing');
   A._clock = new Date(2026, 11, 15, 9, 0).getTime();
   ok(!E.isDone(c), 'daily challenge resets next day');
-  ok(E.completeChallenge(c.id).granted > 0, 'next day can complete again');
+  eq(E.completeChallenge(c.id).reason, 'record', 'a new day needs a new record');
+  rec(A, c); ok(E.completeChallenge(c.id).granted > 0, 'next day can complete again');
   eq(A.state.streak.current, 2, 'streak counts consecutive days');
   // verification bonus
   const v = A.state.challenges.find(x => x.verify === 'tx_today');
@@ -122,7 +138,7 @@ section('Challenge rewards: idempotency, periods, verification');
   ok(E.totalXp() > before, 'EXP derived from ledger grows');
   // boss challenges are one-time and uncapped
   const boss = A.state.challenges.find(x => x.cad === 'boss');
-  const rb = E.completeChallenge(boss.id);
+  rec(A, boss); const rb = E.completeChallenge(boss.id);
   ok(rb.granted === E.challengeExp(boss) && boss.status === 'done', 'boss completes once');
   eq(E.completeChallenge(boss.id).granted, 0, 'boss cannot be farmed');
 }
@@ -134,7 +150,7 @@ section('Anti-farming: daily cap, per-activity limits, cooldown, duplicates');
   let clock = A._clock;
   for (let i = 0; i < 30; i++) {
     A.state.challenges.push({ id: 'x' + i, title: 'Custom ' + i, cat: 'personal', cad: 'daily', diff: 'elite', source: 'custom', status: 'active', doneKeys: [] });
-    E.completeChallenge('x' + i);
+    rec(A, A.state.challenges.find(x => x.id === 'x' + i)); E.completeChallenge('x' + i);
   }
   eq(E.cappedUsedToday(), 300, 'repeatable EXP stops at the 300 daily cap');
   // per-kind limit + cooldown on transactions (next day, fresh cap)
@@ -157,7 +173,9 @@ section('Sub-missions, steps and main mission milestones');
   const t = boot(); onboard(t);
   const { A } = t, E = A.E, x = A.state.subs.find(s => s.status === 'active');
   const xp0 = E.totalXp();
-  x.tasks.forEach((k, i) => { A._clock = Date.now() + i * 61000; E.toggleTask(x.id, k.id); });
+  eq(E.toggleTask(x.id, x.tasks[0].id).reason, 'record', 'a step cannot be ticked without its record');
+  eq(E.completeSub(x.id).reason, 'record', 'a sub-mission cannot be cleared while steps are open');
+  x.tasks.forEach((k, i) => { A._clock = Date.now() + i * 61000; rec(A, k, 'step'); E.toggleTask(x.id, k.id); });
   ok(x.status === 'done', 'sub-mission clears when all steps are ticked');
   ok(A.state.rewards.some(r => r.key === 'sub:' + x.id), 'sub-mission milestone reward');
   const xp1 = E.totalXp();
@@ -165,6 +183,8 @@ section('Sub-missions, steps and main mission milestones');
   E.toggleTask(x.id, x.tasks[0].id); eq(E.totalXp(), xp1, 'untick + retick gives no extra EXP');
   ok(xp1 > xp0, 'steps and milestone add EXP');
   const m = A.state.mains[0];
+  eq(E.completeMain(m.id).reason, 'record', 'a main mission cannot be cleared while sub-missions are open');
+  A.state.subs.filter(y => y.mainId === m.id && y.status === 'active' && y !== x).forEach(y => { y.tasks.forEach(k => { rec(A, k, 'step'); E.toggleTask(y.id, k.id); }); });
   const rm = E.completeMain(m.id); ok(rm.granted === 300 && m.status === 'done', 'main mission clear = 300 EXP');
   eq(E.completeMain(m.id).granted, 0, 'main clear is idempotent');
   ok(A.state.achievements.main_clear && A.state.achievements.sub_clear, 'milestone achievements unlocked');
@@ -284,7 +304,7 @@ section('Local dates (Philippines time)');
   eq(t.A.addDays('2026-03-01', -1), '2026-02-28', 'date maths');
 }
 
-require('./v3.test.js')({ boot, onboard, click, goto, ok, eq, section }).then(() => require('./story.test.js')({ boot, onboard, click, goto, ok, eq, section })).then(() => require('./v4.test.js')({ boot, onboard, click, goto, ok, eq, section })).then(() => require('./v5.test.js')({ boot, onboard, click, goto, ok, eq, section })).then(() => require('./admin.test.js')({ boot, onboard, click, goto, ok, eq, section })).then(() => {
+require('./v3.test.js')({ boot, onboard, click, goto, ok, eq, section, rec }).then(() => require('./story.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v4.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v5.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./admin.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v51.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => {
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 }).catch(e => { console.log('  CRASH', e && e.stack); process.exit(1); });

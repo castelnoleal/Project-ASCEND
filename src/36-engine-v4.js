@@ -1,5 +1,5 @@
 /* ===== MODULE: engine v4 — elites and boss phases, mission archive and briefings, time, calendar, reports,
-   Lockdown, plans and entitlements, billing and AI interfaces, sync adapter =====
+   Lockdown, plans and entitlements, billing, sync adapter =====
    Game rewards never write to finance records; finance figures here are read-only summaries. */
 
 /* ---------- save format: additive v4 fields (same schema family, older saves fill in) ---------- */
@@ -10,7 +10,6 @@ A.fresh = () => {
     lockdown: { on: false, minutes: 15, onFail: true, onGiveUp: true, perDay: 2 } });
   s.lockdown = { until: null, startedAt: null, reason: '', log: [] };
   s.account = { plan: 'free', provider: null, sub: null, purchases: [], history: [], cosmetics: [], equipped: {} };
-  s.ai = { consent: {}, consentAt: null, usage: [] };
   return s;
 };
 const normalizeV3 = A.normalize;
@@ -24,7 +23,7 @@ A.normalize = s => {
   }
   if (!Array.isArray(s.lockdown.log)) s.lockdown.log = [];
   ['purchases', 'history', 'cosmetics'].forEach(k => { if (!Array.isArray(s.account[k])) s.account[k] = []; });
-  if (!Array.isArray(s.ai.usage)) s.ai.usage = [];
+  delete s.ai; // v5.1: the old assistant feature is removed
   return s;
 };
 
@@ -266,29 +265,6 @@ A.billing = {
   }
 };
 
-/* ---------- AI administrator: provider interface, consent per scope, usage meter ---------- */
-// No provider is configured in this build, so nothing is ever sent. The preview shows exactly what would be.
-A.ai = {
-  provider: null,   // { name, send(payload) → { text, tokens, cost } } — plugged in by a future backend
-  allowed: scope => !!S().ai.consent[scope],
-  payload: () => {
-    const s = S(), p = { asked: A.iso() }, m = E.report('month');
-    if (A.ai.allowed('progress')) { const L = E.levelInfo(); p.progress = { level: L.level, totalExp: L.total, streak: E.streakNow(), missions: s.mains.filter(x => x.status === 'active').map(x => x.title) }; }
-    if (A.ai.allowed('finance')) { p.finance = { month: m.period.label, income: m.income, expense: m.expense, byCategory: Object.fromEntries(F.byCategory()) }; }
-    if (A.ai.allowed('health')) p.health = { workoutsThisMonth: m.workouts, sleepLogs: s.health.logs.filter(l => l.type === 'sleep').slice(-7).map(l => l.value) };
-    if (A.ai.allowed('mind')) p.mind = { moods: s.mind.moods.slice(-7).map(x => x.mood) };
-    return p;
-  },
-  status: () => !E.has('ai') ? { ok: false, why: 'premium', text: 'The AI administrator is part of ASCEND Premium.' }
-    : !A.ai.provider ? { ok: false, why: 'provider', text: 'No AI provider is connected in this test build.' } : { ok: true, text: 'Ready' },
-  async ask(question) {
-    const st0 = A.ai.status(); if (!st0.ok) throw new Error(st0.text);
-    if (!Object.values(S().ai.consent).some(Boolean)) throw new Error('Choose what the AI may see first.');
-    const res = await A.ai.provider.send({ question: String(question).slice(0, 500), context: A.ai.payload() });
-    S().ai.usage.push({ at: A.iso(), tokens: res.tokens || 0, cost: res.cost || 0 }); A.save(); return res.text;
-  },
-  usage: () => { const mk = A.monthKey(), u = S().ai.usage.filter(x => String(x.at).slice(0, 7) === mk); return { calls: u.length, tokens: u.reduce((a, x) => a + x.tokens, 0), cost: u.reduce((a, x) => a + x.cost, 0), limit: 100 }; }
-};
 
 /* ---------- accounts and sync: adapter interface; only the on-device adapter exists in this build ---------- */
 A.sync = {

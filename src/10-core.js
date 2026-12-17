@@ -1,7 +1,7 @@
 /* ===== MODULE: core — utilities, dates, money, storage, migration ===== */
 'use strict';
 const A = window.ASC = window.ASC || {};
-A.VERSION = '5.0.0-test';
+A.VERSION = '5.1.0-test';
 A.SCHEMA = 2;
 A.KEY = 'ascend.data.v2';
 A.KEY_PREV = 'ascend.data.v2.prev';
@@ -63,7 +63,7 @@ A.fresh = () => {
     // v3 (additive, same schema family): mind & relationships logs, rituals, paths, bosses, proof gallery, failures
     mind: { moods: [], entries: [], calm: [] }, social: { logs: [] },
     rituals: [], aspects: {}, bosses: {}, gallery: [], failures: [], notifySent: {},
-    settings: { currency: 'PHP', aiConsent: false, reduceMotion: false, motion: 'full', haptics: true, sound: true, voice: true, intro: true,
+    settings: { currency: 'PHP', reduceMotion: false, motion: 'full', haptics: true, sound: true, voice: true, intro: true,
       notify: { on: false, rituals: true, timed: true, boss: true, daily: '19:00' } }
   };
 };
