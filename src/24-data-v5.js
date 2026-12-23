@@ -1,5 +1,5 @@
 /* ===== MODULE: data v5 — familiars, the hidden identity of each Sin, co-op missions, online limits =====
-   All art is drawn for ASCEND as SVG at runtime. No third-party images, fonts or audio. */
+   All art is drawn for Metanoia as SVG at runtime. No third-party images, fonts or audio. */
 
 /* ---------- familiars: a companion that grows with you ---------- */
 // It hatches from an egg after you reach LV 5. It thrives on days you make real progress and suffers on days you

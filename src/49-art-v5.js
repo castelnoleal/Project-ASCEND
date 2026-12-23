@@ -1,7 +1,7 @@
 /* ===== MODULE: art v5 — creatures with an identity, familiars, cinematic scenes =====
    Every Sin's forces share its colours, its sigil, its texture, its eyes and its way of moving, so an imp of Sloth
    and an imp of Wrath no longer look alike. The opening's shadows have a smoke body and trailing eyes.
-   Everything is SVG and CSS drawn for ASCEND. Full animations move; Reduced keeps slow breathing; Off is still. */
+   Everything is SVG and CSS drawn for Metanoia. Full animations move; Reduced keeps slow breathing; Off is still. */
 (() => {
 let n = 0;
 const uid = p => p + (++n).toString(36);

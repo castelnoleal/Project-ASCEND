@@ -25,13 +25,13 @@ U.volRow = (k, label) => { const v = Math.round(SND.vol(k) * 100); return `<div 
 U.lockCard = () => {
   const c = st().settings.lockdown, n = E.locksToday();
   return `<section class="card" id="lockCard"><div class="card-head"><h2>Lockdown</h2><span class="pill ${c.on ? 'red' : ''}">${c.on ? 'ON' : 'OFF'}</span></div>
-    <p class="small muted" style="margin-bottom:12px">When you fail or give up on a challenge, ASCEND locks itself for a while. Missions and rewards close; your finance ledger stays open. You can always end it early, which is recorded and lets the enemy recover a little.</p>
+    <p class="small muted" style="margin-bottom:12px">When you fail or give up on a challenge, Metanoia locks itself for a while. Missions and rewards close; your finance ledger stays open. You can always end it early, which is recorded and lets the enemy recover a little.</p>
     <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="lkOn" style="width:20px;min-height:20px" ${c.on ? 'checked' : ''}> Use Lockdown</label>
     <div class="field"><label for="lkMin">Lock for</label><select id="lkMin">${U.opts([5, 10, 15, 30, 60, 120].map(m => [String(m), m < 60 ? m + ' minutes' : m / 60 + ' hour' + (m > 60 ? 's' : '')]), String(c.minutes))}</select></div>
     <label class="row small" style="margin-bottom:8px"><input type="checkbox" id="lkFail" style="width:20px;min-height:20px" ${c.onFail ? 'checked' : ''}> When time runs out on a challenge</label>
     <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="lkGive" style="width:20px;min-height:20px" ${c.onGiveUp ? 'checked' : ''}> When I give up on a challenge</label>
     <div class="field"><label for="lkDay">At most per day</label><select id="lkDay">${U.opts([['1', 'Once'], ['2', 'Twice'], ['3', 'Three times']], String(c.perDay))}</select></div>
-    <p class="tiny dim" style="margin-bottom:12px">Used today: ${n}. ASCEND cannot lock your phone or other apps; that needs a separate Android add-on, described in the build notes.</p>
+    <p class="tiny dim" style="margin-bottom:12px">Used today: ${n}. Metanoia cannot lock your phone or other apps; that needs a separate Android add-on, described in the build notes.</p>
     <button class="btn block" onclick="ASC.act.saveLock()">${I('lock', 18)} Save Lockdown</button></section>`;
 };
 
@@ -100,7 +100,7 @@ V.timeline = arg => {
 V.reports = arg => {
   const [k0, o0] = String(arg || '').split('/'), kind = ['day', 'week', 'month', 'year'].includes(k0) ? k0 : 'week', off = Math.min(0, parseInt(o0, 10) || 0);
   const seg = `<div class="seg">${[['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['year', 'Year']].map(([k, l]) => `<button type="button" class="${k === kind ? 'on' : ''}" onclick="ASC.ui.go('reports/${k}/0')">${l}</button>`).join('')}</div>`;
-  if (kind === 'year' && !E.has('yearly')) return `<div class="stack">${seg}<section class="card premium-lock"><div class="eyebrow gold">ASCEND Premium</div><h2 style="margin:6px 0">Yearly reports</h2><p class="small muted">Daily, weekly and monthly reports stay free. Yearly reports are part of Premium.</p><button class="btn gold block" onclick="ASC.ui.go('plans')">See plans</button></section></div>`;
+  if (kind === 'year' && !E.has('yearly')) return `<div class="stack">${seg}<section class="card premium-lock"><div class="eyebrow gold">Metanoia Premium</div><h2 style="margin:6px 0">Yearly reports</h2><p class="small muted">Daily, weekly and monthly reports stay free. Yearly reports are part of Premium.</p><button class="btn gold block" onclick="ASC.ui.go('plans')">See plans</button></section></div>`;
   const { cur, prev, delta } = E.compare(kind, off), money = k => k === 'income' || k === 'expense' || k === 'net';
   const rows = [['exp', 'EXP earned', 1], ['missions', 'Missions completed', 1], ['activeDays', 'Active days', 1], ['fails', 'Missions failed', -1], ['income', 'Income', 1], ['expense', 'Spending', -1], ['net', 'Net', 1], ['workouts', 'Workouts', 1], ['studyMin', 'Study minutes', 1], ['habitChecks', 'Habit check-ins', 1]];
   const fmt = (k, v) => money(k) ? A.money(v) : String(v), maxCat = Math.max(1, ...Object.values(cur.byCat));
@@ -172,8 +172,8 @@ V.plans = () => {
     <button class="btn block" style="margin-top:8px" ${bill.ok ? 'onclick="ASC.act.restorePurchases()"' : 'disabled'}>Restore purchases</button></section>
   <section class="card"><div class="card-head"><h2>Cosmetics</h2><span class="tiny dim">one-time</span></div><div class="list">${A.COSMETICS.map(c => `<div class="item"><span class="swatch" style="background:${c.accent}"></span><div class="grow"><div class="t">${esc(c.name)}</div><div class="s">${E.owns(c.id) ? 'Owned' : 'Looks only, no gameplay effect'}</div></div>
     <button class="btn sm" onclick="ASC.act.preview('${c.id}')">Preview</button>${E.owns(c.id) ? `<button class="btn sm primary" onclick="ASC.act.equip('${c.id}')">Use</button>` : `<button class="btn sm" ${bill.ok ? `onclick="ASC.act.buy('${c.sku}')"` : 'disabled'}>Buy</button>`}</div>`).join('')}</div></section>
-  <section class="card"><div class="eyebrow">${esc(P2.supporter.name)}</div><p class="small muted" style="margin:4px 0 10px">${esc(P2.supporter.blurb)}</p><button class="btn block" ${bill.ok ? `onclick="ASC.act.buy('${P2.supporter.skus.tier1}')"` : 'disabled'}>Support ASCEND</button>${s.account.supporter ? '<p class="small gold" style="margin-top:8px">Thank you for supporting ASCEND.</p>' : ''}</section>
-  <section class="card"><div class="card-head"><h2>Billing history</h2></div><div class="list">${s.account.history.map(h => `<div class="item"><div class="grow"><div class="t">${esc(h.sku)}</div><div class="s">${esc(A.fmtDay(String(h.at).slice(0, 10)))}${h.orderId ? ' · ' + esc(h.orderId) : ''}</div></div><span class="small">${esc(h.amount)}</span></div>`).join('') || U.empty('No purchases. ASCEND never stores card details; Google Play handles payment.')}</div></section>
+  <section class="card"><div class="eyebrow">${esc(P2.supporter.name)}</div><p class="small muted" style="margin:4px 0 10px">${esc(P2.supporter.blurb)}</p><button class="btn block" ${bill.ok ? `onclick="ASC.act.buy('${P2.supporter.skus.tier1}')"` : 'disabled'}>Support Metanoia</button>${s.account.supporter ? '<p class="small gold" style="margin-top:8px">Thank you for supporting Metanoia.</p>' : ''}</section>
+  <section class="card"><div class="card-head"><h2>Billing history</h2></div><div class="list">${s.account.history.map(h => `<div class="item"><div class="grow"><div class="t">${esc(h.sku)}</div><div class="s">${esc(A.fmtDay(String(h.at).slice(0, 10)))}${h.orderId ? ' · ' + esc(h.orderId) : ''}</div></div><span class="small">${esc(h.amount)}</span></div>`).join('') || U.empty('No purchases. Metanoia never stores card details; Google Play handles payment.')}</div></section>
   </div>`;
 };
 

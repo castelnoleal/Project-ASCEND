@@ -1,5 +1,18 @@
 # Changelog
 
+## v6.0 test build: Metanoia (2026-12-23)
+
+ASCEND is renamed Metanoia, with a new logo, a heavier opening story, verses throughout, an art-matched look, press-and-hold records, alarm reminders through the Android app and a Support page. The admin page is renamed and restyled too. Saves, keys, storage and the ASCEND-Online repository keep their names, so nothing is lost.
+
+### New files
+`src/41-logo.js`, `src/77-poetry.js`, `src/78-reminders.js`, `src/79-support.js`, `icons/icon-maskable-512.png`, `docs/REMINDERS.md`, `docs/android/MetanoiaReminders.kt`, `tests/v6.test.js`.
+
+### Changed
+`src/00-head.html` (v6 styles, layout guards), `src/72-story.js` (monologue, poems, new prompts), every screen's visible name, `icons/*`, `manifest.webmanifest`, `sw.js` (cache metanoia-shell-v6-0), `src/10-core.js` (6.0.0-test), `admin/admin.src.html`, tests, README and docs.
+
+### Not checked
+How it looks and moves on a phone, and the Android alarm code (written as a starting point, not built). Layout was checked with a print renderer at 360 px, which is close to a phone but not the same.
+
 ## v5.1 test build (2026-12-17)
 
 No narrator, redrawn shadows and Sins, text that fits, missions that need real records, and your own themes. The admin page gets the same look. Older saves upgrade automatically.

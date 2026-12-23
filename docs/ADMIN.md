@@ -1,4 +1,4 @@
-# ASCEND Admin
+# Metanoia Admin
 
 A separate page for the game owner to send announcements and notices to every player (or to chosen players), and to take players off the weekly board. Like online play, it runs on GitHub only and needs no server.
 
@@ -36,3 +36,7 @@ Kind (announcement, notice, event, maintenance, update), title (up to 80 charact
 ## Look (v5.1)
 
 The Look tab sets the admin page's theme: the same six themes as the game, or your own accent, base, font, corners and panels. On a phone where you also play ASCEND, it starts from your game theme. It is saved on that device only.
+
+## v6
+
+The admin page is renamed Metanoia Admin and shows the new logo. The admin key, its storage and the ASCEND-Online repository keep their old names, so nothing needs to be set up again.

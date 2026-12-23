@@ -1,19 +1,42 @@
 {
-  "name": "ASCEND — Real-Life Progression System",
-  "short_name": "ASCEND",
-  "description": "Offline-first personal development system: missions, EXP, levels and attributes for finance, health, learning and more.",
+  "name": "Metanoia — every ending is a door",
+  "short_name": "Metanoia",
+  "description": "A second chance, played like an RPG: missions, records, levels and quiet poetry for money, health, learning and the rest of your life. Works offline.",
   "id": "./",
   "start_url": "./index.html#home",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#060b14",
-  "theme_color": "#060b14",
-  "categories": ["productivity", "finance", "lifestyle"],
+  "background_color": "#07060f",
+  "theme_color": "#07060f",
+  "categories": [
+    "productivity",
+    "finance",
+    "lifestyle"
+  ],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
   ]
 }

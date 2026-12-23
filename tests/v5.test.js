@@ -387,7 +387,7 @@ module.exports = async ({ boot, onboard, goto, ok, eq, section, rec }) => {
     for (const r of ['home', 'familiar', 'social', 'board', 'settings', 'modules', 'rituals', 'missions', 'status'])
       { goto(t, r); ok(d.getElementById('view').children.length > 0, `${r} renders`); }
     goto(t, 'modules'); ok(/Familiar/.test(d.getElementById('view').textContent) && /Allies/.test(d.getElementById('view').textContent), 'Familiar and Allies are reachable from the module list');
-    eq(A.VERSION, '5.1.0-test', 'version is 5.1.0-test');
+    eq(A.VERSION, '6.0.0-test', 'version is 6.0.0-test');
     eq(t.errors, [], 'no runtime errors');
   }
 };

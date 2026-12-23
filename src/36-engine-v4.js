@@ -182,7 +182,7 @@ E.report = (kind, offset = 0) => {
 E.compare = (kind, offset = 0) => { const cur = E.report(kind, offset), prev = E.report(kind, offset - 1), keys = ['exp', 'missions', 'fails', 'activeDays', 'income', 'expense', 'net', 'workouts', 'studyMin', 'habitChecks'];
   const delta = {}; keys.forEach(k => { delta[k] = Math.round((cur[k] - prev[k]) * 100) / 100; }); return { cur, prev, delta }; };
 
-/* ---------- Lockdown: an opt-in penalty that locks ASCEND itself for a while ---------- */
+/* ---------- Lockdown: an opt-in penalty that locks Metanoia itself for a while ---------- */
 // A web app cannot lock the phone or other apps. See docs/NATIVE-LOCKDOWN.md for the native add-on design.
 E.lockActive = () => { const L = S() && S().lockdown; return !!(L && L.until && new Date(L.until) > A.now()); };
 E.lockLeft = () => E.lockActive() ? new Date(S().lockdown.until) - A.now() : 0;
@@ -227,12 +227,12 @@ E.has = feature => !A.PREMIUM_FEATURES[feature] || E.isPremium();
 E.owns = cosmeticId => S().account.cosmetics.includes(cosmeticId);
 
 /* ---------- billing: Google Play Billing through the Digital Goods API, inside the Play Store app only ---------- */
-// Prices come from the store, never from this file. Card details never reach ASCEND: Google Play handles payment.
+// Prices come from the store, never from this file. Card details never reach Metanoia: Google Play handles payment.
 A.billing = {
   config: { verifyUrl: '' },    // the purchase-verification server; empty in this build, so no purchase can start
   PLAY: 'https://play.google.com/billing',
   available: () => typeof window.getDigitalGoodsService === 'function' && typeof window.PaymentRequest === 'function',
-  status: () => !A.billing.available() ? { ok: false, why: 'store', text: 'Purchases open when ASCEND is installed from Google Play.' }
+  status: () => !A.billing.available() ? { ok: false, why: 'store', text: 'Purchases open when Metanoia is installed from Google Play.' }
     : !A.billing.config.verifyUrl ? { ok: false, why: 'server', text: 'The purchase server is not connected in this test build, so nothing can be bought yet.' }
       : { ok: true, text: 'Google Play Billing is ready.' },
   async buy(sku) {

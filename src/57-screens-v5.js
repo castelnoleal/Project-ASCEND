@@ -117,7 +117,7 @@ V.social = () => {
   const privacy = `<div class="priv"><div>${I('check', 14)}<span>Shared: your ID, player name, level, rank, title, streak, missions this week and your familiar's kind.</span></div>
     <div>${I('lock', 14)}<span>Never shared: money, health, mind, journal, tasks, photos or anything else.</span></div><div>${I('users', 14)}<span>The weekly board only shows you if you join it.</span></div></div>`;
   if (!o.enabled) return `<div class="stack"><section class="card"><div class="eyebrow blue">Allies</div><h2 style="font-size:18px;margin:6px 0 4px">Play alongside friends</h2>
-    <p class="small muted">Add friends by their ID, cheer each other on with rallies and take on co-op missions together. ASCEND keeps working offline either way.</p>${privacy}
+    <p class="small muted">Add friends by their ID, cheer each other on with rallies and take on co-op missions together. Metanoia keeps working offline either way.</p>${privacy}
     <button class="btn primary block" type="button" onclick="ASC.act.netOn()">${I('users', 18)} Turn on online play</button></section></div>`;
   const ready = E.rallyReady(), ins = o.requests.in, outs = o.requests.out, coops = o.coops.filter(k => k.status === 'open');
   return `<div class="stack">
@@ -139,7 +139,7 @@ V.social = () => {
     <button class="link" style="margin-top:6px" onclick="ASC.ui.go('board')">People to learn from this week ${I('chev', 14)}</button></section>
   <section class="card"><div class="card-head"><h2>What is shared</h2></div>${privacy}</section></div>`;
 };
-const setupCard = () => `<div style="margin-top:12px"><p class="small">Online play opens once the game is set up for it. You don't need a GitHub account or anything else. ASCEND keeps working offline meanwhile.</p>
+const setupCard = () => `<div style="margin-top:12px"><p class="small">Online play opens once the game is set up for it. You don't need a GitHub account or anything else. Metanoia keeps working offline meanwhile.</p>
   <div class="row" style="margin-top:8px;gap:12px"><button class="btn sm" type="button" onclick="ASC.act.netRetry()">Check again</button><button class="link" type="button" onclick="ASC.act.ownerSetup()">Game owner setup</button></div></div>`;
 /* ---------- the weekly board: people to learn from, not a race ---------- */
 V.board = arg => {

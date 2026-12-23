@@ -51,7 +51,7 @@ V.gallery = () => {
 /* ---------- Rituals ---------- */
 V.rituals = () => {
   const s = st();
-  return `<p class="small muted" style="margin:0 2px 12px">Small missions that repeat through the day. Each check-in gives a little EXP and a small attribute boost. With notifications on, ASCEND reminds you when one is due.</p>
+  return `<p class="small muted" style="margin:0 2px 12px">Small missions that repeat through the day. Each check-in gives a little EXP and a small attribute boost. With notifications on, Metanoia reminds you when one is due.</p>
   <div class="card"><div class="list">${s.rituals.map(r => { const stt = E.ritualState(r);
     return `<div class="item"><div class="ico-box">${I(r.icon || 'drop')}</div><div class="grow" onclick="ASC.act.ritualEdit('${r.id}')"><div class="t">${esc(r.title)}</div>
       <div class="s">Every ${r.every}h, ${r.from}:00–${r.to}:00 · +${r.gain} ${esc(A.ATTRS[r.attr])}${r.enabled ? ' · ' + (stt.due ? '<span class="gold">due now</span>' : 'next ' + U.time(stt.next)) : ' · off'}</div></div>
@@ -79,7 +79,7 @@ V.mind = () => {
     <button class="btn" onclick="ASC.act.entry('connect')">${I('users', 18)} Connection</button><button class="btn" onclick="ASC.act.breathe()">${I('wind', 18)} Breathe 1 min</button></div>
   <section class="card"><div class="card-head"><h2>Your mind this week</h2></div>${statGrid(E.stats('mood'))}${statGrid(E.stats('connect'))}</section>
   <section class="card"><div class="card-head"><h2>Recent</h2></div><div class="list">${recent.map(e => `<div class="item"><div class="grow"><div class="t">${e.who ? 'Reached out to ' + esc(e.who) : e.kind === 'gratitude' ? 'Grateful for ' + esc(e.items.join(', ')) : esc(e.text)}</div><div class="s">${esc(A.fmtDay(e.date))} · ${e.who ? 'connection' : esc(e.kind)}</div></div></div>`).join('') || U.empty('Your journal, gratitude and connections appear here. They stay on this device.')}</div></section>
-  <p class="tiny dim">ASCEND is not a substitute for professional help. If you are struggling, please talk to someone you trust or a local support line.</p>
+  <p class="tiny dim">Metanoia is not a substitute for professional help. If you are struggling, please talk to someone you trust or a local support line.</p>
   </div>`;
 };
 
@@ -98,5 +98,5 @@ V.notifyCard = () => {
       <div class="field"><label for="nDaily">Daily mission reminder</label><input id="nDaily" type="time" value="${esc(c.daily || '')}"></div>
       <div class="two"><button class="btn" onclick="ASC.act.saveNotify()">Save</button><button class="btn ghost" onclick="ASC.act.notifyOff()">Turn off</button></div>`
       : `<button class="btn primary block" onclick="ASC.act.notifyOn()" ${perm === 'unsupported' ? 'disabled' : ''}>${I('bell', 18)} Turn on notifications</button>`}
-    <p class="tiny dim" style="margin-top:10px">Reminders work while ASCEND is open or recently used. On Android, installing ASCEND to your home screen lets Chrome wake it now and then, but the phone may delay or skip alerts while it is fully closed. Exact alarms when closed need the Android app build.</p></section>`;
+    <p class="tiny dim" style="margin-top:10px">Reminders work while Metanoia is open or recently used. On Android, installing Metanoia to your home screen lets Chrome wake it now and then, but the phone may delay or skip alerts while it is fully closed. Exact alarms when closed need the Android app build.</p></section>`;
 };

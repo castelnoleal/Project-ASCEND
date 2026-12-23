@@ -1,4 +1,6 @@
-# ASCEND — test build v5.1
+# Metanoia — test build v6.0
+
+*Every ending is a door.* Formerly ASCEND.
 
 ASCEND turns real progress (money, health, study, work, habits) into an RPG: missions, EXP, levels, ranks, attributes and achievements. This build is the offline, guest-mode version that runs fully on the phone.
 
@@ -35,6 +37,17 @@ Everything else is one tap away: **Missions**, **Modules** and **Status** in the
 | Finance | Accounts (cash, bank, e-wallet, credit, investment), income / expense / transfer, budgets, savings goals, debts, 6-month analytics, net worth |
 | Other modules | Health log (steps, workout, water, sleep, weight), study sessions, to-dos, habits with 7-day view |
 | Data | Local storage with a recovery copy, JSON backup and restore (v1 and v2 files), erase all, offline service worker |
+
+## New in v6.0: Metanoia
+
+- **New name and logo.** ASCEND is now Metanoia, "a turning of the heart". The logo is a flame of feathers rising out of a broken ring toward a dawn star: rebirth and a second chance. App icons, title screen, top bar and the admin page all use it. Saves, keys and online play carry over unchanged.
+- **A heavier opening.** The prologue starts inside the player's head on the morning they almost give up: grey, exhausted, empty. No harm, method or act is ever named. Then the light answers in short poems and offers Metanoia as the chance to fight back.
+- **Verses everywhere.** A verse of the day on Home, a line under every reward, failure, level and Sin scene, on record sheets, in empty screens and in reminders. All written for Metanoia.
+- **Art-matched look.** Buttons with an inked edge and soft light, presses that bloom like ink, rewards that rise as embers, screens that drift in.
+- **Hands-on records.** You seal a record by pressing and holding, and can say whether you feel heavier, the same or lighter afterwards.
+- **Reminders when closed.** Inside the Android app with the native bridge, reminders become real alarms. In a browser they still only arrive reliably while the app is open; Settings says which you have. Details: `docs/REMINDERS.md`.
+- **Support.** A quiet line on the title screen and a Support page in Settings with the NCMH crisis line (1553), 911 and a helpline finder.
+- **Layout.** More fixes so text stays inside buttons and boxes on small phones.
 
 ## New in v5.1
 
@@ -124,7 +137,7 @@ npm install jsdom
 TZ=Asia/Manila node tests/app.test.js
 ```
 
-1,012 automated checks run the real `index.html` in jsdom and pass in Asia/Manila, UTC and America/Los_Angeles time:
+1,080 automated checks run the real `index.html` in jsdom and pass in Asia/Manila, UTC and America/Los_Angeles time:
 
 - `tests/app.test.js`: onboarding, every screen and form, reward rules and anti-farming, finance maths in cents, migration, backup import, storage recovery, local dates.
 - `tests/v3.test.js`: record-to-complete missions, rituals, the Seven Sins, Sin attacks and timed failure, new paths, photo proof, scenes, notification planner.
@@ -132,6 +145,7 @@ TZ=Asia/Manila node tests/app.test.js
 - `tests/v4.test.js`: upgrade from a v3.1 save, live clock and 12/24 hour, calendar views and day history, growth timeline, reports and period comparison, EXP never changing finance records, briefings and acceptance, abandon and resume, Mission Archive, enemy forces and Sin phases, Lockdown (off by default, limits, emergency exit, ledger stays open), subscription states, purchase safety (unverified purchases ignored, buttons disabled, no card fields), volume settings, every new screen with animations off.
 - `tests/v5.test.js`: layout rules, the simpler home, the familiar's whole life, click sounds, Sin identities, cinematic scenes, the privacy whitelist, and two simulated players going through allies, rallies, co-op, the board and the offline outbox, and the GitHub version against a simulated GitHub (owner key setup, signed player files, finding new players by ID, messages, the board builder, forged files, tampered profiles, an expired key).
 - `tests/v51.test.js`: no spoken lines, records each kind of mission needs (refused when empty or too short), the Records screen, every theme setting and its save, the redrawn shadows and Sins, text wrapping rules, and the admin Look tab.
+- `tests/v6.test.js`: the rename and icons, the safe heavy monologue and the poems, verses, sealing records by press and hold, a week of reminders handed to a native bridge or Capacitor, the Support page and the admin rename.
 - `tests/admin.test.js`: the admin page (admin key and passphrase, backup and restore, saving the game key, naming the admin), announcements reaching players (signature checks, Home line, News screen, one notification, targeted and retracted items, expiry, news off) and hiding players from the board, including forged news and forged hide lists.
 
 Not covered by these tests, so not claimed as working: how animations, the cinematic and the music look and sound on a phone, smoothness on a mid-range Android phone, real Google Play purchases, the real GitHub API, sign-in, cloud sync, notifications on a device, installing as an app and deployment. See `docs/ARCHITECTURE.md`, "Manual checks".
@@ -146,7 +160,7 @@ icons/                app icons
 admin/                the admin page (index.html is generated from admin.src.html by tools/build_admin.py)
 src/                  the app split into modules
 tools/build.py        python3 tools/build.py src index.html
-tests/                app.test.js runs all suites (v3, story, v4, v5, admin, v5.1)
+tests/                app.test.js runs all suites (v3, story, v4, v5, admin, v5.1, v6)
 docs/                 ARCHITECTURE, AUDIT-v4, AUDIT-v5, ONLINE, PRICING, BILLING, ACCOUNTS, NATIVE-LOCKDOWN
 tools/board.js        builds the online board (run by GitHub Actions)
 .github/workflows/    tests, GitHub Pages publishing, the online board

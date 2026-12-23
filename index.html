@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#060b14">
-<meta name="description" content="ASCEND — offline-first real-life progression system">
-<title>ASCEND</title>
+<meta name="theme-color" content="#07060f">
+<meta name="description" content="Metanoia — offline-first real-life progression system">
+<title>Metanoia</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
-/* ===== ASCEND styles · tokens first, then layout, then components ===== */
+/* ===== Metanoia styles · tokens first, then layout, then components ===== */
 :root{
  --bg:#060b14;--bg2:#0a1220;--card:#0c1626;--card2:#0f1c30;--line:#1b2d45;--line2:#27425f;
  --blue:#4fc3ff;--blue2:#2b8fd6;--gold:#f0c674;--green:#4fd6a0;--red:#ff7d8e;
@@ -1028,6 +1028,83 @@ input[type=color]{width:48px;height:40px;min-height:40px;padding:2px;border-radi
 @keyframes smoke{to{transform:translateX(4px) scaleX(1.15);opacity:.35}}
 .sin-portrait{overflow:visible}
 body.m-reduced .sh-smoke{animation:none}
+/* v6 · text stays inside its box at 320 to 360 px */
+button{max-width:100%}button>*,.sys>*,.item>*{min-width:0}
+.sys{display:flex;align-items:center;gap:8px;width:100%;text-align:left;white-space:normal}
+.sys .grow{min-width:0;overflow-wrap:anywhere;line-height:1.35}.sys .tag,.sys .ico-box,.sys>.i,.sys>svg{flex:none}
+.section{gap:10px;flex-wrap:nowrap}.section h2{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden}.section>button,.section>.link{flex:none;white-space:nowrap}
+.hud-clock b{flex:none}.hud-clock span{overflow-wrap:anywhere}
+.row>.btn{flex:0 1 auto;min-width:0}
+.btn{height:auto}select{max-width:100%;min-width:0;text-overflow:ellipsis}
+.tabs{flex-wrap:wrap;overflow:visible}.tabs button{flex:1 1 auto;min-width:64px}
+.item .grow{overflow-wrap:anywhere}.item .amt,.item .exp,.item .pill{flex:none}
+.h5-hero .row,.h5-hero .grow{min-width:0}
+.sc-title{overflow-wrap:anywhere}.sc-gains .gain{flex-wrap:wrap}
+@media (max-width:340px){body{font-size:14px}.btn{padding-left:10px;padding-right:10px}.top-title{font-size:14px}.brand{letter-spacing:.12em}.hud-clock b{font-size:19px}.section h2{letter-spacing:.1em}}
+/* ===================== v6 · Metanoia: art-matched look, verses, sealing records ===================== */
+:root{--dawn:#ffb36b;--rose:#ff5d8f;--ink:#07060f}
+/* logo */
+.logo{width:30px;height:30px;border:0;clip-path:none;background:none;padding:0}
+.logo .mt-logo{display:block}
+.brand{letter-spacing:.18em;font-weight:700}
+.st-emblem{display:block;margin:0 auto 14px;filter:drop-shadow(0 0 22px #ff9f8055);animation:emblemIn 2.4s var(--ease) both}
+@keyframes emblemIn{from{opacity:0;transform:translateY(10px) scale(.92);filter:blur(6px)}}
+.st-care{margin-top:18px;font-size:11.5px;color:#a99fbd;letter-spacing:.04em;opacity:.8}
+.mt-word{display:flex;flex-direction:column;align-items:center;gap:6px}.mt-word b{letter-spacing:.42em;padding-left:.42em;font:400 22px Georgia,serif}.mt-word i{font:italic 12px Georgia,serif;color:var(--muted)}
+/* prologue: the monologue and the light's poems */
+.st-l.mono{color:#b9b3c4;font:italic 17px/1.6 Georgia,"Noto Serif",serif;letter-spacing:.01em;text-shadow:0 1px 12px #000}
+.st-l.mono span{animation-duration:1.1s;animation-delay:calc(var(--k)*120ms)}
+.ph-mono .st-sky{opacity:.55;filter:saturate(.2) brightness(.7)}.ph-mono .st-rain{opacity:.6}
+.story.ph-mono:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 30%,#000 85%);z-index:1}
+.st-l.poem{color:#fff4dc;font:italic 19px/1.6 Georgia,"Noto Serif",serif;text-shadow:0 0 24px #f0c67499,0 1px 8px #000}
+.st-l.poem span{animation:poemWord 1.2s var(--ease) calc(var(--k)*110ms) both}
+@keyframes poemWord{from{opacity:0;filter:blur(8px);transform:translateY(4px)}}
+/* verses */
+.mt-verse{margin:0;padding:2px 0 2px 14px;border-left:1.5px solid color-mix(in srgb,var(--dawn) 70%,transparent);font:italic 14px/1.5 Georgia,"Noto Serif",serif;color:color-mix(in srgb,var(--text) 82%,var(--dawn));overflow-wrap:anywhere}
+.sc-verse{margin:12px 0 14px;text-align:left}
+.rec-verse{margin:-2px 0 12px;font-size:13px}
+.mt-daily{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:min(var(--r),14px);background:linear-gradient(120deg,color-mix(in srgb,var(--rose) 10%,transparent),color-mix(in srgb,var(--dawn) 6%,transparent) 60%,transparent)}
+.mt-daily-ico{flex:none;margin-top:2px}.mt-daily>div{min-width:0}
+.mt-daily-k{font:700 10px var(--font-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--dawn)}
+.mt-daily p{margin:3px 0 0;font:italic 15px/1.45 Georgia,"Noto Serif",serif;overflow-wrap:anywhere}
+.mt-empty-v{display:block;margin-top:6px;font:italic 12.5px Georgia,serif;color:var(--dim)}
+.mt-remind{margin:8px 0 0}
+/* buttons: inked edge, a soft light from above, a bloom when pressed */
+.btn{background:linear-gradient(180deg,color-mix(in srgb,var(--text) 6%,var(--card2)),var(--card2));border:1px solid var(--line2);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text) 10%,transparent);transition:transform .14s var(--ease),box-shadow .2s,border-color .2s}
+.btn:active{transform:scale(.97);border-color:color-mix(in srgb,var(--blue) 60%,var(--line2));box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 16%,transparent)}
+.btn.primary{background:linear-gradient(180deg,color-mix(in srgb,#fff 18%,var(--blue)),var(--blue) 55%,color-mix(in srgb,#000 12%,var(--blue)));border-color:color-mix(in srgb,#fff 25%,var(--blue));box-shadow:inset 0 1px 0 #ffffff55,0 4px 18px -6px color-mix(in srgb,var(--blue) 70%,transparent)}
+.btn.primary:active{box-shadow:inset 0 1px 0 #ffffff44,0 0 0 4px color-mix(in srgb,var(--blue) 22%,transparent)}
+.btn.gold{border-color:color-mix(in srgb,var(--gold) 55%,transparent);color:var(--gold)}
+.icon-btn:active,.chk:active{transform:scale(.9)}
+.chk{transition:transform .14s var(--ease),background .25s,border-color .25s}
+.chk.on{animation:inkCheck .5s var(--ease)}
+@keyframes inkCheck{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--blue) 60%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+.section h2:before{content:"";width:6px;height:6px;flex:none;transform:rotate(45deg);background:var(--dawn);opacity:.8}
+.card{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text) 5%,transparent)}
+/* presses bloom like ink in water; rewards rise as embers */
+.rip{background:radial-gradient(circle,color-mix(in srgb,var(--blue) 35%,transparent) 0,transparent 70%);animation:rip .7s cubic-bezier(.2,.7,.3,1) forwards}
+.burst i{width:3px!important;height:9px!important;border-radius:3px;filter:drop-shadow(0 0 4px currentColor);animation:ember 1s cubic-bezier(.2,.7,.3,1) both!important}
+@keyframes ember{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),calc(var(--dy) - 40px)) scale(.3);opacity:0}}
+#view.enter-fwd>*,#view.enter-back>*,#view.enter-up>*,#view.enter-fwd .stack>*,#view.enter-back .stack>*,#view.enter-up .stack>*{animation:riseIn .42s var(--ease) both}
+#view .stack>*:nth-child(2){animation-delay:.04s}#view .stack>*:nth-child(3){animation-delay:.08s}#view .stack>*:nth-child(4){animation-delay:.12s}
+@keyframes riseIn{from{opacity:0;transform:translateY(8px);filter:blur(3px)}}
+.sc-card{animation:sceneIn .5s var(--ease) both}
+@keyframes sceneIn{from{opacity:0;transform:translateY(12px) scale(.98);filter:blur(4px)}}
+/* sealing a record: press and hold */
+.btn.seal{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;position:relative;overflow:hidden;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:48px}
+.seal-fill{position:absolute;inset:0;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#ffffff00,#ffffff55);pointer-events:none}
+.seal.holding .seal-fill{transform:scaleX(1);transition:transform .65s linear}
+.seal-t{position:relative;font-weight:700}.seal-h{position:relative;font-size:10.5px;font-weight:600;opacity:.75;letter-spacing:.06em}
+.seal.hint .seal-h{opacity:1;animation:shakeX .4s}
+@keyframes shakeX{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.seal.sealed{animation:inkCheck .6s var(--ease)}
+.feel{display:flex;flex-wrap:wrap;gap:8px}
+.feel-o{flex:1 1 90px;min-height:40px;border:1px solid var(--line2);border-radius:min(var(--r),10px);background:transparent;color:var(--muted);font-size:13px;padding:6px 10px}
+.feel-o.on{border-color:var(--dawn);color:var(--text);background:color-mix(in srgb,var(--dawn) 14%,transparent)}
+/* support */
+.sup-h{font-size:17px;margin:0 0 8px}.sup-call .t{font:700 17px var(--font-mono);letter-spacing:.04em}
+a.item{color:inherit;text-decoration:none}
+body.m-reduced .st-emblem,body.m-reduced .sc-card{animation:none}
 </style>
 </head>
 <body>
@@ -1035,12 +1112,12 @@ body.m-reduced .sh-smoke{animation:none}
 <main id="view"></main>
 <nav class="nav" id="nav"></nav>
 <div id="sheetRoot"></div><div class="toasts" id="toasts"></div><div id="fx"></div>
-<noscript><p style="padding:20px">ASCEND needs JavaScript enabled.</p></noscript>
+<noscript><p style="padding:20px">Metanoia needs JavaScript enabled.</p></noscript>
 <script>
 /* ===== MODULE: core — utilities, dates, money, storage, migration ===== */
 'use strict';
 const A = window.ASC = window.ASC || {};
-A.VERSION = '5.1.0-test';
+A.VERSION = '6.0.0-test';
 A.SCHEMA = 2;
 A.KEY = 'ascend.data.v2';
 A.KEY_PREV = 'ascend.data.v2.prev';
@@ -1173,7 +1250,7 @@ A.load = () => {
   return A.normalize(A.fresh());
 };
 A.save = () => {
-  if (A.newerData) { A.ui && A.ui.toast('Saved data is from a newer ASCEND version. Changes are not being saved.', 'warn'); return false; }
+  if (A.newerData) { A.ui && A.ui.toast('Saved data is from a newer Metanoia version. Changes are not being saved.', 'warn'); return false; }
   A.state.updatedAt = A.iso();
   try {
     const old = localStorage.getItem(A.KEY);
@@ -1190,7 +1267,7 @@ A.parseBackup = text => {
   const o = JSON.parse(text);
   if (o && o.version === 1 && Array.isArray(o.accounts) && Array.isArray(o.transactions)) return A.migrateV1(o);
   if (o && o.version === 2 && o.profile && o.finance && Array.isArray(o.rewards)) { delete o.media; return A.normalize(o); }
-  throw new Error('Not an ASCEND backup');
+  throw new Error('Not a Metanoia backup');
 };
 
 </script>
@@ -1493,7 +1570,7 @@ for (const T of Object.values(A.TEMPLATES)) for (const c of T.ch) { if (c[5] ===
 /* Situations for the new paths */
 Object.assign(A.SITUATIONS, { mental: [['stress', 'I feel stressed or burnt out']], relationships: [['distance', 'I have drifted from people I care about']] });
 
-/* Motivational lines, written for ASCEND. */
+/* Motivational lines, written for Metanoia. */
 A.QUOTES = [
   'The version of you that you want to become is built in moments like this.',
   'Small wins, stacked daily, become a life you are proud of.',
@@ -1597,7 +1674,7 @@ A.ACH.push(
 </script>
 <script>
 /* ===== MODULE: data v4 — enemy looks and arenas, boss phases, music moods, plans and cosmetics =====
-   Every silhouette is an original SVG path drawn for ASCEND. Every piece of music is generated on the device
+   Every silhouette is an original SVG path drawn for Metanoia. Every piece of music is generated on the device
    from the mood settings below, so no third-party soundtrack is used. */
 
 /* ---------- silhouettes (viewBox 0 0 100 120) ---------- */
@@ -1725,10 +1802,10 @@ A.MOODS = {
 A.PLANS = {
   free: { name: 'Free', blurb: 'Everything you need to grow and track your money.',
     has: ['All 15 modules, missions, rituals and the Seven Sins', 'Full finance ledger, budgets, goals, debts and analytics', 'Calendar, growth timeline, daily, weekly and monthly reports', 'Offline use, backup and restore, the Lockdown penalty'] },
-  premium: { name: 'ASCEND Premium', blurb: 'For players who want deeper reports and early access.',
+  premium: { name: 'Metanoia Premium', blurb: 'For players who want deeper reports and early access.',
     has: ['Yearly reports', 'Cloud sync across devices, once accounts launch', 'Monthly Premium cosmetic and early access to new paths'],
     skus: { monthly: 'ascend_premium_monthly', annual: 'ascend_premium_annual' }, trialDays: 7 },
-  supporter: { name: 'Supporter', blurb: 'A one-time thank-you that keeps ASCEND growing. Gives no gameplay advantage.', skus: { tier1: 'ascend_supporter_1', tier2: 'ascend_supporter_2', tier3: 'ascend_supporter_3' } }
+  supporter: { name: 'Supporter', blurb: 'A one-time thank-you that keeps Metanoia growing. Gives no gameplay advantage.', skus: { tier1: 'ascend_supporter_1', tier2: 'ascend_supporter_2', tier3: 'ascend_supporter_3' } }
 };
 A.PREMIUM_FEATURES = { yearly: 'Yearly reports', sync: 'Cloud sync' };
 A.COSMETICS = [
@@ -1746,7 +1823,7 @@ A.LOCK = { minMinutes: 5, maxMinutes: 120, maxPerDay: 3 };
 </script>
 <script>
 /* ===== MODULE: data v5 — familiars, the hidden identity of each Sin, co-op missions, online limits =====
-   All art is drawn for ASCEND as SVG at runtime. No third-party images, fonts or audio. */
+   All art is drawn for Metanoia as SVG at runtime. No third-party images, fonts or audio. */
 
 /* ---------- familiars: a companion that grows with you ---------- */
 // It hatches from an egg after you reach LV 5. It thrives on days you make real progress and suffers on days you
@@ -2502,7 +2579,7 @@ E.report = (kind, offset = 0) => {
 E.compare = (kind, offset = 0) => { const cur = E.report(kind, offset), prev = E.report(kind, offset - 1), keys = ['exp', 'missions', 'fails', 'activeDays', 'income', 'expense', 'net', 'workouts', 'studyMin', 'habitChecks'];
   const delta = {}; keys.forEach(k => { delta[k] = Math.round((cur[k] - prev[k]) * 100) / 100; }); return { cur, prev, delta }; };
 
-/* ---------- Lockdown: an opt-in penalty that locks ASCEND itself for a while ---------- */
+/* ---------- Lockdown: an opt-in penalty that locks Metanoia itself for a while ---------- */
 // A web app cannot lock the phone or other apps. See docs/NATIVE-LOCKDOWN.md for the native add-on design.
 E.lockActive = () => { const L = S() && S().lockdown; return !!(L && L.until && new Date(L.until) > A.now()); };
 E.lockLeft = () => E.lockActive() ? new Date(S().lockdown.until) - A.now() : 0;
@@ -2547,12 +2624,12 @@ E.has = feature => !A.PREMIUM_FEATURES[feature] || E.isPremium();
 E.owns = cosmeticId => S().account.cosmetics.includes(cosmeticId);
 
 /* ---------- billing: Google Play Billing through the Digital Goods API, inside the Play Store app only ---------- */
-// Prices come from the store, never from this file. Card details never reach ASCEND: Google Play handles payment.
+// Prices come from the store, never from this file. Card details never reach Metanoia: Google Play handles payment.
 A.billing = {
   config: { verifyUrl: '' },    // the purchase-verification server; empty in this build, so no purchase can start
   PLAY: 'https://play.google.com/billing',
   available: () => typeof window.getDigitalGoodsService === 'function' && typeof window.PaymentRequest === 'function',
-  status: () => !A.billing.available() ? { ok: false, why: 'store', text: 'Purchases open when ASCEND is installed from Google Play.' }
+  status: () => !A.billing.available() ? { ok: false, why: 'store', text: 'Purchases open when Metanoia is installed from Google Play.' }
     : !A.billing.config.verifyUrl ? { ok: false, why: 'server', text: 'The purchase server is not connected in this test build, so nothing can be bought yet.' }
       : { ok: true, text: 'Google Play Billing is ready.' },
   async buy(sku) {
@@ -2923,7 +3000,7 @@ E.periodStart = c => {
   if (!c || c.once || !['daily', 'weekly', 'monthly'].includes(c.cad)) return dayOf(c && c.createdAt);
   return c.cad === 'daily' ? A.today() : c.cad === 'weekly' ? weekStart(A.now()) : A.monthKey() + '-01';
 };
-// Dates of entries of a kind since a day. Entries kept elsewhere in ASCEND count, so a workout logged in Health counts too.
+// Dates of entries of a kind since a day. Entries kept elsewhere in Metanoia count, so a workout logged in Health counts too.
 E.entryDates = (k, since, ref) => {
   const s = S(), ok = d => d && d >= since;
   const pick = (arr, f = x => x.date) => arr.map(f).filter(ok);
@@ -2952,7 +3029,7 @@ E.recState = (item, type) => {
   if (sp.days) { need = sp.days; unit = 'day'; have = new Set(E.entryDates(sp.k, since, item.id).concat(own.map(r => r.date))).size; }
   else if (sp.times) { need = sp.times; unit = 'time'; have = Math.max(own.length, BASE.has(sp.k) ? E.entryDates(sp.k, since, item.id).length : 0); }
   else { need = 1; unit = 'record'; have = own.length ? 1 : 0;
-    // Real data already logged elsewhere in ASCEND (the ledger, Health, Learning, Mind) counts too.
+    // Real data already logged elsewhere in Metanoia (the ledger, Health, Learning, Mind) counts too.
     if (!have && BASE.has(sp.k) && E.entryDates(sp.k, since, item.id).length) have = 1;
     if (!have && type === 'ch' && item.verify && E.VERIFY && E.VERIFY[item.verify]) { try { if (E.VERIFY[item.verify]()) have = 1; } catch (e) {} } }
   return { need, have: Math.min(have, need), unit, ready: have >= need, spec: sp, recordedToday: own.some(r => r.date === A.today()) };
@@ -3157,7 +3234,7 @@ net.installKey = async tok => {
   const cur = await fetch(`${path}?ref=${encodeURIComponent(cfg.dataBranch)}`, { headers: h, cache: 'no-store' });
   const sha = cur.ok ? (await cur.json()).sha : undefined;
   const k = net.scramble(tok);
-  const put = await fetch(path, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, h), body: JSON.stringify({ message: 'ASCEND online key', content: net.b64text(JSON.stringify({ v: 1, k })), branch: cfg.dataBranch, sha }) });
+  const put = await fetch(path, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, h), body: JSON.stringify({ message: 'Metanoia online key', content: net.b64text(JSON.stringify({ v: 1, k })), branch: cfg.dataBranch, sha }) });
   if (put.status === 403 || put.status === 404) throw fail(`The key needs Contents: Read and write on ${name}.`, 'perm');
   if (!put.ok) throw fail(`GitHub would not save the key (error ${put.status}).`, 'save');
   try { localStorage.setItem(net.KEY_CACHE, k); } catch (e) {}
@@ -3487,7 +3564,7 @@ U.render = (keepScroll) => {
   U.current = U.screens[r.name] ? r : { name: 'home', arg: '' };
   const isTab = U.TABS.includes(U.current.name);
   $('top').innerHTML = isTab
-    ? `<div class="brand"><span class="logo">A</span>ASCEND</div><div class="spacer"></div>${navigator.onLine ? '' : '<span class="net mono">OFFLINE</span>'}<button class="icon-btn" aria-label="Settings" onclick="ASC.ui.go('settings')">${I('gear')}</button>`
+    ? `<div class="brand"><span class="logo">${U.logo ? U.logo(22) : 'M'}</span>Metanoia</div><div class="spacer"></div>${navigator.onLine ? '' : '<span class="net mono">OFFLINE</span>'}<button class="icon-btn" aria-label="Settings" onclick="ASC.ui.go('settings')">${I('gear')}</button>`
     : `<button class="icon-btn" aria-label="Back" onclick="ASC.ui.back()">${I('back')}</button><div class="top-title">${esc(U.screenTitle())}</div>${navigator.onLine ? '' : '<span class="net mono">OFFLINE</span>'}`;
   $('view').innerHTML = fn(U.current.arg);
   if (U.hydrate) U.hydrate($('view'));
@@ -3499,7 +3576,7 @@ U.render = (keepScroll) => {
       : `<button class="${U.current.name === k ? 'on' : ''}" onclick="ASC.ui.go('${k}')">${I(ic, 22)}${lab}</button>`).join('') + `<i class="nav-ind" style="--i:${on < 0 ? -9 : on};opacity:${on < 0 ? 0 : 1}"></i>`;
   if (changed && !keepScroll) window.scrollTo(0, 0);
 };
-U.screenTitle = () => { const c = U.current; if (c.name === 'mission') { const m = A.state.mains.find(x => x.id === c.arg); return m ? m.title : 'Main Mission'; } return U.titles[c.name] || 'ASCEND'; };
+U.screenTitle = () => { const c = U.current; if (c.name === 'mission') { const m = A.state.mains.find(x => x.id === c.arg); return m ? m.title : 'Main Mission'; } return U.titles[c.name] || 'Metanoia'; };
 U.refresh = () => U.render(true);
 
 /* --- bottom sheet; the Android back gesture closes it instead of leaving the screen --- */
@@ -3564,6 +3641,20 @@ U.seg = (name, opts, cur, onPick) => `<div class="seg" data-seg="${name}">${opts
 U.pickSeg = (el) => { el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); };
 U.opts = (list, cur) => list.map(x => Array.isArray(x) ? `<option value="${esc(x[0])}" ${x[0] === cur ? 'selected' : ''}>${esc(x[1])}</option>` : `<option ${x === cur ? 'selected' : ''}>${esc(x)}</option>`).join('');
 U.confirm = (msg) => window.confirm(msg);
+
+</script>
+<script>
+/* ===== MODULE: logo (Metanoia) =====
+   The emblem: a broken ring, the life that ended, opened at the top; a flame of three feathers rising through
+   the gap toward a small dawn star. Rebirth, and a second chance. Drawn in SVG for Metanoia. */
+let logoN = 0;
+const LOGO_SVG = `<defs>
+<linearGradient id="__ID__f" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff5d8f"/><stop offset=".55" stop-color="#ffb36b"/><stop offset="1" stop-color="#fff1c9"/></linearGradient>
+<linearGradient id="__ID__r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fb4ff"/><stop offset="1" stop-color="#6a5cff"/></linearGradient>
+<radialGradient id="__ID__g" cx="50%" cy="58%" r="50%"><stop offset="0" stop-color="#ff9f80" stop-opacity=".45"/><stop offset="1" stop-color="#ff9f80" stop-opacity="0"/></radialGradient>
+<radialGradient id="__ID__b" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#1d1638"/><stop offset="1" stop-color="#07060f"/></radialGradient></defs><circle cx="50" cy="52" r="34" fill="url(#__ID__g)"/><path d="M37.5 22.4A31 31 0 1 0 62.5 22.4" fill="none" stroke="url(#__ID__r)" stroke-width="4.2" stroke-linecap="round"/><path d="M41 30.5A23 23 0 1 0 59 30.5" fill="none" stroke="url(#__ID__r)" stroke-opacity=".45" stroke-width="1.4" stroke-linecap="round"/><path d="M33.5 18.8l-3.2-1.6 1.2 3.4z" fill="#8f9cff" opacity=".7"/><path d="M66.5 18.8l3.2-1.6-1.2 3.4z" fill="#8f9cff" opacity=".7"/><circle cx="28.5" cy="14.5" r=".9" fill="#8f9cff" opacity=".5"/><circle cx="71.5" cy="14.5" r=".9" fill="#8f9cff" opacity=".5"/><path d="M50 79C41 72 31 62 28.5 48C27 39.5 28.5 31 32 24.5C34 35 39.5 43.5 47 49.5C45.5 59 46.5 70 50 79z" fill="url(#__ID__f)" opacity=".9"/><path d="M50 79C59 72 69 62 71.5 48C73 39.5 71.5 31 68 24.5C66 35 60.5 43.5 53 49.5C54.5 59 53.5 70 50 79z" fill="url(#__ID__f)" opacity=".9"/><path d="M50 19C56.5 31 59.5 41 57.5 52C56 60.5 53 68 50 76C47 68 44 60.5 42.5 52C40.5 41 43.5 31 50 19z" fill="url(#__ID__f)"/><g fill="none" stroke="#07060f" stroke-opacity=".35" stroke-width=".7" stroke-linecap="round"><path d="M36 58l8-3M32.5 49l9-2M32 40l8 1M34 32l6 4"/><path d="M64 58l-8-3M67.5 49l-9-2M68 40l-8 1M66 32l-6 4"/></g><path d="M50 30C51.5 42 51.5 58 50 72" fill="none" stroke="#fff6e0" stroke-opacity=".75" stroke-width=".9" stroke-linecap="round"/><path d="M50 6.5l1.5 4.2 4.2 1.5-4.2 1.5L50 18l-1.5-4.3-4.2-1.5 4.2-1.5z" fill="#fff1c9"/>`;
+U.logo = (size = 24, cls = '') => { const id = 'lg' + (++logoN); return `<svg class="mt-logo ${cls}" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">${LOGO_SVG.replace(/__ID__/g, id)}</svg>`; };
+U.wordmark = (cls = '') => `<div class="mt-word ${cls}">${U.logo(64, 'mt-word-ico')}<b>METANOIA</b><i>every ending is a door</i></div>`;
 
 </script>
 <script>
@@ -4034,7 +4125,7 @@ document.addEventListener('click', e => {
 </script>
 <script>
 /* ===== MODULE: notify — system notifications for rituals, timed missions, daily missions and Sin attacks =====
-   What works in a PWA: alerts fire while ASCEND is open or recently in the background; the service worker
+   What works in a PWA: alerts fire while Metanoia is open or recently in the background; the service worker
    also checks a saved schedule when the browser wakes it (periodic sync, Chrome on Android, installed app only).
    Reliable alerts while the app is fully closed need the packaged Android build (native alarms) or a push server. */
 const N = A.notify = {};
@@ -4089,7 +4180,7 @@ N.saveSchedule = () => {
 N.enable = async () => {
   if (!N.supported()) { U.toast('This browser does not support notifications.', 'warn'); return false; }
   let p = Notification.permission; if (p === 'default') { try { p = await Notification.requestPermission(); } catch (e) { p = 'denied'; } }
-  if (p !== 'granted') { U.toast('Notifications are blocked. Allow them for ASCEND in your browser or phone settings.', 'warn'); return false; }
+  if (p !== 'granted') { U.toast('Notifications are blocked. Allow them for Metanoia in your browser or phone settings.', 'warn'); return false; }
   N.cfg().on = true; A.save();
   try { const reg = await navigator.serviceWorker.ready; if (reg.periodicSync) await reg.periodicSync.register('ascend-reminders', { minInterval: 15 * 60e3 }); } catch (e) {}
   N.saveSchedule(); return true;
@@ -4209,7 +4300,7 @@ FX.scenes.foe = Object.assign({}, foeSceneV3, {
 /* ===== MODULE: art v5 — creatures with an identity, familiars, cinematic scenes =====
    Every Sin's forces share its colours, its sigil, its texture, its eyes and its way of moving, so an imp of Sloth
    and an imp of Wrath no longer look alike. The opening's shadows have a smoke body and trailing eyes.
-   Everything is SVG and CSS drawn for ASCEND. Full animations move; Reduced keeps slow breathing; Off is still. */
+   Everything is SVG and CSS drawn for Metanoia. Full animations move; Reduced keeps slow breathing; Off is still. */
 (() => {
 let n = 0;
 const uid = p => p + (++n).toString(36);
@@ -4407,7 +4498,7 @@ FX.scenes.familiar = { tapToClose: true, auto: 5200,
    The speaking shadows of the prologue are hooded figures with a face lost in shadow, sharp lit eyes, loose hair,
    folded cloth and a hem that frays into smoke. The Seven Sins are characters, not blobs: each has a face,
    hair, eyes, clothing and an object that tells you who they are, in that Sin's colours.
-   Every line is SVG drawn for ASCEND. No generated images, no downloads. */
+   Every line is SVG drawn for Metanoia. No generated images, no downloads. */
 (() => {
 let n = 0;
 const uid = p => p + 'v' + (++n).toString(36);
@@ -4825,7 +4916,7 @@ V.settings = () => {
     <div class="field"><label for="setName">Player name</label><input id="setName" maxlength="28" value="${esc(s.profile.name)}"></div>
     <div class="field"><label for="setDiff">Default difficulty for new missions</label><select id="setDiff">${U.opts([['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']], s.profile.difficulty)}</select></div>
     <div class="field"><label for="setCur">Currency</label><select id="setCur">${U.opts([['PHP', 'PHP · Philippine peso'], ['USD', 'USD · US dollar'], ['EUR', 'EUR · Euro'], ['JPY', 'JPY · Japanese yen'], ['SGD', 'SGD · Singapore dollar']], s.settings.currency)}</select></div>
-    <div class="field"><label for="setMotion">Animations</label><select id="setMotion">${U.opts([['full', 'Full · scenes, particles and transitions'], ['reduced', 'Reduced · gentle fades only'], ['off', 'Off']], s.settings.motion)}</select></div>
+    <div class="field"><label for="setMotion">Animations</label><select id="setMotion">${U.opts([['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']], s.settings.motion)}</select></div>
     <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="setHap" style="width:20px;min-height:20px" ${s.settings.haptics !== false ? 'checked' : ''}> Vibrate on rewards and failures</label>
     <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="setSound" style="width:20px;min-height:20px" ${s.settings.sound !== false ? 'checked' : ''}> Sound effects</label>
     <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="setMusic" style="width:20px;min-height:20px" ${s.settings.music !== false ? 'checked' : ''}> Music</label>
@@ -4847,8 +4938,8 @@ V.settings = () => {
     <input id="importFile" type="file" accept="application/json,.json" hidden onchange="ASC.act.importData(event)">
   </section>
   <section class="card"><div class="card-head"><h2>Privacy</h2></div><p class="small muted">Your records stay on this device. There are no analytics and no tracking. Online play is off until you turn it on, and then it shares only your public player card.</p></section>
-  <section class="card"><div class="card-head"><h2>Reset</h2></div><p class="small muted" style="margin-bottom:12px">Erase all ASCEND data on this device and start the System Awakening again.</p><button class="btn danger block" onclick="ASC.act.resetAll()">${I('trash', 18)} Erase all data</button></section>
-  <p class="tiny dim mono" style="text-align:center">ASCEND ${A.VERSION} · DATA v${A.SCHEMA}${s.meta.migratedFrom ? ' · MIGRATED FROM ' + esc(s.meta.migratedFrom.toUpperCase()) : ''}</p>
+  <section class="card"><div class="card-head"><h2>Reset</h2></div><p class="small muted" style="margin-bottom:12px">Erase all Metanoia data on this device and start the System Awakening again.</p><button class="btn danger block" onclick="ASC.act.resetAll()">${I('trash', 18)} Erase all data</button></section>
+  <p class="tiny dim mono" style="text-align:center">Metanoia ${A.VERSION} · DATA v${A.SCHEMA}${s.meta.migratedFrom ? ' · MIGRATED FROM ' + esc(s.meta.migratedFrom.toUpperCase()) : ''}</p>
   </div>`;
 };
 
@@ -4907,7 +4998,7 @@ V.gallery = () => {
 /* ---------- Rituals ---------- */
 V.rituals = () => {
   const s = st();
-  return `<p class="small muted" style="margin:0 2px 12px">Small missions that repeat through the day. Each check-in gives a little EXP and a small attribute boost. With notifications on, ASCEND reminds you when one is due.</p>
+  return `<p class="small muted" style="margin:0 2px 12px">Small missions that repeat through the day. Each check-in gives a little EXP and a small attribute boost. With notifications on, Metanoia reminds you when one is due.</p>
   <div class="card"><div class="list">${s.rituals.map(r => { const stt = E.ritualState(r);
     return `<div class="item"><div class="ico-box">${I(r.icon || 'drop')}</div><div class="grow" onclick="ASC.act.ritualEdit('${r.id}')"><div class="t">${esc(r.title)}</div>
       <div class="s">Every ${r.every}h, ${r.from}:00–${r.to}:00 · +${r.gain} ${esc(A.ATTRS[r.attr])}${r.enabled ? ' · ' + (stt.due ? '<span class="gold">due now</span>' : 'next ' + U.time(stt.next)) : ' · off'}</div></div>
@@ -4935,7 +5026,7 @@ V.mind = () => {
     <button class="btn" onclick="ASC.act.entry('connect')">${I('users', 18)} Connection</button><button class="btn" onclick="ASC.act.breathe()">${I('wind', 18)} Breathe 1 min</button></div>
   <section class="card"><div class="card-head"><h2>Your mind this week</h2></div>${statGrid(E.stats('mood'))}${statGrid(E.stats('connect'))}</section>
   <section class="card"><div class="card-head"><h2>Recent</h2></div><div class="list">${recent.map(e => `<div class="item"><div class="grow"><div class="t">${e.who ? 'Reached out to ' + esc(e.who) : e.kind === 'gratitude' ? 'Grateful for ' + esc(e.items.join(', ')) : esc(e.text)}</div><div class="s">${esc(A.fmtDay(e.date))} · ${e.who ? 'connection' : esc(e.kind)}</div></div></div>`).join('') || U.empty('Your journal, gratitude and connections appear here. They stay on this device.')}</div></section>
-  <p class="tiny dim">ASCEND is not a substitute for professional help. If you are struggling, please talk to someone you trust or a local support line.</p>
+  <p class="tiny dim">Metanoia is not a substitute for professional help. If you are struggling, please talk to someone you trust or a local support line.</p>
   </div>`;
 };
 
@@ -4954,7 +5045,7 @@ V.notifyCard = () => {
       <div class="field"><label for="nDaily">Daily mission reminder</label><input id="nDaily" type="time" value="${esc(c.daily || '')}"></div>
       <div class="two"><button class="btn" onclick="ASC.act.saveNotify()">Save</button><button class="btn ghost" onclick="ASC.act.notifyOff()">Turn off</button></div>`
       : `<button class="btn primary block" onclick="ASC.act.notifyOn()" ${perm === 'unsupported' ? 'disabled' : ''}>${I('bell', 18)} Turn on notifications</button>`}
-    <p class="tiny dim" style="margin-top:10px">Reminders work while ASCEND is open or recently used. On Android, installing ASCEND to your home screen lets Chrome wake it now and then, but the phone may delay or skip alerts while it is fully closed. Exact alarms when closed need the Android app build.</p></section>`;
+    <p class="tiny dim" style="margin-top:10px">Reminders work while Metanoia is open or recently used. On Android, installing Metanoia to your home screen lets Chrome wake it now and then, but the phone may delay or skip alerts while it is fully closed. Exact alarms when closed need the Android app build.</p></section>`;
 };
 
 </script>
@@ -4986,13 +5077,13 @@ U.volRow = (k, label) => { const v = Math.round(SND.vol(k) * 100); return `<div 
 U.lockCard = () => {
   const c = st().settings.lockdown, n = E.locksToday();
   return `<section class="card" id="lockCard"><div class="card-head"><h2>Lockdown</h2><span class="pill ${c.on ? 'red' : ''}">${c.on ? 'ON' : 'OFF'}</span></div>
-    <p class="small muted" style="margin-bottom:12px">When you fail or give up on a challenge, ASCEND locks itself for a while. Missions and rewards close; your finance ledger stays open. You can always end it early, which is recorded and lets the enemy recover a little.</p>
+    <p class="small muted" style="margin-bottom:12px">When you fail or give up on a challenge, Metanoia locks itself for a while. Missions and rewards close; your finance ledger stays open. You can always end it early, which is recorded and lets the enemy recover a little.</p>
     <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="lkOn" style="width:20px;min-height:20px" ${c.on ? 'checked' : ''}> Use Lockdown</label>
     <div class="field"><label for="lkMin">Lock for</label><select id="lkMin">${U.opts([5, 10, 15, 30, 60, 120].map(m => [String(m), m < 60 ? m + ' minutes' : m / 60 + ' hour' + (m > 60 ? 's' : '')]), String(c.minutes))}</select></div>
     <label class="row small" style="margin-bottom:8px"><input type="checkbox" id="lkFail" style="width:20px;min-height:20px" ${c.onFail ? 'checked' : ''}> When time runs out on a challenge</label>
     <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="lkGive" style="width:20px;min-height:20px" ${c.onGiveUp ? 'checked' : ''}> When I give up on a challenge</label>
     <div class="field"><label for="lkDay">At most per day</label><select id="lkDay">${U.opts([['1', 'Once'], ['2', 'Twice'], ['3', 'Three times']], String(c.perDay))}</select></div>
-    <p class="tiny dim" style="margin-bottom:12px">Used today: ${n}. ASCEND cannot lock your phone or other apps; that needs a separate Android add-on, described in the build notes.</p>
+    <p class="tiny dim" style="margin-bottom:12px">Used today: ${n}. Metanoia cannot lock your phone or other apps; that needs a separate Android add-on, described in the build notes.</p>
     <button class="btn block" onclick="ASC.act.saveLock()">${I('lock', 18)} Save Lockdown</button></section>`;
 };
 
@@ -5061,7 +5152,7 @@ V.timeline = arg => {
 V.reports = arg => {
   const [k0, o0] = String(arg || '').split('/'), kind = ['day', 'week', 'month', 'year'].includes(k0) ? k0 : 'week', off = Math.min(0, parseInt(o0, 10) || 0);
   const seg = `<div class="seg">${[['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['year', 'Year']].map(([k, l]) => `<button type="button" class="${k === kind ? 'on' : ''}" onclick="ASC.ui.go('reports/${k}/0')">${l}</button>`).join('')}</div>`;
-  if (kind === 'year' && !E.has('yearly')) return `<div class="stack">${seg}<section class="card premium-lock"><div class="eyebrow gold">ASCEND Premium</div><h2 style="margin:6px 0">Yearly reports</h2><p class="small muted">Daily, weekly and monthly reports stay free. Yearly reports are part of Premium.</p><button class="btn gold block" onclick="ASC.ui.go('plans')">See plans</button></section></div>`;
+  if (kind === 'year' && !E.has('yearly')) return `<div class="stack">${seg}<section class="card premium-lock"><div class="eyebrow gold">Metanoia Premium</div><h2 style="margin:6px 0">Yearly reports</h2><p class="small muted">Daily, weekly and monthly reports stay free. Yearly reports are part of Premium.</p><button class="btn gold block" onclick="ASC.ui.go('plans')">See plans</button></section></div>`;
   const { cur, prev, delta } = E.compare(kind, off), money = k => k === 'income' || k === 'expense' || k === 'net';
   const rows = [['exp', 'EXP earned', 1], ['missions', 'Missions completed', 1], ['activeDays', 'Active days', 1], ['fails', 'Missions failed', -1], ['income', 'Income', 1], ['expense', 'Spending', -1], ['net', 'Net', 1], ['workouts', 'Workouts', 1], ['studyMin', 'Study minutes', 1], ['habitChecks', 'Habit check-ins', 1]];
   const fmt = (k, v) => money(k) ? A.money(v) : String(v), maxCat = Math.max(1, ...Object.values(cur.byCat));
@@ -5133,8 +5224,8 @@ V.plans = () => {
     <button class="btn block" style="margin-top:8px" ${bill.ok ? 'onclick="ASC.act.restorePurchases()"' : 'disabled'}>Restore purchases</button></section>
   <section class="card"><div class="card-head"><h2>Cosmetics</h2><span class="tiny dim">one-time</span></div><div class="list">${A.COSMETICS.map(c => `<div class="item"><span class="swatch" style="background:${c.accent}"></span><div class="grow"><div class="t">${esc(c.name)}</div><div class="s">${E.owns(c.id) ? 'Owned' : 'Looks only, no gameplay effect'}</div></div>
     <button class="btn sm" onclick="ASC.act.preview('${c.id}')">Preview</button>${E.owns(c.id) ? `<button class="btn sm primary" onclick="ASC.act.equip('${c.id}')">Use</button>` : `<button class="btn sm" ${bill.ok ? `onclick="ASC.act.buy('${c.sku}')"` : 'disabled'}>Buy</button>`}</div>`).join('')}</div></section>
-  <section class="card"><div class="eyebrow">${esc(P2.supporter.name)}</div><p class="small muted" style="margin:4px 0 10px">${esc(P2.supporter.blurb)}</p><button class="btn block" ${bill.ok ? `onclick="ASC.act.buy('${P2.supporter.skus.tier1}')"` : 'disabled'}>Support ASCEND</button>${s.account.supporter ? '<p class="small gold" style="margin-top:8px">Thank you for supporting ASCEND.</p>' : ''}</section>
-  <section class="card"><div class="card-head"><h2>Billing history</h2></div><div class="list">${s.account.history.map(h => `<div class="item"><div class="grow"><div class="t">${esc(h.sku)}</div><div class="s">${esc(A.fmtDay(String(h.at).slice(0, 10)))}${h.orderId ? ' · ' + esc(h.orderId) : ''}</div></div><span class="small">${esc(h.amount)}</span></div>`).join('') || U.empty('No purchases. ASCEND never stores card details; Google Play handles payment.')}</div></section>
+  <section class="card"><div class="eyebrow">${esc(P2.supporter.name)}</div><p class="small muted" style="margin:4px 0 10px">${esc(P2.supporter.blurb)}</p><button class="btn block" ${bill.ok ? `onclick="ASC.act.buy('${P2.supporter.skus.tier1}')"` : 'disabled'}>Support Metanoia</button>${s.account.supporter ? '<p class="small gold" style="margin-top:8px">Thank you for supporting Metanoia.</p>' : ''}</section>
+  <section class="card"><div class="card-head"><h2>Billing history</h2></div><div class="list">${s.account.history.map(h => `<div class="item"><div class="grow"><div class="t">${esc(h.sku)}</div><div class="s">${esc(A.fmtDay(String(h.at).slice(0, 10)))}${h.orderId ? ' · ' + esc(h.orderId) : ''}</div></div><span class="small">${esc(h.amount)}</span></div>`).join('') || U.empty('No purchases. Metanoia never stores card details; Google Play handles payment.')}</div></section>
   </div>`;
 };
 
@@ -5288,7 +5379,7 @@ V.social = () => {
   const privacy = `<div class="priv"><div>${I('check', 14)}<span>Shared: your ID, player name, level, rank, title, streak, missions this week and your familiar's kind.</span></div>
     <div>${I('lock', 14)}<span>Never shared: money, health, mind, journal, tasks, photos or anything else.</span></div><div>${I('users', 14)}<span>The weekly board only shows you if you join it.</span></div></div>`;
   if (!o.enabled) return `<div class="stack"><section class="card"><div class="eyebrow blue">Allies</div><h2 style="font-size:18px;margin:6px 0 4px">Play alongside friends</h2>
-    <p class="small muted">Add friends by their ID, cheer each other on with rallies and take on co-op missions together. ASCEND keeps working offline either way.</p>${privacy}
+    <p class="small muted">Add friends by their ID, cheer each other on with rallies and take on co-op missions together. Metanoia keeps working offline either way.</p>${privacy}
     <button class="btn primary block" type="button" onclick="ASC.act.netOn()">${I('users', 18)} Turn on online play</button></section></div>`;
   const ready = E.rallyReady(), ins = o.requests.in, outs = o.requests.out, coops = o.coops.filter(k => k.status === 'open');
   return `<div class="stack">
@@ -5310,7 +5401,7 @@ V.social = () => {
     <button class="link" style="margin-top:6px" onclick="ASC.ui.go('board')">People to learn from this week ${I('chev', 14)}</button></section>
   <section class="card"><div class="card-head"><h2>What is shared</h2></div>${privacy}</section></div>`;
 };
-const setupCard = () => `<div style="margin-top:12px"><p class="small">Online play opens once the game is set up for it. You don't need a GitHub account or anything else. ASCEND keeps working offline meanwhile.</p>
+const setupCard = () => `<div style="margin-top:12px"><p class="small">Online play opens once the game is set up for it. You don't need a GitHub account or anything else. Metanoia keeps working offline meanwhile.</p>
   <div class="row" style="margin-top:8px;gap:12px"><button class="btn sm" type="button" onclick="ASC.act.netRetry()">Check again</button><button class="link" type="button" onclick="ASC.act.ownerSetup()">Game owner setup</button></div></div>`;
 /* ---------- the weekly board: people to learn from, not a race ---------- */
 V.board = arg => {
@@ -5599,17 +5690,17 @@ act.saveSettings = () => { const s = st(), n = U.val('setName'); if (!n) return 
 act.exportData = () => {
   const s = st(); s.meta.lastBackup = nowIso(); A.save();
   const blob = new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = url; a.download = 'ASCEND-backup-' + A.today() + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  a.href = url; a.download = 'metanoia-backup-' + A.today() + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   U.refresh(); U.toast('Backup exported. Keep the file somewhere safe.');
 };
 act.importData = e => {
   const file = e.target.files && e.target.files[0]; if (!file) return;
   const r = new FileReader();
-  r.onload = () => { try { const s = A.parseBackup(r.result); if (!U.confirm('Replace all ASCEND data on this device with this backup?')) return; A.state = s; A.save(); U.go('home'); U.render(); U.toast('Backup restored'); }
-    catch (err) { U.toast('That file is not a valid ASCEND backup.', 'warn'); } finally { e.target.value = ''; } };
+  r.onload = () => { try { const s = A.parseBackup(r.result); if (!U.confirm('Replace all Metanoia data on this device with this backup?')) return; A.state = s; A.save(); U.go('home'); U.render(); U.toast('Backup restored'); }
+    catch (err) { U.toast('That file is not a valid Metanoia backup.', 'warn'); } finally { e.target.value = ''; } };
   r.readAsText(file);
 };
-act.resetAll = () => { if (!U.confirm('Erase all ASCEND data on this device? Export a backup first if you might need it.')) return; if (!U.confirm('This cannot be undone. Erase everything?')) return;
+act.resetAll = () => { if (!U.confirm('Erase all Metanoia data on this device? Export a backup first if you might need it.')) return; if (!U.confirm('This cannot be undone. Erase everything?')) return;
   try { localStorage.removeItem(A.KEY); localStorage.removeItem(A.KEY_PREV); localStorage.removeItem(A.KEY_V1); localStorage.removeItem('ascend.portalkey'); localStorage.removeItem('ascend.ghtoken'); localStorage.removeItem('ascend.netconfig'); } catch (e) {}
   A.state = A.normalize(A.fresh()); location.hash = ''; A.onboarding.start(); };
 
@@ -5904,9 +5995,9 @@ act.galleryView = id => {
     <div class="actions"><button type="button" class="btn ghost" onclick="ASC.act.galleryDelete('${id}')">${I('trash', 16)}</button><button type="button" class="btn primary" onclick="ASC.act.share('${id}')">${I('share', 18)} Share</button></div>`);
   U.hydrate($('sheetRoot'));
 };
-act.shareText = e => `${e.honor} — ${e.title}${e.how ? '\nHow: ' + e.how : ''}${e.sacrifice ? '\nWhat it cost: ' + e.sacrifice : ''}\n#ASCEND`;
+act.shareText = e => `${e.honor} — ${e.title}${e.how ? '\nHow: ' + e.how : ''}${e.sacrifice ? '\nWhat it cost: ' + e.sacrifice : ''}\n#Metanoia`;
 act.dataToFile = (dataUrl, name) => { const [h, b] = dataUrl.split(','), mime = (h.match(/data:([^;]+)/) || [])[1] || 'image/jpeg', bin = atob(b), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return new File([u8], name, { type: mime }); };
-// Sharing goes through the phone's own share sheet; nothing is posted by ASCEND itself.
+// Sharing goes through the phone's own share sheet; nothing is posted by Metanoia itself.
 act.share = async id => {
   const e = st().gallery.find(x => x.id === id); if (!e) return;
   const text = act.shareText(e), src = e.mediaId ? await A.media.get(e.mediaId) : null;
@@ -6015,7 +6106,7 @@ act.saveSettings = () => { const s = st(), n = U.val('setName'); if (!n) return 
   if ($('setMotion')) { s.settings.motion = U.val('setMotion'); s.settings.reduceMotion = s.settings.motion !== 'full'; }
   if ($('setHap')) s.settings.haptics = $('setHap').checked;
   U.commit(); U.toast('Settings saved'); };
-act.notifyOn = async () => { if (await A.notify.enable()) { U.refresh(); U.toast('Notifications on'); A.notify.show({ title: 'ASCEND reminders are on', body: 'You will be reminded about rituals, timed missions and Sin attacks.', tag: 'hello', url: '#home' }); } else U.refresh(); };
+act.notifyOn = async () => { if (await A.notify.enable()) { U.refresh(); U.toast('Notifications on'); A.notify.show({ title: 'Metanoia reminders are on', body: 'You will be reminded about rituals, timed missions and Sin attacks.', tag: 'hello', url: '#home' }); } else U.refresh(); };
 act.notifyOff = () => { st().settings.notify.on = false; U.commit(); U.toast('Notifications off'); };
 act.saveNotify = () => { const c = st().settings.notify; c.rituals = $('nRit').checked; c.timed = $('nTim').checked; c.boss = $('nBoss').checked; c.daily = U.val('nDaily'); U.commit(); U.toast('Notification settings saved'); };
 // Backups carry proof photos too, so a restore on a new phone brings the Hall of Proof back.
@@ -6023,17 +6114,17 @@ act.exportData = async () => {
   const s = st(); s.meta.lastBackup = A.iso(); A.save();
   const media = {}; for (const e of s.gallery) if (e.mediaId) { const v = await A.media.get(e.mediaId); if (v) media[e.mediaId] = v; }
   const blob = new Blob([JSON.stringify(Object.assign({}, s, { media }), null, 2)], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = url; a.download = 'ASCEND-backup-' + A.today() + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  a.href = url; a.download = 'metanoia-backup-' + A.today() + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   U.refresh(); U.toast('Backup exported. Keep the file somewhere safe.');
 };
 act.importData = e => {
   const file = e.target.files && e.target.files[0]; if (!file) return;
   const r = new FileReader();
   r.onload = async () => { try { let media = {}; try { const raw = JSON.parse(r.result); if (raw && raw.media && typeof raw.media === 'object') media = raw.media; } catch (x) {}
-      const s = A.parseBackup(r.result); if (!U.confirm('Replace all ASCEND data on this device with this backup?')) return;
+      const s = A.parseBackup(r.result); if (!U.confirm('Replace all Metanoia data on this device with this backup?')) return;
       for (const [k, v] of Object.entries(media)) if (/^m_[\w-]+$/.test(k) && typeof v === 'string' && /^data:image\//.test(v)) await A.media.put(k, v);
       A.state = s; A.save(); U.go('home'); U.render(); U.toast('Backup restored'); }
-    catch (err) { U.toast('That file is not a valid ASCEND backup.', 'warn'); } finally { e.target.value = ''; } };
+    catch (err) { U.toast('That file is not a valid Metanoia backup.', 'warn'); } finally { e.target.value = ''; } };
   r.readAsText(file);
 };
 act.replayIntro = () => { if (A.sound) A.sound.unlock(); A.story.play({ back: 'settings' }); };
@@ -6060,7 +6151,7 @@ act.saveLock = () => {
   const c = st().settings.lockdown, was = c.on;
   c.on = $('lkOn').checked; c.minutes = A.clamp(parseInt(U.val('lkMin'), 10) || 15, A.LOCK.minMinutes, A.LOCK.maxMinutes);
   c.onFail = $('lkFail').checked; c.onGiveUp = $('lkGive').checked; c.perDay = A.clamp(parseInt(U.val('lkDay'), 10) || 2, 1, A.LOCK.maxPerDay);
-  U.commit(); U.toast(c.on ? (was ? 'Lockdown settings saved' : 'Lockdown is on. A failed challenge locks ASCEND for ' + c.minutes + ' minutes.') : 'Lockdown is off');
+  U.commit(); U.toast(c.on ? (was ? 'Lockdown settings saved' : 'Lockdown is on. A failed challenge locks Metanoia for ' + c.minutes + ' minutes.') : 'Lockdown is off');
 };
 act.lockExit = () => {
   if (!E.lockActive()) { U.lockOverlay(); return; }
@@ -6108,7 +6199,7 @@ act.subBrief = id => {
 // Buttons are disabled until Google Play Billing and the verification server are both present, so nothing here can fake a purchase.
 act.buy = async sku => {
   try { const ent = await A.billing.buy(sku); U.commit(); U.toast(ent && ent.kind === 'subscription' ? 'Premium is active. Thank you!' : 'Purchase complete. Thank you!'); }
-  catch (e) { U.toast(e && e.message ? e.message : 'The purchase did not go through. You were not charged by ASCEND.', 'warn'); }
+  catch (e) { U.toast(e && e.message ? e.message : 'The purchase did not go through. You were not charged by Metanoia.', 'warn'); }
 };
 act.restorePurchases = async () => {
   try { const out = await A.billing.restore(); U.commit(); U.toast(out.length ? `Restored ${out.length} purchase${out.length > 1 ? 's' : ''}` : 'No purchases found for this Google account'); }
@@ -6172,7 +6263,7 @@ act.ownerSetup = () => {
   const c = net() ? net().config() : A.ONLINE.github, name = c.dataRepo.split('/')[1];
   U.sheet('Game owner setup', `<ol class="small muted" style="margin:0 0 0 18px;padding:0;display:grid;gap:6px">
     <li>On GitHub, create a <b>public</b> repository named <b>${esc(name)}</b>, with a README.</li>
-    <li><a href="https://github.com/settings/personal-access-tokens/new?name=ASCEND%20online%20play&amp;description=ASCEND%20online%20play&amp;contents=write" target="_blank" rel="noopener">Create a fine-grained key</a>. Under Repository access pick <b>Only select repositories</b> and choose only ${esc(name)}. Under Permissions give <b>Contents: Read and write</b> and nothing else.</li>
+    <li><a href="https://github.com/settings/personal-access-tokens/new?name=Metanoia%20online%20play&amp;description=Metanoia%20online%20play&amp;contents=write" target="_blank" rel="noopener">Create a fine-grained key</a>. Under Repository access pick <b>Only select repositories</b> and choose only ${esc(name)}. Under Permissions give <b>Contents: Read and write</b> and nothing else.</li>
     <li>Paste the key here. It starts with github_pat_.</li></ol>
     <div class="field" style="margin-top:10px"><label for="ownKey">Key for ${esc(name)}</label><input id="ownKey" class="mono" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></div>
     <button class="btn primary block" type="button" onclick="ASC.act.ownerSave()">Save and open online play</button>
@@ -6378,7 +6469,7 @@ OB.attrStart = k => { const r = OB.d.rates[k]; return r ? [6, 10, 14, 18, 22][r 
 
 OB.views = {
   init: () => ({ body: `<div class="ob-body" style="justify-content:center"><div class="boot">
-      ${['> ASCEND kernel ............ OK', '> Local storage ............ OK', '> Offline mode ............. READY', '> Progression engine ....... OK', '> Scanning for player ...... FOUND'].map((l, i) => `<div style="animation-delay:${i * 0.35}s">${l}</div>`).join('')}
+      ${['> METANOIA core ............ OK', '> Local storage ............ OK', '> Offline mode ............. READY', '> Progression engine ....... OK', '> Scanning for player ...... FOUND'].map((l, i) => `<div style="animation-delay:${i * 0.35}s">${l}</div>`).join('')}
       <div style="animation-delay:2s;color:var(--gold);margin-top:10px">> SYSTEM INITIALIZED</div></div></div>`, primary: 'Continue', noBack: true }),
   awaken: () => ({ body: `<div class="awaken"><div><div class="ring lit">${I('spark', 40)}</div><div class="eyebrow blue">System message</div>
       <h1>The light chose you.<br>You are now a <span class="blue">Player</span>.</h1><p class="lead">Your real life becomes the game. Your decisions become experience. Your accomplishments decide your level.</p></div></div>`, primary: 'Accept' }),
@@ -6404,9 +6495,9 @@ OB.views = {
       <div class="card" style="margin:12px 0"><div class="row between"><span class="small muted">Start</span><span class="mono">LV 1 · RANK E</span></div></div>
       <div class="card"><div class="card-head"><h2>Daily challenges</h2></div><div class="list">${daily.map(c => `<div class="item"><div class="grow"><div class="t">${esc(c.title)}</div><div class="s">${esc(catName(c.cat))}</div></div><span class="exp">+${E.challengeExp(c)}</span></div>`).join('')}</div>
       <p class="tiny dim" style="margin-top:8px">Plus ${g.challenges.filter(c => c.cad !== 'daily').length} weekly, monthly, epic and boss challenges.</p></div>
-      <div class="card" style="margin-top:12px"><div class="card-head"><h2>Starting attributes</h2></div>${A.ATTR_KEYS.map(k => `<div class="attr-row"><span class="small">${A.ATTRS[k]}</span><b>${OB.attrStart(k)}</b>${U.bar(OB.attrStart(k))}</div>`).join('')}</div>`, primary: 'Activate ASCEND' }; },
+      <div class="card" style="margin-top:12px"><div class="card-head"><h2>Starting attributes</h2></div>${A.ATTR_KEYS.map(k => `<div class="attr-row"><span class="small">${A.ATTRS[k]}</span><b>${OB.attrStart(k)}</b>${U.bar(OB.attrStart(k))}</div>`).join('')}</div>`, primary: 'Activate Metanoia' }; },
   activate: () => ({ body: `<div class="awaken"><div><div class="ring" style="border-color:#f0c67499;box-shadow:0 0 50px #f0c67433">${I('check', 44)}</div><div class="eyebrow" style="color:var(--gold)">System</div>
-      <h1>ASCEND system activated.</h1><p class="lead">Welcome, ${esc(OB.d.name || 'Player')}. Your first missions are ready.</p></div></div>`, primary: 'Enter', noBack: true, finish: true })
+      <h1>Metanoia system activated.</h1><p class="lead">Welcome, ${esc(OB.d.name || 'Player')}. Your first missions are ready.</p></div></div>`, primary: 'Enter', noBack: true, finish: true })
 };
 
 OB.render = () => {
@@ -6453,27 +6544,50 @@ OB.finish = () => {
 const ST = A.story = { run: 0, fast: false, root: null, pending: null, opts: {} };
 ST.CANCEL = { cancelled: true };
 
-// The shadows speak to despair, doubt and giving up on growth. Nothing here is about harm.
-ST.NARR = 'Somewhere between who you are and who you could be…';
+// Metanoia (v6): the player at the edge of giving up on their life's goals. Heavy, grey, exhausted: despair and
+// emptiness only. Nothing here names harm, a method or an act. Then the light answers in poems, not pep talk.
+ST.NARR = 'Somewhere between the person you were and the one you stopped believing in…';
+ST.MONO = [
+  'Another morning. The weight is on my chest before I even open my eyes.',
+  'I used to make plans. I can’t remember what wanting something felt like.',
+  'Every list I wrote is still there. Unfinished. Like me.',
+  'I tell them I’m fine. It’s easier than explaining the grey.',
+  'The bills keep coming. The messages stay unanswered. The days melt into one long night.',
+  'I’m not even sad anymore. I’m just… empty.',
+  'I keep failing at the same small things. Maybe that is all I am.',
+  'I am so tired of trying.',
+  'Maybe I should just stop.'
+];
 ST.RUIN = ['This city was once full of plans.', 'Now only the rain remembers them.'];
-ST.WATCH = 'You are not alone here.';
-ST.HUNT = ['They are closing in.', 'Every goal you dropped gave them a little more strength.'];
-ST.FALL = 'Your light grows faint.';
-ST.INTERRUPT = ['[ SYSTEM INTERRUPT ]', 'Unregistered potential detected.', 'Suspending defeat.'];
-ST.ACTIVATE = ['ASCEND SYSTEM · ACTIVATED', 'Linking Player', 'Status window online', 'Mission engine online', 'Registration required'];
+ST.WATCH = 'The voices are here again.';
+ST.HUNT = ['Every promise you broke gave them a voice.', 'Every day you stayed in bed, they grew a little louder.'];
+ST.FALL = 'So I stopped reaching. And the grey came in.';
+ST.INTERRUPT = ['[ A SIGNAL IN THE ASH ]', 'A heart still beating, faintly.', 'This is not the end of you.'];
+ST.ACTIVATE = ['METANOIA · A SECOND CHANCE', 'Player found in the dark', 'Missions awakening', 'Registration required'];
 ST.SHADOWS = [
   [0, 'Another fresh start? You have had a hundred of those.'],
-  [3, 'Every plan you make ends the same way. Unfinished.'],
+  [3, 'Look at everything you left unfinished. It is all still waiting, and so are we.'],
   [1, 'Nobody is waiting for you to become anything.'],
-  [4, 'Stop reaching. Wanting more only makes it hurt.'],
-  [2, 'Stay here with us. It is so much quieter when you give up.']
+  [4, 'Stop reaching. Wanting more only makes it heavier.'],
+  [2, 'Lie down here with us. It is so much quieter when you give up on yourself.']
 ];
 ST.CHORUS = 'Give up.';
-ST.HOPE = ['…Can you hear me?', 'Don’t listen to them. It is not too late.', 'There is still hope in you. I can see it, even here.'];
-ST.WAIT = ['Then I will wait here with you. Take your time.', 'I am not going anywhere. Whenever you are ready.'];
-ST.OFFER = ['Then let me give you a chance. A chance in life.', 'A chance to become who you were meant to be.'];
-ST.CHARGE = ['You can do this.', 'You were never too far gone. You were only getting started.', 'Every step from here is yours.',
-  'The voices were wrong about you.', 'Rise, Player. Your story starts now.'];
+ST.HOPE = [
+  'Hush. Not every ending is the end.',
+  'Even the longest night still owes the world a morning.',
+  'A seed in the dark does not know it is growing. It only waits, and holds on.',
+  'You are not breaking down. You are breaking open.',
+  'The weight you carry was never proof that you are weak, only of how long you have held on.'
+];
+ST.WAIT = ['Then I will sit with you in the dark. Light can be patient.', 'No hurry. Dawn has never once been late.'];
+ST.OFFER = [
+  'Then rise with me. Not all at once. One small step, and then another.',
+  'Here, the days you fight for are counted, and no small victory is forgotten.',
+  'This is Metanoia: a turning of the heart. A second chance at your own life.',
+  'The shadows will come back. This time, you will have a way to fight them.'
+];
+ST.CHARGE = ['Rise. Not because the pain is gone, but because you are still here.', 'Every ember remembers it was once a fire.',
+  'The road back is walked one honest step at a time.', 'Your story did not end. It turned the page.', 'Rise, Player. The fight back begins now.'];
 
 ST.fig = (i, x, y, s) => `<div class="st-fig" data-i="${i}" style="--x:${x}%;--y:${y}%;--s:${s};--d:${(i * 0.7).toFixed(1)}s">
   <svg viewBox="0 0 100 170" aria-hidden="true"><defs><radialGradient id="stg${i}" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#1a1026"/><stop offset=".7" stop-color="#07050c"/><stop offset="1" stop-color="#000"/></radialGradient></defs>
@@ -6505,7 +6619,7 @@ ST.markup = () => `<canvas class="st-rain" aria-hidden="true"></canvas><div clas
   <div class="st-sys" id="stSys"></div>
   <div class="st-warp warp">${FX.warpLines(56)}</div>
   <div class="st-flash"></div>
-  <div class="st-gate"><div class="st-logo">ASCEND</div><div class="st-sub">The System Awakening</div>
+  <div class="st-gate">${U.logo ? U.logo(96, 'st-emblem') : ''}<div class="st-logo">METANOIA</div><div class="st-sub">every ending is a door</div>
     <button type="button" class="st-begin" id="stBegin" onclick="ASC.story.begin()"><span>Tap to begin</span></button>
     <div class="st-hint">Best with sound on · about ninety seconds</div></div>
   <div class="st-ctl"><button type="button" id="stMute" onclick="ASC.story.mute()" aria-label="Sound">${I('bell', 16)}<span>Sound on</span></button>
@@ -6556,7 +6670,7 @@ ST.play = (opts = {}) => {
   ST.end(true, true);
   ST.opts = opts; ST.run++;
   const r = ST.root = document.createElement('div');
-  r.className = 'story'; r.id = 'story'; r.setAttribute('role', 'dialog'); r.setAttribute('aria-label', 'ASCEND prologue');
+  r.className = 'story'; r.id = 'story'; r.setAttribute('role', 'dialog'); r.setAttribute('aria-label', 'Metanoia prologue');
   r.innerHTML = ST.markup(); r.dataset.phase = 'gate'; r.classList.add('ph-gate');
   document.body.appendChild(r); document.body.classList.add('in-story');
   const top = $('top'), nav = $('nav'); if (top) top.classList.add('hidden'); if (nav) nav.classList.add('hidden');
@@ -6577,7 +6691,11 @@ ST.seq = async id => {
   const g = () => ST.guard(id);
   // A broken world
   ST.unphase('gate'); ST.phase('ruin'); ST.weather(true); SND.drone('dark', [43.7, 46.2, 65.4], { vol: 0.07 }); SND.play('rain'); SND.play('intro');
-  await ST.sleep(1400); g();
+  await ST.sleep(1600); g();
+  // A monologue at the edge of giving up
+  ST.phase('mono');
+  for (const text of ST.MONO) await ST.speak(id, text, 'mono', 2400 + text.length * 22);
+  ST.unphase('mono'); ST.line(''); await ST.sleep(900); g();
   for (const text of ST.RUIN) await ST.speak(id, text, 'narr', 2600);
   // Watchers in the distance
   ST.phase('watch'); await ST.speak(id, ST.WATCH, 'narr', 2400);
@@ -6608,36 +6726,36 @@ ST.seq = async id => {
   ST.phase('glow'); SND.play('spark'); SND.drone('light', [220, 277.2, 329.6], { type: 'sine', vol: 0.03, cut: 1400, lfo: 0.2, fade: 3 });
   await ST.sleep(1500); g();
   ST.phase('hope');
-  for (const text of ST.HOPE) await ST.speak(id, text, 'guide', 2300);
+  for (const text of ST.HOPE) await ST.speak(id, text, 'guide poem', 2600 + text.length * 18);
   // First choice: continue?
   for (let n = 0; ; n++) {
     ST.line('');
-    const yes = await ST.ask('A signal is reaching you through the dark.', 'Do you want to continue?', 'Continue', 'Stay in the dark'); g();
+    const yes = await ST.ask('A small light is waiting for you.', 'Will you keep going?', 'Keep going', 'Stay in the dark'); g();
     if (yes) break;
     ST.phase('dim'); await ST.speak(id, ST.WAIT[n % 2], 'guide', 2200); ST.unphase('dim');
   }
   ST.phase('near');
-  for (const text of ST.OFFER) await ST.speak(id, text, 'guide', 2300);
+  for (const text of ST.OFFER) await ST.speak(id, text, 'guide poem', 2600 + text.length * 18);
   // Second choice: accept the chance?
   for (let n = 0; ; n++) {
     ST.line('');
-    const yes = await ST.ask('You are being offered a chance in life.', 'Will you accept this chance?', 'Accept', 'Not yet'); g();
+    const yes = await ST.ask('A second chance at your life.', 'Will you take it?', 'I will', 'Not yet'); g();
     if (yes) break;
     ST.phase('dim'); await ST.speak(id, ST.WAIT[(n + 1) % 2], 'guide', 2200); ST.unphase('dim');
   }
-  ST.line('CHANCE ACCEPTED · Initializing Player', 'sys'); SND.play('choice'); await ST.sleep(1300); g();
+  ST.line('SECOND CHANCE ACCEPTED', 'sys'); SND.play('choice'); await ST.sleep(1300); g();
   // Infusion of light
   ST.phase('infuse'); ST.line(''); SND.stop('light', 1); SND.play('infuse'); FX.buzz([30, 40, 30, 40, 80]); ST.motes(40);
   const q = ST.$('.st-quote');
   for (let i = 0; i < ST.CHARGE.length; i++) {
     if (q) { q.innerHTML = `<span style="--k:${i}">${esc(ST.CHARGE[i])}</span>`; q.classList.remove('pop'); void q.offsetWidth; q.classList.add('pop'); }
     ST.motes(18); if (i % 2) SND.play('pulse'); FX.buzz(25);
-    await Promise.all([SND.say(ST.CHARGE[i], 'hero', ST.fast), ST.sleep(1800)]); g();
+    await Promise.all([SND.say(ST.CHARGE[i], 'hero', ST.fast), ST.sleep(2200 + ST.CHARGE[i].length * 16)]); g();
   }
   if (q) q.innerHTML = '';
   // The System activates
   ST.phase('activate'); ST.hud(ST.ACTIVATE, 'boot'); SND.play('accept'); FX.buzz([20, 40, 20]);
-  await Promise.all([SND.say('ASCEND system activated. Registration required.', 'system', ST.fast), ST.sleep(3000)]); g();
+  await Promise.all([SND.say('Metanoia system activated. Registration required.', 'system', ST.fast), ST.sleep(3000)]); g();
   ST.hud([]);
   // Teleport
   ST.phase('warp'); SND.play('warp'); FX.buzz([20, 20, 20, 20, 120]); await ST.sleep(1700); g();
@@ -6676,12 +6794,12 @@ A.story.beast = (shape, i, cls) => U.creature(shape, null, { cls, label: 'shadow
 
 </script>
 <script>
-/* ===== MODULE: news — announcements and notices from the ASCEND admin =====
+/* ===== MODULE: news — announcements and notices from the Metanoia admin =====
    The admin app (admin/index.html) writes admin/news.json in the ASCEND-Online repository, signed with the admin's own key.
    Every player's app reads it (no account, nothing is sent), checks the signature against the admin ID that the
    game's board Action pinned in players.json, and shows what is current. Anything else in that file is ignored, so the
    shared game key alone cannot post announcements. Works with online play off: reading a public file shares nothing.
-   Phone notifications use the same system as reminders, while ASCEND is open or recently used. */
+   Phone notifications use the same system as reminders, while Metanoia is open or recently used. */
 (() => {
 const N = A.news = { items: [], adminId: null, at: null, busy: false, error: '' };
 const S = () => A.state;
@@ -6770,7 +6888,7 @@ V.news = () => {
   ${N.error ? `<p class="tiny red">${esc(N.error)}</p>` : ''}
   <section class="card"><label class="row small" style="margin-bottom:10px"><input type="checkbox" style="width:20px;min-height:20px" ${s.news.on ? 'checked' : ''} onchange="ASC.act.newsOn(this.checked)"> Check for game news</label>
     <label class="row small"><input type="checkbox" style="width:20px;min-height:20px" ${s.news.notify ? 'checked' : ''} onchange="ASC.act.newsNotify(this.checked)"> Show news as phone notifications</label>
-    <p class="tiny dim" style="margin-top:8px">Reading news sends nothing about you. Notifications appear while ASCEND is open or recently used.</p>
+    <p class="tiny dim" style="margin-top:8px">Reading news sends nothing about you. Notifications appear while Metanoia is open or recently used.</p>
     <button class="link" style="margin-top:4px" onclick="ASC.act.newsCheck()">Check now</button></section></div>`;
 };
 A.act.newsOn = v => { S().news.on = !!v; A.save(); if (v) N.refresh(true); else N.items = []; U.refresh(); };
@@ -6920,6 +7038,207 @@ U.render = k => { const key = JSON.stringify(TH.current()); if (key !== applied)
 
 </script>
 <script>
+/* ===== MODULE: poetry (Metanoia v6) =====
+   Short original verses that run through the game: a verse of the day on Home, a line under every reward, failure,
+   level and Sin scene, a line on each record sheet and in empty screens. Every line was written for Metanoia.
+   Also: records are sealed by pressing and holding (a tap with a keyboard still works), and each record can carry
+   how the player feels afterwards. */
+(() => {
+const st = () => A.state;
+A.VERSES = {
+  dawn: [
+    'Every ending is a door.', 'The night is long, but it is not forever.', 'You do not have to be fearless. You only have to begin.',
+    'Small steps still leave footprints.', 'A heart that turns around is not lost. It is finding its way.',
+    'Some days, rising is the whole victory.', 'The sky does not apologise for the storm. It simply clears.',
+    'What you water, grows. Even you.', 'Begin again. Begin as many times as it takes.', 'The light you are looking for has your name on it.',
+    'Not all at once. Just today.', 'You are allowed to be a work in progress and a masterpiece at the same time.',
+    'Ash is only the soil a phoenix grows in.', 'Hold on. Mornings were made for people like you.', 'Every time you got back up is a quiet medal.',
+    'You survived every day you thought you could not. Count them.', 'Slow is still forward.'
+  ],
+  finance: ['Every coin you keep is a promise to your future self.', 'Small savings are quiet seeds; one day they are shade.',
+    'Know where the money goes, and it stops leading you.', 'Debt is a heavy cloak. Take it off one thread at a time.', 'Wealth begins as attention.'],
+  health: ['Your body has carried you through every bad day. Carry it well today.', 'Water, rest, a short walk: small rituals, big mercy.',
+    'Strength is built in the quiet hours nobody sees.', 'Breathe in what you need. Breathe out what you do not.', 'Move a little, and the heaviness moves too.'],
+  mind: ['Feelings are weather, not the whole sky.', 'Write it down. A named weight is lighter.', 'Be gentle with the person in the mirror. They are trying.',
+    'Gratitude is a lamp you can carry into any room.', 'The storm inside you is real. So is the calm after it.'],
+  learning: ['Every page is a step out of the dark.', 'Confusion is the door. Keep knocking.', 'A mind that grows cannot stay small for long.',
+    'Ten quiet minutes a day can move a mountain in a year.', 'You were not born knowing. You were born able to learn.'],
+  social: ['Reach out. Somebody has been hoping you would.', 'A single message can pull two people out of the cold.',
+    'You are someone\u2019s reason to smile. Let them see you.', 'Love is a verb. Do one small thing with it today.'],
+  productivity: ['Finish one small thing, and the rest gets lighter.', 'Discipline is remembering what you want most.',
+    'The task you fear most is often the door you need.', 'Done is a quiet kind of brave.'],
+  victory: ['Another shadow falls. Another piece of you returns.', 'This is what fighting back looks like.', 'Proof, written in your own hand.',
+    'The person you were would be proud of you today.', 'One more ember, and the fire grows.', 'You kept a promise to yourself.',
+    'Look at you, rising.', 'The voices were wrong about you.'],
+  fail: ['Falling is not the end of the story. Staying down would be, and you will not.', 'Even the moon has nights it cannot be seen.',
+    'A missed day is a comma, not a full stop.', 'Rest if you must, but do not let the grey keep you.', 'The fire went low. It did not go out.'],
+  level: ['You are not who you were yesterday.', 'Higher now. The view changes when you climb.', 'Growth is quiet, until it is not.'],
+  sin: ['Name the shadow, and it loses half its voice.', 'What you feed grows. Starve the Sin.', 'Every mission is a blade in the dark.'],
+  empty: ['Blank pages are only waiting for you.', 'Nothing here yet. Everything is still possible.', 'Quiet, for now. Begin when you are ready.'],
+  record: ['Write it down. Let it be real.', 'A record is a footprint. Leave one.', 'What you measure, you can change.', 'Honest words are the first step back.']
+};
+const CAT_MAP = { finance: 'finance', health: 'health', fitness: 'health', mind: 'mind', relationships: 'social', social: 'social', learning: 'learning', career: 'productivity', productivity: 'productivity' };
+// Picks a verse. With a seed the same verse comes back (for the day's verse); without one it rotates.
+let rot = 0;
+U.verse = (cat = 'dawn', seed) => { const list = A.VERSES[CAT_MAP[cat] || cat] || A.VERSES.dawn; const i = seed == null ? (rot++ + Math.floor(Math.random() * list.length)) : Math.abs(seed); return list[i % list.length]; };
+U.verseOfDay = () => { const d = A.today(); let h = 0; for (const c of d) h = (h * 31 + c.charCodeAt(0)) | 0; return U.verse('dawn', h); };
+U.verseHtml = (text, cls = '') => `<blockquote class="mt-verse ${cls}"><span>${esc(text)}</span></blockquote>`;
+
+/* ---------- scenes carry a verse ---------- */
+const VERSE_FOR = { complete: 'victory', fail: 'fail', level: 'level', ach: 'victory', foe: 'sin' };
+const push0 = FX.push;
+FX.push = (kind, data) => { if (VERSE_FOR[kind] && data && typeof data === 'object' && !data.quote) data = Object.assign({}, data, { quote: U.verse(VERSE_FOR[kind]) }); return push0(kind, data); };
+['fail', 'level', 'ach', 'foe'].forEach(k => { const sc = FX.scenes[k]; if (!sc) return; const h = sc.html;
+  sc.html = d => { const out = h(d); if (!d || !d.quote || /mt-verse/.test(out)) return out; const v = `<blockquote class="mt-verse sc-verse"><span>${esc(d.quote)}</span></blockquote>`;
+    const at = out.lastIndexOf('<button'); return at > 0 ? out.slice(0, at) + v + out.slice(at) : out.replace(/<\/div>\s*$/, v + '</div>'); }; });
+
+/* ---------- Home: the verse of the day ---------- */
+const home0 = V.home;
+V.home = (...a) => { const out = home0(...a); const v = `<section class="mt-daily" aria-label="Verse of the day">${U.logo ? U.logo(26, 'mt-daily-ico') : ''}<div><span class="mt-daily-k">Today</span><p>${esc(U.verseOfDay())}</p></div></section>`;
+  const at = out.indexOf('</section>'); return at > 0 ? out.slice(0, at + 10) + v + out.slice(at + 10) : v + out; };
+/* ---------- empty screens get a line too ---------- */
+const empty0 = U.empty;
+U.empty = text => empty0(text).replace(/<\/div>$/, `<span class="mt-empty-v">${esc(U.verse('empty'))}</span></div>`);
+
+/* ---------- record sheets: a verse, how it feels, and press-and-hold to seal ---------- */
+const recSheet0 = A.act.recSheet;
+A.act.recSheet = (type, id, subId = '') => {
+  recSheet0(type, id, subId);
+  const root = $('sheetRoot'), btn = root && root.querySelector('#rcSave'); if (!btn) return;
+  const head = root.querySelector('.rec-for'); if (head && !root.querySelector('.mt-verse')) head.insertAdjacentHTML('afterend', U.verseHtml(U.verse('record'), 'rec-verse'));
+  const actions = btn.closest('.actions');
+  if (actions && !root.querySelector('.feel')) actions.insertAdjacentHTML('beforebegin', `<div class="field"><label>How does it feel now? (optional)</label><div class="feel" role="radiogroup">${[['heavier', 'Heavier'], ['same', 'The same'], ['lighter', 'Lighter']].map(([v, l]) => `<button type="button" class="feel-o" role="radio" aria-checked="false" data-v="${v}" onclick="ASC.act.feel(this)">${l}</button>`).join('')}</div></div>`);
+  btn.classList.add('seal'); btn.innerHTML = `<span class="seal-fill"></span><span class="seal-t">${esc(btn.textContent)}</span><span class="seal-h">Hold to seal</span>`;
+  btn.setAttribute('aria-label', btn.textContent.replace('Hold to seal', '').trim() + '. Press and hold to seal.');
+  A.act.holdify(btn);
+};
+A.act.feel = b => { b.parentNode.querySelectorAll('.feel-o').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b ? 'true' : 'false'); }); SND.play && SND.play('tap'); };
+// Press and hold to confirm. A pointer tap that lets go early only hints; a click with no pointer (keyboard, assistive tech) still works.
+A.act.HOLD_MS = 650;
+A.act.holdify = btn => {
+  const fn = btn.onclick; btn.onclick = null; let timer = null, down = false, ptr = false, done = false;
+  const fire = () => { if (done) return; done = true; if (fn) fn.call(btn, new Event('click')); setTimeout(() => { done = false; }, 400); };
+  const stop = hint => { clearTimeout(timer); timer = null; down = false; btn.classList.remove('holding'); if (hint) { btn.classList.add('hint'); setTimeout(() => btn.classList.remove('hint'), 900); } };
+  btn.addEventListener('pointerdown', e => { if (e.button > 0) return; ptr = true; down = true; btn.classList.add('holding'); FX.buzz(8);
+    timer = setTimeout(() => { timer = null; down = false; btn.classList.remove('holding'); btn.classList.add('sealed'); FX.buzz([12, 30, 24]); fire(); }, A.act.HOLD_MS); });
+  btn.addEventListener('pointerup', () => { if (down) stop(true); });
+  ['pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, () => { if (down) stop(false); }));
+  btn.addEventListener('keydown', () => { ptr = false; });
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  // A click that follows a pointer press is handled by the hold above; any other click (keyboard, screen reader, scripts) saves at once.
+  btn.addEventListener('click', e => { if (ptr) { ptr = false; return; } fire(); });
+};
+const recSave0 = A.act.recSave;
+A.act.recSave = (type, id, subId = '') => {
+  const root = $('sheetRoot'), f = root && root.querySelector('.feel-o.on'), feel = f ? f.dataset.v : '';
+  const before = (st().records || []).length; const out = recSave0(type, id, subId);
+  const rs = st().records || []; if (feel && rs.length > before) { rs[rs.length - 1].feel = feel; A.save(); }
+  return out;
+};
+})();
+
+</script>
+<script>
+/* ===== MODULE: reminders after the app is closed (Metanoia v6) =====
+   A web page cannot set a real alarm. What this module does, from most to least reliable:
+   1. Native alarms. When Metanoia runs inside an Android wrapper that offers the bridge described in
+      docs/REMINDERS.md (window.MetanoiaNative, or Capacitor's LocalNotifications plugin), every reminder for the
+      next 7 days is handed to Android as an exact alarm. These ring with the app closed, the screen off and after
+      a restart, like an alarm clock.
+   2. Scheduled notifications (Notification Triggers) where a browser still offers them.
+   3. The service worker's periodic check (installed app, Chrome on Android): best effort, often hours late.
+   4. While the app is open or just in the background: on time (src/47-notify.js).
+   Reminder texts carry a short verse. */
+(() => {
+const N = A.notify, DAY = 864e5;
+N.native = () => {
+  const w = window;
+  if (w.MetanoiaNative && typeof w.MetanoiaNative.schedule === 'function') return 'bridge';
+  const cap = w.Capacitor && w.Capacitor.Plugins && w.Capacitor.Plugins.LocalNotifications; if (cap && typeof cap.schedule === 'function') return 'capacitor';
+  return '';
+};
+N.triggers = () => typeof window.TimestampTrigger === 'function' && typeof Notification === 'function' && 'showTrigger' in Notification.prototype;
+N.mode = () => N.native() ? 'alarm' : N.triggers() ? 'scheduled' : 'open';
+
+// Every reminder for the next `days` days. Rituals and the daily reminder repeat each day; timed missions once.
+N.plan = (days = 7, now = A.now()) => {
+  const out = [], t = now.getTime(), end = t + days * DAY, seen = new Set();
+  for (const n of N.upcoming(now)) {
+    const daily = /^(rt|daily):/.test(n.key);
+    const base = Object.assign({}, n, { body: n.body + (n.verse === false ? '' : '\n' + U.verse(n.key.startsWith('daily') ? 'dawn' : n.key.startsWith('rt') ? 'health' : 'sin')) });
+    for (let at = n.at, k = 0; at < end && k < days; at += DAY, k++) {
+      const key = daily ? n.key.split(':').slice(0, 2).join(':') + ':' + new Date(at).toISOString().slice(0, 10) : n.key;
+      if (seen.has(key) || at < t - 60e3) { if (!daily) break; continue; } seen.add(key);
+      out.push(Object.assign({}, base, { key, at, id: N.idOf(key) }));
+      if (!daily) break;
+    }
+  }
+  return out.sort((a, b) => a.at - b.at).slice(0, 60);
+};
+// Android notification ids are 31-bit integers; derive a stable one from the key.
+N.idOf = key => { let h = 7; for (const c of String(key)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h) % 2147483000 + 1; };
+
+N.lastSync = '';
+N.syncClosed = async () => {
+  const s = A.state; if (!s || !s.profile.onboarded) return { mode: N.mode(), count: 0 };
+  const list = N.cfg().on ? N.plan() : [], sig = JSON.stringify(list.map(x => [x.id, x.at, x.title]));
+  if (sig === N.lastSync) return { mode: N.mode(), count: list.length, same: true };
+  N.lastSync = sig; const mode = N.native();
+  try {
+    if (mode === 'bridge') {
+      const nb = window.MetanoiaNative; if (nb.cancelAll) nb.cancelAll();
+      nb.schedule(JSON.stringify(list.map(n => ({ id: n.id, at: n.at, title: n.title, body: n.body, url: n.url || '#home', exact: true, alarm: true }))));
+    } else if (mode === 'capacitor') {
+      const LN = window.Capacitor.Plugins.LocalNotifications;
+      try { const p = await LN.checkPermissions(); if (p.display !== 'granted') await LN.requestPermissions(); } catch (e) {}
+      try { const pend = await LN.getPending(); if (pend && pend.notifications && pend.notifications.length) await LN.cancel({ notifications: pend.notifications.map(x => ({ id: x.id })) }); } catch (e) {}
+      if (list.length) await LN.schedule({ notifications: list.map(n => ({ id: n.id, title: n.title, body: n.body, schedule: { at: new Date(n.at), allowWhileIdle: true }, extra: { url: n.url || '#home' } })) });
+    } else if (N.triggers() && N.permission() === 'granted') {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) for (const n of list) if (n.at > Date.now()) await reg.showNotification(n.title, { body: n.body, tag: 'mt-' + n.id, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: n.url }, showTrigger: new window.TimestampTrigger(n.at) });
+    }
+  } catch (e) { N.lastSync = ''; }
+  return { mode: N.mode(), count: list.length };
+};
+const save0 = N.saveSchedule;
+N.saveSchedule = () => { save0(); N.syncClosed(); };
+// The native side calls this when a reminder is tapped, to open the right screen.
+window.MetanoiaOpen = url => { if (typeof url === 'string' && /^#[a-z0-9/_-]*$/i.test(url)) { location.hash = url; U.render(); } };
+
+// Settings shows, in plain words, which kind of reminder this phone gets.
+N.modeText = () => ({
+  alarm: 'Alarm reminders are on. They ring with Metanoia closed, the screen off and after a restart.',
+  scheduled: 'Reminders are scheduled with your browser. They should arrive with Metanoia closed.',
+  open: 'In a browser, reminders arrive on time only while Metanoia is open or recently used. With the app closed they can be hours late or not come at all. The Android app version can ring like an alarm.'
+}[N.mode()]);
+const settings0 = V.settings;
+V.settings = (...a) => { const out = settings0(...a); const at = out.search(/<[^>]*>[^<]*Notifications/i); const note = `<p class="small muted mt-remind" data-mode="${N.mode()}">${esc(N.modeText())}</p>`;
+  if (at < 0) return out; const close = out.indexOf('</section>', at); return close > 0 ? out.slice(0, close) + note + out.slice(close) : out; };
+})();
+
+</script>
+<script>
+/* ===== MODULE: support (Metanoia v6) =====
+   The opening story is heavy on purpose. If it sounds like a player's own life, help is one tap away, quietly:
+   a line on the title screen, a Support entry in Settings and on the last onboarding step. Numbers checked Dec 2026. */
+(() => {
+U.titles.support = 'Support';
+V.support = () => `<div class="stack"><section class="card"><h2 class="sup-h">You don’t have to carry it alone</h2>
+  <p>Metanoia is a game, and its story is about the weight some of us carry. If that weight is real for you right now, please talk to someone. Reaching out is not weakness. It is the first move of the fight back.</p></section>
+  <section class="card"><div class="eyebrow">Philippines · NCMH Crisis Hotline · free, 24/7</div>
+  <div class="list"><a class="item tap sup-call" href="tel:1553"><div class="grow"><div class="t">1553</div><div class="s">From a landline or mobile</div></div>${I('chev', 18)}</a>
+  <a class="item tap sup-call" href="tel:09190571553"><div class="grow"><div class="t">0919 057 1553</div><div class="s">Smart / TNT</div></div>${I('chev', 18)}</a>
+  <a class="item tap sup-call" href="tel:09178998727"><div class="grow"><div class="t">0917 899 8727</div><div class="s">Globe / TM</div></div>${I('chev', 18)}</a></div>
+  <p class="small muted">In immediate danger, call <a href="tel:911">911</a>.</p></section>
+  <section class="card"><div class="eyebrow">Anywhere else</div><p class="small">Find a free helpline in your country at <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>.</p></section>
+  ${U.verseHtml ? U.verseHtml('Asking for help is how the light gets in.') : ''}</div>`;
+const settings0 = V.settings;
+V.settings = (...a) => settings0(...a).replace(/<\/div>\s*$/, `<section class="card sup-entry"><div class="list"><div class="item tap" onclick="ASC.ui.go('support')"><div class="ico-box">${I('heart')}</div><div class="grow"><div class="t">Support</div><div class="s">If the heaviness feels real, talk to someone</div></div>${I('chev', 18)}</div></div></section></div>`);
+if (A.story) { const mk = A.story.markup; A.story.markup = (...a) => mk(...a).replace('<div class="st-sub">every ending is a door</div>', '<div class="st-sub">every ending is a door</div><div class="st-care">This story touches on despair. Support is in Settings.</div>'); }
+})();
+
+</script>
+<script>
 /* ===== MODULE: boot ===== */
 A.state = A.load();
 window.addEventListener('online', () => U.render(true));
@@ -6931,10 +7250,10 @@ if (A.state.profile.onboarded) U.render(); else if (A.story.shouldPlay()) A.stor
 // Game clock: time limits, Sin attacks, rituals and reminders keep moving while the app is open.
 setInterval(() => { if (A.story.root) return; if (!document.querySelector('.sheet')) U.tick(); else if (A.notify) A.notify.tick(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && A.state.profile.onboarded && !A.story.root) { U.tick(true); U.refresh(); } });
-if (A.newerData) U.toast('This data was saved by a newer ASCEND version. Changes will not be saved here.', 'warn');
+if (A.newerData) U.toast('This data was saved by a newer Metanoia version. Changes will not be saved here.', 'warn');
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').then(reg => {
-    reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) U.toast('An update is ready. It applies next time you open ASCEND.'); }); });
+    reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) U.toast('An update is ready. It applies next time you open Metanoia.'); }); });
   }).catch(() => {}));
 }
 

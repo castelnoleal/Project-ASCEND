@@ -29,7 +29,7 @@ OB.attrStart = k => { const r = OB.d.rates[k]; return r ? [6, 10, 14, 18, 22][r 
 
 OB.views = {
   init: () => ({ body: `<div class="ob-body" style="justify-content:center"><div class="boot">
-      ${['> ASCEND kernel ............ OK', '> Local storage ............ OK', '> Offline mode ............. READY', '> Progression engine ....... OK', '> Scanning for player ...... FOUND'].map((l, i) => `<div style="animation-delay:${i * 0.35}s">${l}</div>`).join('')}
+      ${['> METANOIA core ............ OK', '> Local storage ............ OK', '> Offline mode ............. READY', '> Progression engine ....... OK', '> Scanning for player ...... FOUND'].map((l, i) => `<div style="animation-delay:${i * 0.35}s">${l}</div>`).join('')}
       <div style="animation-delay:2s;color:var(--gold);margin-top:10px">> SYSTEM INITIALIZED</div></div></div>`, primary: 'Continue', noBack: true }),
   awaken: () => ({ body: `<div class="awaken"><div><div class="ring lit">${I('spark', 40)}</div><div class="eyebrow blue">System message</div>
       <h1>The light chose you.<br>You are now a <span class="blue">Player</span>.</h1><p class="lead">Your real life becomes the game. Your decisions become experience. Your accomplishments decide your level.</p></div></div>`, primary: 'Accept' }),
@@ -55,9 +55,9 @@ OB.views = {
       <div class="card" style="margin:12px 0"><div class="row between"><span class="small muted">Start</span><span class="mono">LV 1 · RANK E</span></div></div>
       <div class="card"><div class="card-head"><h2>Daily challenges</h2></div><div class="list">${daily.map(c => `<div class="item"><div class="grow"><div class="t">${esc(c.title)}</div><div class="s">${esc(catName(c.cat))}</div></div><span class="exp">+${E.challengeExp(c)}</span></div>`).join('')}</div>
       <p class="tiny dim" style="margin-top:8px">Plus ${g.challenges.filter(c => c.cad !== 'daily').length} weekly, monthly, epic and boss challenges.</p></div>
-      <div class="card" style="margin-top:12px"><div class="card-head"><h2>Starting attributes</h2></div>${A.ATTR_KEYS.map(k => `<div class="attr-row"><span class="small">${A.ATTRS[k]}</span><b>${OB.attrStart(k)}</b>${U.bar(OB.attrStart(k))}</div>`).join('')}</div>`, primary: 'Activate ASCEND' }; },
+      <div class="card" style="margin-top:12px"><div class="card-head"><h2>Starting attributes</h2></div>${A.ATTR_KEYS.map(k => `<div class="attr-row"><span class="small">${A.ATTRS[k]}</span><b>${OB.attrStart(k)}</b>${U.bar(OB.attrStart(k))}</div>`).join('')}</div>`, primary: 'Activate Metanoia' }; },
   activate: () => ({ body: `<div class="awaken"><div><div class="ring" style="border-color:#f0c67499;box-shadow:0 0 50px #f0c67433">${I('check', 44)}</div><div class="eyebrow" style="color:var(--gold)">System</div>
-      <h1>ASCEND system activated.</h1><p class="lead">Welcome, ${esc(OB.d.name || 'Player')}. Your first missions are ready.</p></div></div>`, primary: 'Enter', noBack: true, finish: true })
+      <h1>Metanoia system activated.</h1><p class="lead">Welcome, ${esc(OB.d.name || 'Player')}. Your first missions are ready.</p></div></div>`, primary: 'Enter', noBack: true, finish: true })
 };
 
 OB.render = () => {

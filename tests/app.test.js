@@ -304,7 +304,7 @@ section('Local dates (Philippines time)');
   eq(t.A.addDays('2026-03-01', -1), '2026-02-28', 'date maths');
 }
 
-require('./v3.test.js')({ boot, onboard, click, goto, ok, eq, section, rec }).then(() => require('./story.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v4.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v5.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./admin.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v51.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => {
+require('./v3.test.js')({ boot, onboard, click, goto, ok, eq, section, rec }).then(() => require('./story.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v4.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v5.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./admin.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v51.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v6.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => {
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 }).catch(e => { console.log('  CRASH', e && e.stack); process.exit(1); });

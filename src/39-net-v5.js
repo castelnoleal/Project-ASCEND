@@ -90,7 +90,7 @@ net.installKey = async tok => {
   const cur = await fetch(`${path}?ref=${encodeURIComponent(cfg.dataBranch)}`, { headers: h, cache: 'no-store' });
   const sha = cur.ok ? (await cur.json()).sha : undefined;
   const k = net.scramble(tok);
-  const put = await fetch(path, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, h), body: JSON.stringify({ message: 'ASCEND online key', content: net.b64text(JSON.stringify({ v: 1, k })), branch: cfg.dataBranch, sha }) });
+  const put = await fetch(path, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, h), body: JSON.stringify({ message: 'Metanoia online key', content: net.b64text(JSON.stringify({ v: 1, k })), branch: cfg.dataBranch, sha }) });
   if (put.status === 403 || put.status === 404) throw fail(`The key needs Contents: Read and write on ${name}.`, 'perm');
   if (!put.ok) throw fail(`GitHub would not save the key (error ${put.status}).`, 'save');
   try { localStorage.setItem(net.KEY_CACHE, k); } catch (e) {}

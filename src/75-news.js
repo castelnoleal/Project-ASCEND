@@ -1,9 +1,9 @@
-/* ===== MODULE: news — announcements and notices from the ASCEND admin =====
+/* ===== MODULE: news — announcements and notices from the Metanoia admin =====
    The admin app (admin/index.html) writes admin/news.json in the ASCEND-Online repository, signed with the admin's own key.
    Every player's app reads it (no account, nothing is sent), checks the signature against the admin ID that the
    game's board Action pinned in players.json, and shows what is current. Anything else in that file is ignored, so the
    shared game key alone cannot post announcements. Works with online play off: reading a public file shares nothing.
-   Phone notifications use the same system as reminders, while ASCEND is open or recently used. */
+   Phone notifications use the same system as reminders, while Metanoia is open or recently used. */
 (() => {
 const N = A.news = { items: [], adminId: null, at: null, busy: false, error: '' };
 const S = () => A.state;
@@ -92,7 +92,7 @@ V.news = () => {
   ${N.error ? `<p class="tiny red">${esc(N.error)}</p>` : ''}
   <section class="card"><label class="row small" style="margin-bottom:10px"><input type="checkbox" style="width:20px;min-height:20px" ${s.news.on ? 'checked' : ''} onchange="ASC.act.newsOn(this.checked)"> Check for game news</label>
     <label class="row small"><input type="checkbox" style="width:20px;min-height:20px" ${s.news.notify ? 'checked' : ''} onchange="ASC.act.newsNotify(this.checked)"> Show news as phone notifications</label>
-    <p class="tiny dim" style="margin-top:8px">Reading news sends nothing about you. Notifications appear while ASCEND is open or recently used.</p>
+    <p class="tiny dim" style="margin-top:8px">Reading news sends nothing about you. Notifications appear while Metanoia is open or recently used.</p>
     <button class="link" style="margin-top:4px" onclick="ASC.act.newsCheck()">Check now</button></section></div>`;
 };
 A.act.newsOn = v => { S().news.on = !!v; A.save(); if (v) N.refresh(true); else N.items = []; U.refresh(); };

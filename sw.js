@@ -1,8 +1,8 @@
-/* ASCEND service worker: offline app shell, refreshed in the background when online,
+/* Metanoia service worker: offline app shell, refreshed in the background when online,
    plus best-effort reminders from the schedule the app saves (see src/47-notify.js). */
-const CACHE = 'ascend-shell-v5-2';
+const CACHE = 'metanoia-shell-v6-0';
 const KEEP = [CACHE, 'ascend-notify'];
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
+const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
@@ -20,7 +20,7 @@ self.addEventListener('fetch', e => {
     return cached || network;
   }));
 });
-// Tapping a notification opens ASCEND on the right screen.
+// Tapping a notification opens Metanoia on the right screen.
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = new URL((e.notification.data && e.notification.data.url) || '#home', self.registration.scope).href;

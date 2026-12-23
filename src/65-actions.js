@@ -121,17 +121,17 @@ act.saveSettings = () => { const s = st(), n = U.val('setName'); if (!n) return 
 act.exportData = () => {
   const s = st(); s.meta.lastBackup = nowIso(); A.save();
   const blob = new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = url; a.download = 'ASCEND-backup-' + A.today() + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  a.href = url; a.download = 'metanoia-backup-' + A.today() + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   U.refresh(); U.toast('Backup exported. Keep the file somewhere safe.');
 };
 act.importData = e => {
   const file = e.target.files && e.target.files[0]; if (!file) return;
   const r = new FileReader();
-  r.onload = () => { try { const s = A.parseBackup(r.result); if (!U.confirm('Replace all ASCEND data on this device with this backup?')) return; A.state = s; A.save(); U.go('home'); U.render(); U.toast('Backup restored'); }
-    catch (err) { U.toast('That file is not a valid ASCEND backup.', 'warn'); } finally { e.target.value = ''; } };
+  r.onload = () => { try { const s = A.parseBackup(r.result); if (!U.confirm('Replace all Metanoia data on this device with this backup?')) return; A.state = s; A.save(); U.go('home'); U.render(); U.toast('Backup restored'); }
+    catch (err) { U.toast('That file is not a valid Metanoia backup.', 'warn'); } finally { e.target.value = ''; } };
   r.readAsText(file);
 };
-act.resetAll = () => { if (!U.confirm('Erase all ASCEND data on this device? Export a backup first if you might need it.')) return; if (!U.confirm('This cannot be undone. Erase everything?')) return;
+act.resetAll = () => { if (!U.confirm('Erase all Metanoia data on this device? Export a backup first if you might need it.')) return; if (!U.confirm('This cannot be undone. Erase everything?')) return;
   try { localStorage.removeItem(A.KEY); localStorage.removeItem(A.KEY_PREV); localStorage.removeItem(A.KEY_V1); localStorage.removeItem('ascend.portalkey'); localStorage.removeItem('ascend.ghtoken'); localStorage.removeItem('ascend.netconfig'); } catch (e) {}
   A.state = A.normalize(A.fresh()); location.hash = ''; A.onboarding.start(); };
 

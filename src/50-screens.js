@@ -202,7 +202,7 @@ V.settings = () => {
     <div class="field"><label for="setName">Player name</label><input id="setName" maxlength="28" value="${esc(s.profile.name)}"></div>
     <div class="field"><label for="setDiff">Default difficulty for new missions</label><select id="setDiff">${U.opts([['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']], s.profile.difficulty)}</select></div>
     <div class="field"><label for="setCur">Currency</label><select id="setCur">${U.opts([['PHP', 'PHP · Philippine peso'], ['USD', 'USD · US dollar'], ['EUR', 'EUR · Euro'], ['JPY', 'JPY · Japanese yen'], ['SGD', 'SGD · Singapore dollar']], s.settings.currency)}</select></div>
-    <div class="field"><label for="setMotion">Animations</label><select id="setMotion">${U.opts([['full', 'Full · scenes, particles and transitions'], ['reduced', 'Reduced · gentle fades only'], ['off', 'Off']], s.settings.motion)}</select></div>
+    <div class="field"><label for="setMotion">Animations</label><select id="setMotion">${U.opts([['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']], s.settings.motion)}</select></div>
     <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="setHap" style="width:20px;min-height:20px" ${s.settings.haptics !== false ? 'checked' : ''}> Vibrate on rewards and failures</label>
     <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="setSound" style="width:20px;min-height:20px" ${s.settings.sound !== false ? 'checked' : ''}> Sound effects</label>
     <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="setMusic" style="width:20px;min-height:20px" ${s.settings.music !== false ? 'checked' : ''}> Music</label>
@@ -224,7 +224,7 @@ V.settings = () => {
     <input id="importFile" type="file" accept="application/json,.json" hidden onchange="ASC.act.importData(event)">
   </section>
   <section class="card"><div class="card-head"><h2>Privacy</h2></div><p class="small muted">Your records stay on this device. There are no analytics and no tracking. Online play is off until you turn it on, and then it shares only your public player card.</p></section>
-  <section class="card"><div class="card-head"><h2>Reset</h2></div><p class="small muted" style="margin-bottom:12px">Erase all ASCEND data on this device and start the System Awakening again.</p><button class="btn danger block" onclick="ASC.act.resetAll()">${I('trash', 18)} Erase all data</button></section>
-  <p class="tiny dim mono" style="text-align:center">ASCEND ${A.VERSION} · DATA v${A.SCHEMA}${s.meta.migratedFrom ? ' · MIGRATED FROM ' + esc(s.meta.migratedFrom.toUpperCase()) : ''}</p>
+  <section class="card"><div class="card-head"><h2>Reset</h2></div><p class="small muted" style="margin-bottom:12px">Erase all Metanoia data on this device and start the System Awakening again.</p><button class="btn danger block" onclick="ASC.act.resetAll()">${I('trash', 18)} Erase all data</button></section>
+  <p class="tiny dim mono" style="text-align:center">Metanoia ${A.VERSION} · DATA v${A.SCHEMA}${s.meta.migratedFrom ? ' · MIGRATED FROM ' + esc(s.meta.migratedFrom.toUpperCase()) : ''}</p>
   </div>`;
 };

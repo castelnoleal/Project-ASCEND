@@ -116,7 +116,7 @@ for (const T of Object.values(A.TEMPLATES)) for (const c of T.ch) { if (c[5] ===
 /* Situations for the new paths */
 Object.assign(A.SITUATIONS, { mental: [['stress', 'I feel stressed or burnt out']], relationships: [['distance', 'I have drifted from people I care about']] });
 
-/* Motivational lines, written for ASCEND. */
+/* Motivational lines, written for Metanoia. */
 A.QUOTES = [
   'The version of you that you want to become is built in moments like this.',
   'Small wins, stacked daily, become a life you are proud of.',

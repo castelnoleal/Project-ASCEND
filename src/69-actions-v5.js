@@ -43,7 +43,7 @@ act.ownerSetup = () => {
   const c = net() ? net().config() : A.ONLINE.github, name = c.dataRepo.split('/')[1];
   U.sheet('Game owner setup', `<ol class="small muted" style="margin:0 0 0 18px;padding:0;display:grid;gap:6px">
     <li>On GitHub, create a <b>public</b> repository named <b>${esc(name)}</b>, with a README.</li>
-    <li><a href="https://github.com/settings/personal-access-tokens/new?name=ASCEND%20online%20play&amp;description=ASCEND%20online%20play&amp;contents=write" target="_blank" rel="noopener">Create a fine-grained key</a>. Under Repository access pick <b>Only select repositories</b> and choose only ${esc(name)}. Under Permissions give <b>Contents: Read and write</b> and nothing else.</li>
+    <li><a href="https://github.com/settings/personal-access-tokens/new?name=Metanoia%20online%20play&amp;description=Metanoia%20online%20play&amp;contents=write" target="_blank" rel="noopener">Create a fine-grained key</a>. Under Repository access pick <b>Only select repositories</b> and choose only ${esc(name)}. Under Permissions give <b>Contents: Read and write</b> and nothing else.</li>
     <li>Paste the key here. It starts with github_pat_.</li></ol>
     <div class="field" style="margin-top:10px"><label for="ownKey">Key for ${esc(name)}</label><input id="ownKey" class="mono" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></div>
     <button class="btn primary block" type="button" onclick="ASC.act.ownerSave()">Save and open online play</button>

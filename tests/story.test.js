@@ -19,17 +19,17 @@ module.exports = async ({ boot, onboard, goto, ok, eq, section, rec }) => {
     ok(await wait(() => d.getElementById('stYes')), 'the System asks whether to continue');
     ok(d.getElementById('story').classList.contains('ph-black'), 'the screen went to black before the light');
     ok(d.getElementById('story').classList.contains('ph-hope'), 'the light and the gentle voice came after it');
-    ok(d.querySelector('.st-dlg-q').textContent.includes('continue'), 'first prompt: continue?');
+    ok(d.querySelector('.st-dlg-q').textContent.includes('keep going'), 'first prompt: will you keep going?');
     d.getElementById('stNo').click();
     ok(await wait(() => d.getElementById('stYes')), 'saying no lets the light wait, then asks again');
-    ok(d.querySelector('.st-dlg-q').textContent.includes('continue'), 'it asks the same question again');
+    ok(d.querySelector('.st-dlg-q').textContent.includes('keep going'), 'it asks the same question again');
     d.getElementById('stYes').click();
-    ok(await wait(() => d.getElementById('stYes') && d.querySelector('.st-dlg-q').textContent.includes('accept')), 'second prompt: accept this chance?');
+    ok(await wait(() => d.getElementById('stYes') && d.querySelector('.st-dlg-q').textContent.includes('take it')), 'second prompt: will you take the second chance?');
     d.getElementById('stYes').click();
     ok(await wait(() => !d.getElementById('story')), 'accepting plays the infusion and teleport, then the story closes');
     ok(d.querySelector('.ob'), 'registration starts right after');
     ok(A.state.meta.prologueSeen && A.state.meta.prologueDone, 'the story is marked as seen and finished');
-    eq(seen, ['ruin', 'watch', 'whisper', 'hunt', 'close', 'fall', 'black', 'interrupt', 'spark', 'glow', 'hope', 'dim', 'near', 'infuse', 'activate', 'warp', 'flash'], 'scenes in order: broken world, watchers, despair, hunters, apparent defeat, System interrupts, light, hope, choices, activation, teleport');
+    eq(seen, ['ruin', 'mono', 'watch', 'whisper', 'hunt', 'close', 'fall', 'black', 'interrupt', 'spark', 'glow', 'hope', 'dim', 'near', 'infuse', 'activate', 'warp', 'flash'], 'scenes in order: broken world, the monologue, watchers, despair, hunters, apparent defeat, System interrupts, light, hope, choices, activation, teleport');
     ok(d.querySelector('.ob.ob-init'), 'registration opens on the System boot screen');
     onboard(t, { name: 'Castel' });
     ok(A.state.profile.onboarded, 'onboarding still finishes after the story');
@@ -85,10 +85,10 @@ module.exports = async ({ boot, onboard, goto, ok, eq, section, rec }) => {
   section('v3.1 · Story content and offline sound');
   {
     const t = boot({}, at(15, 21)); const { A } = t, ST = A.story;
-    const all = [ST.NARR, ...ST.SHADOWS.map(x => x[1]), ST.CHORUS, ...ST.HOPE, ...ST.WAIT, ...ST.OFFER, ...ST.CHARGE, ST.RUIN, ST.WATCH, ST.HUNT, ST.FALL, ...[].concat(ST.INTERRUPT, ST.ACTIVATE)].flat().join(' ');
+    const all = [ST.NARR, ...ST.MONO, ...ST.SHADOWS.map(x => x[1]), ST.CHORUS, ...ST.HOPE, ...ST.WAIT, ...ST.OFFER, ...ST.CHARGE, ST.RUIN, ST.WATCH, ST.HUNT, ST.FALL, ...[].concat(ST.INTERRUPT, ST.ACTIVATE)].flat().join(' ');
     ok(!/suicid|kill|die\b|dying|death|dead|drown|harm|hurt yourself|end it|blood|cut/i.test(all), 'the shadows speak of giving up, never of harm');
     ok(ST.SHADOWS.length >= 4 && ST.CHARGE.length >= 4, 'enough lines for both moods');
-    ok(!/https?:|\.mp3|\.wav|\.ogg/.test(t.w.document.documentElement.innerHTML.replace(/https?:\/\/www\.w3\.org[^"']*/g, '').replace(/https:\/\/play\.google\.com\/(billing|store\/account\/subscriptions)/g, '').replace(/https:\\\/\\\//g, '').replace(/https:\/\/(api\.github\.com|raw\.githubusercontent\.com|github\.com\/settings\/personal-access-tokens)[^\s\"'`]*/g, '')), 'no downloaded audio: sounds are generated on the device');
+    ok(!/https?:|\.mp3|\.wav|\.ogg/.test(t.w.document.documentElement.innerHTML.replace(/https?:\/\/www\.w3\.org[^"']*/g, '').replace(/https:\/\/play\.google\.com\/(billing|store\/account\/subscriptions)/g, '').replace(/https:\\\/\\\//g, '').replace(/https:\/\/findahelpline\.com/g, '').replace(/https:\/\/(api\.github\.com|raw\.githubusercontent\.com|github\.com\/settings\/personal-access-tokens)[^\s\"'`]*/g, '')), 'no downloaded audio: sounds are generated on the device');
     // v5.1: no narrator. Nothing is ever spoken, even where the phone offers a voice.
     const spoken = []; const w = t.w;
     w.SpeechSynthesisUtterance = function (x) { this.text = x; };

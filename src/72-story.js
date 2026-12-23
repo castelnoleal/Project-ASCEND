@@ -6,27 +6,50 @@
 const ST = A.story = { run: 0, fast: false, root: null, pending: null, opts: {} };
 ST.CANCEL = { cancelled: true };
 
-// The shadows speak to despair, doubt and giving up on growth. Nothing here is about harm.
-ST.NARR = 'Somewhere between who you are and who you could be…';
+// Metanoia (v6): the player at the edge of giving up on their life's goals. Heavy, grey, exhausted: despair and
+// emptiness only. Nothing here names harm, a method or an act. Then the light answers in poems, not pep talk.
+ST.NARR = 'Somewhere between the person you were and the one you stopped believing in…';
+ST.MONO = [
+  'Another morning. The weight is on my chest before I even open my eyes.',
+  'I used to make plans. I can’t remember what wanting something felt like.',
+  'Every list I wrote is still there. Unfinished. Like me.',
+  'I tell them I’m fine. It’s easier than explaining the grey.',
+  'The bills keep coming. The messages stay unanswered. The days melt into one long night.',
+  'I’m not even sad anymore. I’m just… empty.',
+  'I keep failing at the same small things. Maybe that is all I am.',
+  'I am so tired of trying.',
+  'Maybe I should just stop.'
+];
 ST.RUIN = ['This city was once full of plans.', 'Now only the rain remembers them.'];
-ST.WATCH = 'You are not alone here.';
-ST.HUNT = ['They are closing in.', 'Every goal you dropped gave them a little more strength.'];
-ST.FALL = 'Your light grows faint.';
-ST.INTERRUPT = ['[ SYSTEM INTERRUPT ]', 'Unregistered potential detected.', 'Suspending defeat.'];
-ST.ACTIVATE = ['ASCEND SYSTEM · ACTIVATED', 'Linking Player', 'Status window online', 'Mission engine online', 'Registration required'];
+ST.WATCH = 'The voices are here again.';
+ST.HUNT = ['Every promise you broke gave them a voice.', 'Every day you stayed in bed, they grew a little louder.'];
+ST.FALL = 'So I stopped reaching. And the grey came in.';
+ST.INTERRUPT = ['[ A SIGNAL IN THE ASH ]', 'A heart still beating, faintly.', 'This is not the end of you.'];
+ST.ACTIVATE = ['METANOIA · A SECOND CHANCE', 'Player found in the dark', 'Missions awakening', 'Registration required'];
 ST.SHADOWS = [
   [0, 'Another fresh start? You have had a hundred of those.'],
-  [3, 'Every plan you make ends the same way. Unfinished.'],
+  [3, 'Look at everything you left unfinished. It is all still waiting, and so are we.'],
   [1, 'Nobody is waiting for you to become anything.'],
-  [4, 'Stop reaching. Wanting more only makes it hurt.'],
-  [2, 'Stay here with us. It is so much quieter when you give up.']
+  [4, 'Stop reaching. Wanting more only makes it heavier.'],
+  [2, 'Lie down here with us. It is so much quieter when you give up on yourself.']
 ];
 ST.CHORUS = 'Give up.';
-ST.HOPE = ['…Can you hear me?', 'Don’t listen to them. It is not too late.', 'There is still hope in you. I can see it, even here.'];
-ST.WAIT = ['Then I will wait here with you. Take your time.', 'I am not going anywhere. Whenever you are ready.'];
-ST.OFFER = ['Then let me give you a chance. A chance in life.', 'A chance to become who you were meant to be.'];
-ST.CHARGE = ['You can do this.', 'You were never too far gone. You were only getting started.', 'Every step from here is yours.',
-  'The voices were wrong about you.', 'Rise, Player. Your story starts now.'];
+ST.HOPE = [
+  'Hush. Not every ending is the end.',
+  'Even the longest night still owes the world a morning.',
+  'A seed in the dark does not know it is growing. It only waits, and holds on.',
+  'You are not breaking down. You are breaking open.',
+  'The weight you carry was never proof that you are weak, only of how long you have held on.'
+];
+ST.WAIT = ['Then I will sit with you in the dark. Light can be patient.', 'No hurry. Dawn has never once been late.'];
+ST.OFFER = [
+  'Then rise with me. Not all at once. One small step, and then another.',
+  'Here, the days you fight for are counted, and no small victory is forgotten.',
+  'This is Metanoia: a turning of the heart. A second chance at your own life.',
+  'The shadows will come back. This time, you will have a way to fight them.'
+];
+ST.CHARGE = ['Rise. Not because the pain is gone, but because you are still here.', 'Every ember remembers it was once a fire.',
+  'The road back is walked one honest step at a time.', 'Your story did not end. It turned the page.', 'Rise, Player. The fight back begins now.'];
 
 ST.fig = (i, x, y, s) => `<div class="st-fig" data-i="${i}" style="--x:${x}%;--y:${y}%;--s:${s};--d:${(i * 0.7).toFixed(1)}s">
   <svg viewBox="0 0 100 170" aria-hidden="true"><defs><radialGradient id="stg${i}" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#1a1026"/><stop offset=".7" stop-color="#07050c"/><stop offset="1" stop-color="#000"/></radialGradient></defs>
@@ -58,7 +81,7 @@ ST.markup = () => `<canvas class="st-rain" aria-hidden="true"></canvas><div clas
   <div class="st-sys" id="stSys"></div>
   <div class="st-warp warp">${FX.warpLines(56)}</div>
   <div class="st-flash"></div>
-  <div class="st-gate"><div class="st-logo">ASCEND</div><div class="st-sub">The System Awakening</div>
+  <div class="st-gate">${U.logo ? U.logo(96, 'st-emblem') : ''}<div class="st-logo">METANOIA</div><div class="st-sub">every ending is a door</div>
     <button type="button" class="st-begin" id="stBegin" onclick="ASC.story.begin()"><span>Tap to begin</span></button>
     <div class="st-hint">Best with sound on · about ninety seconds</div></div>
   <div class="st-ctl"><button type="button" id="stMute" onclick="ASC.story.mute()" aria-label="Sound">${I('bell', 16)}<span>Sound on</span></button>
@@ -109,7 +132,7 @@ ST.play = (opts = {}) => {
   ST.end(true, true);
   ST.opts = opts; ST.run++;
   const r = ST.root = document.createElement('div');
-  r.className = 'story'; r.id = 'story'; r.setAttribute('role', 'dialog'); r.setAttribute('aria-label', 'ASCEND prologue');
+  r.className = 'story'; r.id = 'story'; r.setAttribute('role', 'dialog'); r.setAttribute('aria-label', 'Metanoia prologue');
   r.innerHTML = ST.markup(); r.dataset.phase = 'gate'; r.classList.add('ph-gate');
   document.body.appendChild(r); document.body.classList.add('in-story');
   const top = $('top'), nav = $('nav'); if (top) top.classList.add('hidden'); if (nav) nav.classList.add('hidden');
@@ -130,7 +153,11 @@ ST.seq = async id => {
   const g = () => ST.guard(id);
   // A broken world
   ST.unphase('gate'); ST.phase('ruin'); ST.weather(true); SND.drone('dark', [43.7, 46.2, 65.4], { vol: 0.07 }); SND.play('rain'); SND.play('intro');
-  await ST.sleep(1400); g();
+  await ST.sleep(1600); g();
+  // A monologue at the edge of giving up
+  ST.phase('mono');
+  for (const text of ST.MONO) await ST.speak(id, text, 'mono', 2400 + text.length * 22);
+  ST.unphase('mono'); ST.line(''); await ST.sleep(900); g();
   for (const text of ST.RUIN) await ST.speak(id, text, 'narr', 2600);
   // Watchers in the distance
   ST.phase('watch'); await ST.speak(id, ST.WATCH, 'narr', 2400);
@@ -161,36 +188,36 @@ ST.seq = async id => {
   ST.phase('glow'); SND.play('spark'); SND.drone('light', [220, 277.2, 329.6], { type: 'sine', vol: 0.03, cut: 1400, lfo: 0.2, fade: 3 });
   await ST.sleep(1500); g();
   ST.phase('hope');
-  for (const text of ST.HOPE) await ST.speak(id, text, 'guide', 2300);
+  for (const text of ST.HOPE) await ST.speak(id, text, 'guide poem', 2600 + text.length * 18);
   // First choice: continue?
   for (let n = 0; ; n++) {
     ST.line('');
-    const yes = await ST.ask('A signal is reaching you through the dark.', 'Do you want to continue?', 'Continue', 'Stay in the dark'); g();
+    const yes = await ST.ask('A small light is waiting for you.', 'Will you keep going?', 'Keep going', 'Stay in the dark'); g();
     if (yes) break;
     ST.phase('dim'); await ST.speak(id, ST.WAIT[n % 2], 'guide', 2200); ST.unphase('dim');
   }
   ST.phase('near');
-  for (const text of ST.OFFER) await ST.speak(id, text, 'guide', 2300);
+  for (const text of ST.OFFER) await ST.speak(id, text, 'guide poem', 2600 + text.length * 18);
   // Second choice: accept the chance?
   for (let n = 0; ; n++) {
     ST.line('');
-    const yes = await ST.ask('You are being offered a chance in life.', 'Will you accept this chance?', 'Accept', 'Not yet'); g();
+    const yes = await ST.ask('A second chance at your life.', 'Will you take it?', 'I will', 'Not yet'); g();
     if (yes) break;
     ST.phase('dim'); await ST.speak(id, ST.WAIT[(n + 1) % 2], 'guide', 2200); ST.unphase('dim');
   }
-  ST.line('CHANCE ACCEPTED · Initializing Player', 'sys'); SND.play('choice'); await ST.sleep(1300); g();
+  ST.line('SECOND CHANCE ACCEPTED', 'sys'); SND.play('choice'); await ST.sleep(1300); g();
   // Infusion of light
   ST.phase('infuse'); ST.line(''); SND.stop('light', 1); SND.play('infuse'); FX.buzz([30, 40, 30, 40, 80]); ST.motes(40);
   const q = ST.$('.st-quote');
   for (let i = 0; i < ST.CHARGE.length; i++) {
     if (q) { q.innerHTML = `<span style="--k:${i}">${esc(ST.CHARGE[i])}</span>`; q.classList.remove('pop'); void q.offsetWidth; q.classList.add('pop'); }
     ST.motes(18); if (i % 2) SND.play('pulse'); FX.buzz(25);
-    await Promise.all([SND.say(ST.CHARGE[i], 'hero', ST.fast), ST.sleep(1800)]); g();
+    await Promise.all([SND.say(ST.CHARGE[i], 'hero', ST.fast), ST.sleep(2200 + ST.CHARGE[i].length * 16)]); g();
   }
   if (q) q.innerHTML = '';
   // The System activates
   ST.phase('activate'); ST.hud(ST.ACTIVATE, 'boot'); SND.play('accept'); FX.buzz([20, 40, 20]);
-  await Promise.all([SND.say('ASCEND system activated. Registration required.', 'system', ST.fast), ST.sleep(3000)]); g();
+  await Promise.all([SND.say('Metanoia system activated. Registration required.', 'system', ST.fast), ST.sleep(3000)]); g();
   ST.hud([]);
   // Teleport
   ST.phase('warp'); SND.play('warp'); FX.buzz([20, 20, 20, 20, 120]); await ST.sleep(1700); g();

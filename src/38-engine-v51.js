@@ -70,7 +70,7 @@ E.periodStart = c => {
   if (!c || c.once || !['daily', 'weekly', 'monthly'].includes(c.cad)) return dayOf(c && c.createdAt);
   return c.cad === 'daily' ? A.today() : c.cad === 'weekly' ? weekStart(A.now()) : A.monthKey() + '-01';
 };
-// Dates of entries of a kind since a day. Entries kept elsewhere in ASCEND count, so a workout logged in Health counts too.
+// Dates of entries of a kind since a day. Entries kept elsewhere in Metanoia count, so a workout logged in Health counts too.
 E.entryDates = (k, since, ref) => {
   const s = S(), ok = d => d && d >= since;
   const pick = (arr, f = x => x.date) => arr.map(f).filter(ok);
@@ -99,7 +99,7 @@ E.recState = (item, type) => {
   if (sp.days) { need = sp.days; unit = 'day'; have = new Set(E.entryDates(sp.k, since, item.id).concat(own.map(r => r.date))).size; }
   else if (sp.times) { need = sp.times; unit = 'time'; have = Math.max(own.length, BASE.has(sp.k) ? E.entryDates(sp.k, since, item.id).length : 0); }
   else { need = 1; unit = 'record'; have = own.length ? 1 : 0;
-    // Real data already logged elsewhere in ASCEND (the ledger, Health, Learning, Mind) counts too.
+    // Real data already logged elsewhere in Metanoia (the ledger, Health, Learning, Mind) counts too.
     if (!have && BASE.has(sp.k) && E.entryDates(sp.k, since, item.id).length) have = 1;
     if (!have && type === 'ch' && item.verify && E.VERIFY && E.VERIFY[item.verify]) { try { if (E.VERIFY[item.verify]()) have = 1; } catch (e) {} } }
   return { need, have: Math.min(have, need), unit, ready: have >= need, spec: sp, recordedToday: own.some(r => r.date === A.today()) };

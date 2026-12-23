@@ -18,7 +18,7 @@ act.saveLock = () => {
   const c = st().settings.lockdown, was = c.on;
   c.on = $('lkOn').checked; c.minutes = A.clamp(parseInt(U.val('lkMin'), 10) || 15, A.LOCK.minMinutes, A.LOCK.maxMinutes);
   c.onFail = $('lkFail').checked; c.onGiveUp = $('lkGive').checked; c.perDay = A.clamp(parseInt(U.val('lkDay'), 10) || 2, 1, A.LOCK.maxPerDay);
-  U.commit(); U.toast(c.on ? (was ? 'Lockdown settings saved' : 'Lockdown is on. A failed challenge locks ASCEND for ' + c.minutes + ' minutes.') : 'Lockdown is off');
+  U.commit(); U.toast(c.on ? (was ? 'Lockdown settings saved' : 'Lockdown is on. A failed challenge locks Metanoia for ' + c.minutes + ' minutes.') : 'Lockdown is off');
 };
 act.lockExit = () => {
   if (!E.lockActive()) { U.lockOverlay(); return; }
@@ -66,7 +66,7 @@ act.subBrief = id => {
 // Buttons are disabled until Google Play Billing and the verification server are both present, so nothing here can fake a purchase.
 act.buy = async sku => {
   try { const ent = await A.billing.buy(sku); U.commit(); U.toast(ent && ent.kind === 'subscription' ? 'Premium is active. Thank you!' : 'Purchase complete. Thank you!'); }
-  catch (e) { U.toast(e && e.message ? e.message : 'The purchase did not go through. You were not charged by ASCEND.', 'warn'); }
+  catch (e) { U.toast(e && e.message ? e.message : 'The purchase did not go through. You were not charged by Metanoia.', 'warn'); }
 };
 act.restorePurchases = async () => {
   try { const out = await A.billing.restore(); U.commit(); U.toast(out.length ? `Restored ${out.length} purchase${out.length > 1 ? 's' : ''}` : 'No purchases found for this Google account'); }

@@ -65,7 +65,7 @@ U.render = (keepScroll) => {
   U.current = U.screens[r.name] ? r : { name: 'home', arg: '' };
   const isTab = U.TABS.includes(U.current.name);
   $('top').innerHTML = isTab
-    ? `<div class="brand"><span class="logo">A</span>ASCEND</div><div class="spacer"></div>${navigator.onLine ? '' : '<span class="net mono">OFFLINE</span>'}<button class="icon-btn" aria-label="Settings" onclick="ASC.ui.go('settings')">${I('gear')}</button>`
+    ? `<div class="brand"><span class="logo">${U.logo ? U.logo(22) : 'M'}</span>Metanoia</div><div class="spacer"></div>${navigator.onLine ? '' : '<span class="net mono">OFFLINE</span>'}<button class="icon-btn" aria-label="Settings" onclick="ASC.ui.go('settings')">${I('gear')}</button>`
     : `<button class="icon-btn" aria-label="Back" onclick="ASC.ui.back()">${I('back')}</button><div class="top-title">${esc(U.screenTitle())}</div>${navigator.onLine ? '' : '<span class="net mono">OFFLINE</span>'}`;
   $('view').innerHTML = fn(U.current.arg);
   if (U.hydrate) U.hydrate($('view'));
@@ -77,7 +77,7 @@ U.render = (keepScroll) => {
       : `<button class="${U.current.name === k ? 'on' : ''}" onclick="ASC.ui.go('${k}')">${I(ic, 22)}${lab}</button>`).join('') + `<i class="nav-ind" style="--i:${on < 0 ? -9 : on};opacity:${on < 0 ? 0 : 1}"></i>`;
   if (changed && !keepScroll) window.scrollTo(0, 0);
 };
-U.screenTitle = () => { const c = U.current; if (c.name === 'mission') { const m = A.state.mains.find(x => x.id === c.arg); return m ? m.title : 'Main Mission'; } return U.titles[c.name] || 'ASCEND'; };
+U.screenTitle = () => { const c = U.current; if (c.name === 'mission') { const m = A.state.mains.find(x => x.id === c.arg); return m ? m.title : 'Main Mission'; } return U.titles[c.name] || 'Metanoia'; };
 U.refresh = () => U.render(true);
 
 /* --- bottom sheet; the Android back gesture closes it instead of leaving the screen --- */

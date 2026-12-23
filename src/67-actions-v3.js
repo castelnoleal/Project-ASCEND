@@ -149,9 +149,9 @@ act.galleryView = id => {
     <div class="actions"><button type="button" class="btn ghost" onclick="ASC.act.galleryDelete('${id}')">${I('trash', 16)}</button><button type="button" class="btn primary" onclick="ASC.act.share('${id}')">${I('share', 18)} Share</button></div>`);
   U.hydrate($('sheetRoot'));
 };
-act.shareText = e => `${e.honor} — ${e.title}${e.how ? '\nHow: ' + e.how : ''}${e.sacrifice ? '\nWhat it cost: ' + e.sacrifice : ''}\n#ASCEND`;
+act.shareText = e => `${e.honor} — ${e.title}${e.how ? '\nHow: ' + e.how : ''}${e.sacrifice ? '\nWhat it cost: ' + e.sacrifice : ''}\n#Metanoia`;
 act.dataToFile = (dataUrl, name) => { const [h, b] = dataUrl.split(','), mime = (h.match(/data:([^;]+)/) || [])[1] || 'image/jpeg', bin = atob(b), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return new File([u8], name, { type: mime }); };
-// Sharing goes through the phone's own share sheet; nothing is posted by ASCEND itself.
+// Sharing goes through the phone's own share sheet; nothing is posted by Metanoia itself.
 act.share = async id => {
   const e = st().gallery.find(x => x.id === id); if (!e) return;
   const text = act.shareText(e), src = e.mediaId ? await A.media.get(e.mediaId) : null;
@@ -260,7 +260,7 @@ act.saveSettings = () => { const s = st(), n = U.val('setName'); if (!n) return 
   if ($('setMotion')) { s.settings.motion = U.val('setMotion'); s.settings.reduceMotion = s.settings.motion !== 'full'; }
   if ($('setHap')) s.settings.haptics = $('setHap').checked;
   U.commit(); U.toast('Settings saved'); };
-act.notifyOn = async () => { if (await A.notify.enable()) { U.refresh(); U.toast('Notifications on'); A.notify.show({ title: 'ASCEND reminders are on', body: 'You will be reminded about rituals, timed missions and Sin attacks.', tag: 'hello', url: '#home' }); } else U.refresh(); };
+act.notifyOn = async () => { if (await A.notify.enable()) { U.refresh(); U.toast('Notifications on'); A.notify.show({ title: 'Metanoia reminders are on', body: 'You will be reminded about rituals, timed missions and Sin attacks.', tag: 'hello', url: '#home' }); } else U.refresh(); };
 act.notifyOff = () => { st().settings.notify.on = false; U.commit(); U.toast('Notifications off'); };
 act.saveNotify = () => { const c = st().settings.notify; c.rituals = $('nRit').checked; c.timed = $('nTim').checked; c.boss = $('nBoss').checked; c.daily = U.val('nDaily'); U.commit(); U.toast('Notification settings saved'); };
 // Backups carry proof photos too, so a restore on a new phone brings the Hall of Proof back.
@@ -268,17 +268,17 @@ act.exportData = async () => {
   const s = st(); s.meta.lastBackup = A.iso(); A.save();
   const media = {}; for (const e of s.gallery) if (e.mediaId) { const v = await A.media.get(e.mediaId); if (v) media[e.mediaId] = v; }
   const blob = new Blob([JSON.stringify(Object.assign({}, s, { media }), null, 2)], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = url; a.download = 'ASCEND-backup-' + A.today() + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  a.href = url; a.download = 'metanoia-backup-' + A.today() + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   U.refresh(); U.toast('Backup exported. Keep the file somewhere safe.');
 };
 act.importData = e => {
   const file = e.target.files && e.target.files[0]; if (!file) return;
   const r = new FileReader();
   r.onload = async () => { try { let media = {}; try { const raw = JSON.parse(r.result); if (raw && raw.media && typeof raw.media === 'object') media = raw.media; } catch (x) {}
-      const s = A.parseBackup(r.result); if (!U.confirm('Replace all ASCEND data on this device with this backup?')) return;
+      const s = A.parseBackup(r.result); if (!U.confirm('Replace all Metanoia data on this device with this backup?')) return;
       for (const [k, v] of Object.entries(media)) if (/^m_[\w-]+$/.test(k) && typeof v === 'string' && /^data:image\//.test(v)) await A.media.put(k, v);
       A.state = s; A.save(); U.go('home'); U.render(); U.toast('Backup restored'); }
-    catch (err) { U.toast('That file is not a valid ASCEND backup.', 'warn'); } finally { e.target.value = ''; } };
+    catch (err) { U.toast('That file is not a valid Metanoia backup.', 'warn'); } finally { e.target.value = ''; } };
   r.readAsText(file);
 };
 act.replayIntro = () => { if (A.sound) A.sound.unlock(); A.story.play({ back: 'settings' }); };

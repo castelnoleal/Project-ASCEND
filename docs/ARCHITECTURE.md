@@ -144,3 +144,7 @@ New files: `38-engine-v51.js` (record specs per step and challenge, `E.inferRec`
 New data: `records[]` ({id, ref, refType, pk, kind, title, summary, data, date, at}, last 3,000 kept), `settings.theme` ({preset, accent, base, font, corners, panel, density, bg}), `rec` on steps and challenges. Removed: `ai`, `settings.aiConsent`.
 
 Manual checks for v5.1: the shadows and Sins on a phone, every theme on Home, Missions and a record sheet, and long mission names on a narrow phone.
+
+## v6 (Metanoia)
+
+New files: `41-logo.js` (`U.logo`, `U.wordmark`), `77-poetry.js` (`A.VERSES`, `U.verse`, `U.verseOfDay`, verses on scenes, Home, empty screens and record sheets; press-and-hold `A.act.holdify`; `records[].feel`), `78-reminders.js` (`A.notify.plan`, `syncClosed` to `window.MetanoiaNative` or Capacitor LocalNotifications, Notification Triggers where present, `window.MetanoiaOpen`), `79-support.js` (Support screen). Storage keys (`ascend.*`), `window.ASC` and the ASCEND-Online repository keep their names on purpose.

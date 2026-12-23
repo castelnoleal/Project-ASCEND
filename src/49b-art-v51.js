@@ -2,7 +2,7 @@
    The speaking shadows of the prologue are hooded figures with a face lost in shadow, sharp lit eyes, loose hair,
    folded cloth and a hem that frays into smoke. The Seven Sins are characters, not blobs: each has a face,
    hair, eyes, clothing and an object that tells you who they are, in that Sin's colours.
-   Every line is SVG drawn for ASCEND. No generated images, no downloads. */
+   Every line is SVG drawn for Metanoia. No generated images, no downloads. */
 (() => {
 let n = 0;
 const uid = p => p + 'v' + (++n).toString(36);

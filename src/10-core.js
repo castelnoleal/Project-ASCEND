@@ -1,7 +1,7 @@
 /* ===== MODULE: core — utilities, dates, money, storage, migration ===== */
 'use strict';
 const A = window.ASC = window.ASC || {};
-A.VERSION = '5.1.0-test';
+A.VERSION = '6.0.0-test';
 A.SCHEMA = 2;
 A.KEY = 'ascend.data.v2';
 A.KEY_PREV = 'ascend.data.v2.prev';
@@ -134,7 +134,7 @@ A.load = () => {
   return A.normalize(A.fresh());
 };
 A.save = () => {
-  if (A.newerData) { A.ui && A.ui.toast('Saved data is from a newer ASCEND version. Changes are not being saved.', 'warn'); return false; }
+  if (A.newerData) { A.ui && A.ui.toast('Saved data is from a newer Metanoia version. Changes are not being saved.', 'warn'); return false; }
   A.state.updatedAt = A.iso();
   try {
     const old = localStorage.getItem(A.KEY);
@@ -151,5 +151,5 @@ A.parseBackup = text => {
   const o = JSON.parse(text);
   if (o && o.version === 1 && Array.isArray(o.accounts) && Array.isArray(o.transactions)) return A.migrateV1(o);
   if (o && o.version === 2 && o.profile && o.finance && Array.isArray(o.rewards)) { delete o.media; return A.normalize(o); }
-  throw new Error('Not an ASCEND backup');
+  throw new Error('Not a Metanoia backup');
 };

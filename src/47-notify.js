@@ -1,5 +1,5 @@
 /* ===== MODULE: notify — system notifications for rituals, timed missions, daily missions and Sin attacks =====
-   What works in a PWA: alerts fire while ASCEND is open or recently in the background; the service worker
+   What works in a PWA: alerts fire while Metanoia is open or recently in the background; the service worker
    also checks a saved schedule when the browser wakes it (periodic sync, Chrome on Android, installed app only).
    Reliable alerts while the app is fully closed need the packaged Android build (native alarms) or a push server. */
 const N = A.notify = {};
@@ -54,7 +54,7 @@ N.saveSchedule = () => {
 N.enable = async () => {
   if (!N.supported()) { U.toast('This browser does not support notifications.', 'warn'); return false; }
   let p = Notification.permission; if (p === 'default') { try { p = await Notification.requestPermission(); } catch (e) { p = 'denied'; } }
-  if (p !== 'granted') { U.toast('Notifications are blocked. Allow them for ASCEND in your browser or phone settings.', 'warn'); return false; }
+  if (p !== 'granted') { U.toast('Notifications are blocked. Allow them for Metanoia in your browser or phone settings.', 'warn'); return false; }
   N.cfg().on = true; A.save();
   try { const reg = await navigator.serviceWorker.ready; if (reg.periodicSync) await reg.periodicSync.register('ascend-reminders', { minInterval: 15 * 60e3 }); } catch (e) {}
   N.saveSchedule(); return true;

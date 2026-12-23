@@ -1,5 +1,5 @@
 /* ===== MODULE: data v4 — enemy looks and arenas, boss phases, music moods, plans and cosmetics =====
-   Every silhouette is an original SVG path drawn for ASCEND. Every piece of music is generated on the device
+   Every silhouette is an original SVG path drawn for Metanoia. Every piece of music is generated on the device
    from the mood settings below, so no third-party soundtrack is used. */
 
 /* ---------- silhouettes (viewBox 0 0 100 120) ---------- */
@@ -127,10 +127,10 @@ A.MOODS = {
 A.PLANS = {
   free: { name: 'Free', blurb: 'Everything you need to grow and track your money.',
     has: ['All 15 modules, missions, rituals and the Seven Sins', 'Full finance ledger, budgets, goals, debts and analytics', 'Calendar, growth timeline, daily, weekly and monthly reports', 'Offline use, backup and restore, the Lockdown penalty'] },
-  premium: { name: 'ASCEND Premium', blurb: 'For players who want deeper reports and early access.',
+  premium: { name: 'Metanoia Premium', blurb: 'For players who want deeper reports and early access.',
     has: ['Yearly reports', 'Cloud sync across devices, once accounts launch', 'Monthly Premium cosmetic and early access to new paths'],
     skus: { monthly: 'ascend_premium_monthly', annual: 'ascend_premium_annual' }, trialDays: 7 },
-  supporter: { name: 'Supporter', blurb: 'A one-time thank-you that keeps ASCEND growing. Gives no gameplay advantage.', skus: { tier1: 'ascend_supporter_1', tier2: 'ascend_supporter_2', tier3: 'ascend_supporter_3' } }
+  supporter: { name: 'Supporter', blurb: 'A one-time thank-you that keeps Metanoia growing. Gives no gameplay advantage.', skus: { tier1: 'ascend_supporter_1', tier2: 'ascend_supporter_2', tier3: 'ascend_supporter_3' } }
 };
 A.PREMIUM_FEATURES = { yearly: 'Yearly reports', sync: 'Cloud sync' };
 A.COSMETICS = [

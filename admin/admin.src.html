@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070b14">
+<meta name="theme-color" content="#07060f">
 <meta name="robots" content="noindex">
-<title>ASCEND Admin</title>
+<title>Metanoia Admin</title>
+<link rel="icon" href="../icons/icon.svg">
 <style>
 :root{--bg:#070b14;--card:#0e1524;--line:#1f2b42;--text:#e6ecf7;--muted:#93a1ba;--dim:#66738c;--blue:#4fc3ff;--gold:#f5c451;--red:#ff7d8e;--green:#5fd39a;--r:12px}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main{max-width:720px;margin:0 auto;padding:16px 14px 60px}
-header{display:flex;align-items:center;gap:10px;margin:4px 0 16px}header h1{font-size:18px;letter-spacing:.12em;margin:0}
+header{display:flex;align-items:center;gap:10px;margin:4px 0 16px;flex-wrap:wrap}header h1{font:400 19px Georgia,serif;letter-spacing:.3em;margin:0}.mt-logo{border-radius:7px}
 .tag{font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.16em;color:var(--blue);border:1px solid #2f6d96;padding:3px 6px;border-radius:5px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
 .card h2{font-size:15px;margin:0 0 8px}.muted{color:var(--muted)}.dim{color:var(--dim)}.small{font-size:13px}.tiny{font-size:12px}
@@ -40,7 +41,10 @@ button,input,select,textarea,.note,.tag{border-radius:min(var(--r),10px)}
 .card h2{display:flex;align-items:center;gap:10px;font:700 11px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .card h2:after{content:"";flex:1;height:1px;background:var(--line)}
 button{white-space:normal;line-height:1.2;max-width:100%;font-weight:600}
-button.primary{background:var(--blue);border-color:var(--blue);color:var(--on-accent)}
+button.primary{background:linear-gradient(180deg,color-mix(in srgb,#fff 18%,var(--blue)),var(--blue) 55%,color-mix(in srgb,#000 12%,var(--blue)));border-color:color-mix(in srgb,#fff 25%,var(--blue));color:var(--on-accent);box-shadow:inset 0 1px 0 #ffffff55,0 4px 18px -6px color-mix(in srgb,var(--blue) 70%,transparent)}
+button{box-shadow:inset 0 1px 0 #ffffff12;transition:transform .14s}button:active{transform:scale(.97)}
+.card h2:before{content:"";width:6px;height:6px;flex:none;transform:rotate(45deg);background:#ffb36b;opacity:.8}
+.verse{margin:0 0 14px;padding-left:12px;border-left:1.5px solid #ffb36bb0;font:italic 13.5px/1.5 Georgia,serif;color:var(--muted)}
 .tag{color:var(--blue);border-color:var(--blue)}.tabs button.on{border-color:var(--blue);color:var(--text);background:color-mix(in srgb,var(--blue) 14%,transparent)}
 .th-row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.th-row button{padding:8px 12px}.th-row button.on{border-color:var(--blue);color:var(--text);background:color-mix(in srgb,var(--blue) 14%,transparent)}
 .th-dot{width:34px;height:34px;border-radius:50%!important;padding:0;border:2px solid transparent}.th-dot.on{border-color:var(--text)}
@@ -51,7 +55,7 @@ input[type=color]{width:48px;height:40px;padding:2px}
 <main id="app"></main>
 <div id="toast" role="status"></div>
 <script>
-/* ASCEND Admin. Sends announcements and notices to every ASCEND player, and manages who shows on the board.
+/* Metanoia Admin. Sends announcements and notices to every Metanoia player, and manages who shows on the board.
    It runs on GitHub only, like the game: it writes signed files into the public ASCEND-Online repository with the
    game's key, and players' apps accept them only when they are signed by the admin key made here.
    The admin key never leaves this browser unencrypted: it is locked with your passphrase. Built from admin/admin.src.html
@@ -129,7 +133,7 @@ AD.saveGameKey = async tok => {
   if (repo.status === 401) throw fail('GitHub did not accept that key.', 'auth');
   if (!repo.ok) throw fail(`Create a public repository named ${name} first, then give the key access to it.`, 'repo');
   const rj = await repo.json(); if (rj && rj.private) throw fail(`${name} must be public, so players' apps can read it.`, 'private');
-  await putFile(c.keyFile, { v: 1, k: scramble(tok) }, 'ASCEND online key', tok);
+  await putFile(c.keyFile, { v: 1, k: scramble(tok) }, 'Metanoia online key', tok);
   S.gameKey = tok; return true;
 };
 
@@ -163,8 +167,8 @@ AD.unlock = async pass => { const box = readStore(); if (!box) throw fail('There
 AD.lock = () => { S.unlocked = null; };
 AD.backup = () => { const box = readStore(); if (!box) throw fail('There is no admin key to back up.', 'none'); return JSON.stringify(Object.assign({ kind: 'ascend-admin-key' }, box)); };
 AD.restore = async (text, pass) => {
-  let box; try { box = JSON.parse(text); } catch (e) { throw fail('That is not an ASCEND admin key backup.', 'format'); }
-  if (!box || box.kind !== 'ascend-admin-key' || box.v !== 1 || !UID.test(box.uid)) throw fail('That is not an ASCEND admin key backup.', 'format');
+  let box; try { box = JSON.parse(text); } catch (e) { throw fail('That is not a Metanoia admin key backup.', 'format'); }
+  if (!box || box.kind !== 'ascend-admin-key' || box.v !== 1 || !UID.test(box.uid)) throw fail('That is not a Metanoia admin key backup.', 'format');
   delete box.kind; S.unlocked = await openKey(box, pass); localStorage.setItem(STORE, JSON.stringify(box)); S.key = box; return box.uid;
 };
 AD.forget = () => { localStorage.removeItem(STORE); S.key = null; S.unlocked = null; };
@@ -188,7 +192,7 @@ AD.trust = () => {
   const named = S.index && UID.test(String(S.index.admin || '')) ? S.index.admin : null, me = S.unlocked && S.unlocked.uid;
   if (!me) return 'locked'; if (!named) return 'waiting'; return named === me ? 'trusted' : 'other';
 };
-AD.publishId = async () => { await putFile('admin/admin.json', await seal({ role: 'admin' }), 'ASCEND admin key'); return S.unlocked.uid; };
+AD.publishId = async () => { await putFile('admin/admin.json', await seal({ role: 'admin' }), 'Metanoia admin key'); return S.unlocked.uid; };
 
 /* ---------- announcements ---------- */
 AD.KINDS = { announcement: 'Announcement', notice: 'Notice', event: 'Event', maintenance: 'Maintenance', update: 'Update' };
@@ -278,7 +282,7 @@ const composeCard = () => `<section class="card"><h2>New announcement</h2>
   <div class="grow"><label for="aud">Who gets it</label><select id="aud" onchange="document.getElementById('pidsBox').style.display=this.value==='some'?'block':'none'"><option value="all">Every player</option><option value="some">Only these ASC-IDs</option></select></div></div>
   <div id="pidsBox" style="display:none"><label for="pids">ASC-IDs, separated by spaces or commas</label><input id="pids" placeholder="ASC-XXXX-XXXX"></div>
   <label class="row" style="color:var(--text)"><input id="ntf" type="checkbox" checked> Also show as a phone notification</label>
-  <p class="tiny dim">Players see it the next time ASCEND checks, within about 10 minutes while the app is open. Phones show the notification only while ASCEND is open or recently used, because there is no push server.</p>
+  <p class="tiny dim">Players see it the next time Metanoia checks, within about 10 minutes while the app is open. Phones show the notification only while Metanoia is open or recently used, because there is no push server.</p>
   <div class="row" style="margin-top:10px"><button class="primary" ${S.busy ? 'disabled' : ''} onclick="ADMIN.ui.send()">Send to players</button></div></section>`;
 const sentCard = () => {
   const list = S.news || [];
@@ -337,7 +341,7 @@ AD.render = () => {
   const tabs = S.unlocked ? `<div class="tabs">${[['news', 'Announcements'], ['players', 'Players'], ['setup', 'Setup'], ['look', 'Look']].map(([k, v]) => `<button class="${S.tab === k ? 'on' : ''}" onclick="ADMIN.ui.tab('${k}')">${v}</button>`).join('')}</div>` : '';
   const body = !S.unlocked ? keyCard() + setupCard() : S.tab === 'players' ? playersCard() : S.tab === 'setup' ? setupCard() : S.tab === 'look' ? lookCard() : (AD.trust() !== 'trusted' ? `<p class="note ${TRUST[AD.trust()][0]}">${esc(TRUST[AD.trust()][1])}</p>` : '') + composeCard() + sentCard();
   TH.apply(S.theme);
-  app.innerHTML = `<header><span class="tag">ADMIN</span><h1>ASCEND</h1><span class="grow"></span><span class="tiny dim">${esc(VERSION)}</span></header>${tabs}${body}${S.msg ? `<p class="small red">${esc(S.msg)}</p>` : ''}${S.unlocked ? '' : `<p class="tiny dim"><button class="link" onclick="ADMIN.ui.tab('look');ADMIN.state.lookOpen=1;ADMIN.render()">Change the look</button></p>${S.lookOpen ? lookCard() : ''}`}`;
+  app.innerHTML = `<header><img class="mt-logo" src="../icons/icon.svg" width="30" height="30" alt=""><h1>Metanoia</h1><span class="tag">ADMIN</span><span class="grow"></span><span class="tiny dim">${esc(VERSION)}</span></header>${tabs}<blockquote class="verse">Every word you send reaches someone mid-fight. Make it count.</blockquote>${body}${S.msg ? `<p class="small red">${esc(S.msg)}</p>` : ''}${S.unlocked ? '' : `<p class="tiny dim"><button class="link" onclick="ADMIN.ui.tab('look');ADMIN.state.lookOpen=1;ADMIN.render()">Change the look</button></p>${S.lookOpen ? lookCard() : ''}`}`;
   TH.apply(S.theme);
 };
 const val = id => { const e = document.getElementById(id); return e ? (e.type === 'checkbox' ? e.checked : e.value) : ''; };
