@@ -16,7 +16,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.setViewport({ width: 360, height: 640, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   await page.evaluateOnNewDocument(() => { window.ASC = { _clock: new Date(2026, 11, 23, 9, 41).getTime() }; navigator.serviceWorker && (navigator.serviceWorker.register = async () => ({})); });
-  const shot = async (name, ms = 1400) => { await wait(ms); await page.screenshot({ path: path.join(OUT, name + '.png') }); console.log('shot', name); };
+  const shot = async (name, ms = 1400) => { await wait(ms); await page.evaluate(() => { const t = document.getElementById('toasts'); if (t) t.innerHTML = ''; document.querySelectorAll('.sys-notice').forEach(n => n.remove()); }); await page.screenshot({ path: path.join(OUT, name + '.png') }); console.log('shot', name); };
   await page.goto('http://localhost:8765/index.html', { waitUntil: 'load' }); await wait(800);
   await shot('01-title', 2600);
   // The light answering in a poem
@@ -56,13 +56,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   // A record sheet, half filled, with a feeling picked
   await page.evaluate(() => { const A = ASC, s = A.state, sub = s.subs.find(x => x.status !== 'suggested' && x.tasks.some(t => !t.done && A.E.recSpecFor(t, 'step').k === 'list'))
       || s.subs.find(x => x.status !== 'suggested' && x.tasks.some(t => !t.done)); const t = sub.tasks.find(t => !t.done);
-    A.act.recSheet('step', t.id, sub.id); ['Mia', 'Dad', 'Jo'].forEach((n, i) => { const e = document.getElementById('rcL' + i); if (e) e.value = n; });
+    A.act.recSheet('step', t.id, sub.id); ['Mia', 'Dad', 'Jo'].forEach((n, i) => { ['rcL', 'rcP'].forEach(k => { const e = document.getElementById(k + i); if (e) e.value = n; }); });
     const tx = document.getElementById('rcText'); if (tx) tx.value = 'Called Mia after work. We laughed about the old flat.';
     const f = document.querySelectorAll('.feel-o')[2]; if (f) A.act.feel(f); });
   await shot('06-record', 1200);
   await page.evaluate(() => ASC.ui.close()); await wait(500);
   // A reward, from a real completed challenge
-  await page.evaluate(() => { const A = ASC, E = A.E, c = A.state.challenges.find(x => x.status === 'active' && !E.isDone(x)); if (!c) return;
+  await page.evaluate(() => { const A = ASC, E = A.E, c = A.state.challenges.find(x => x.status === 'active' && !E.isDone(x) && !x.proof) || A.state.challenges.find(x => x.status === 'active' && !E.isDone(x)); if (!c) return; c.proof = false;
     const sp = E.recSpecFor(c, 'ch'); const r = E.saveRecord(c, 'ch', sp.k === 'note' ? { text: 'Did it properly today and it went well.' } : sp.k === 'list' ? { items: ['Mia', 'Dad', 'Jo', 'Theo', 'Ana'].slice(0, sp.n || 3) } : { minutes: 25, what: 'Walk', glasses: 6, hours: 7, quality: 4, mood: 4, text: 'A good honest day of work and rest.', items: ['A', 'B', 'C'], who: 'Mia', how: 'call', subject: 'Spanish', title: 'Pay the bill' });
     A.act.complete(c.id); });
   await shot('07-reward', 2200);
