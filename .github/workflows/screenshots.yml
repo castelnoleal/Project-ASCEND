@@ -3,7 +3,7 @@ name: Screenshots
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -22,3 +22,9 @@ jobs:
         with:
           name: screenshots
           path: shots/raw
+      - name: Save them on the store-screenshots branch
+        run: |
+          mkdir -p /tmp/out && cp shots/raw/* /tmp/out/
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan store-screenshots && git rm -rfq . && rm -rf shots node_modules
+          cp /tmp/out/* . && git add *.png errors.txt && git commit -qm "Screenshots from run ${{ github.run_id }}" && git push -f origin store-screenshots
