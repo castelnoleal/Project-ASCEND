@@ -20,7 +20,9 @@ store/
   play-store-listing.txt           App name, short description and full description for Google Play
   feature-graphic-1024x500.png     Google Play feature graphic (no transparency)
   screenshot-framer.html           Open on your phone: frames your screenshots with captions at 1080 x 1920
-  SCREENSHOTS.md                   Which 8 screenshots to take, and how
+  screenshots/play-store/          8 framed Play Store screenshots, 1080 x 1920, ready to upload
+  screenshots/extra/, raw/         2 spare framed screenshots and the 12 plain captures
+  SCREENSHOTS.md                   How the screenshots were made and how to make them again
   privacy-policy.md                Privacy policy text (Google Play needs a link to one; host it and add your contact email)
   data-safety-answers.md           Suggested answers for the Play Data safety form
 

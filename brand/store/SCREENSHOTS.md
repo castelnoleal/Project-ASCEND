@@ -1,16 +1,11 @@
 # Play Store screenshots
 
-Google Play asks for 2 to 8 phone screenshots. Take them on your phone with the real app (power + volume down), then open `screenshot-framer.html` on your phone or computer to frame them with captions at 1080 × 1920.
+These were captured from the real app in a phone-sized Chrome (360 x 640 at 3x) by the Screenshots workflow in GitHub Actions, then framed with captions.
 
-Suggested shots, in this order (the framer fills in these captions):
+- `screenshots/play-store/`: 8 framed screenshots, 1080 x 1920, ready to upload. Google Play takes up to 8 for phones, in this order.
+- `screenshots/extra/`: 2 more framed screenshots (themes, and the opening monologue) if you want to swap one in.
+- `screenshots/raw/`: the 12 plain captures without captions, also 1080 x 1920.
 
-1. **Title screen** (fresh install, or Settings › Replay the story) · "Every ending is a door"
-2. **A main mission** with its sub-missions (Missions › tap your main mission) · "Your real life, as missions"
-3. **A record sheet** (tap the pen on any step) · "Real records, not checkboxes"
-4. **Home** with the verse of the day · "A verse for every day"
-5. **Status** with level and attributes · "Grow your character"
-6. **A Sin** (Missions › Sins, open one) · "Face the Seven Sins"
-7. **Modules** or **Finance** · "Money, health, mind and learning"
-8. **Look & theme** (Settings › Look & theme) · "Make it yours"
+To capture them again after an update: GitHub > Actions > Screenshots > Run workflow. The new images appear on the store-screenshots branch. The demo player is named Ren.
 
-Tips: use a player name you're happy to show, and a few days of real or sample records so the screens look lived in. Google Play's rule is that screenshots show the real app, so keep them as captured; the framer only adds the background and captions around them.
+`screenshot-framer.html` frames any screenshot you take yourself with the same look.
