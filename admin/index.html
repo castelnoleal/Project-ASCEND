@@ -62,7 +62,7 @@ input[type=color]{width:48px;height:40px;padding:2px}
    by tools/build_admin.py, which copies the game's online settings into it. */
 (() => {
 const CONFIG = {"repo": "castelnoleal/project-ascend", "branch": "data", "dataRepo": "castelnoleal/ASCEND-Online", "dataBranch": "main", "keyFile": "key.json", "scramble": "f1AiKTiCqpLrvDmOIXqVoGX1HVLVD1F3", "poll": 60, "keepDays": 7, "profileGap": 300};
-const VERSION = 'Admin 6.0.0-test';
+const VERSION = 'Admin 6.1.0-test';
 const AD = window.ADMIN = { version: VERSION, state: { tab: 'news', key: null, gameKey: '', unlocked: null, index: null, news: null, mod: null, busy: false, msg: '' } };
 const S = AD.state;
 const cfg = AD.config = () => Object.assign({}, CONFIG, window.ASCEND_ONLINE && window.ASCEND_ONLINE.repo ? window.ASCEND_ONLINE : {});

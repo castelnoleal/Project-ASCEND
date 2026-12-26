@@ -1,0 +1,7 @@
+Metanoia 6.1
+
+• Works on more phones: fixed nearly invisible buttons and a blank start screen on older Android WebViews
+• If it still won't start, it now shows why and offers safe mode
+• Familiars redrawn in an anime style, with faces that change with their mood
+
+Your progress carries over.

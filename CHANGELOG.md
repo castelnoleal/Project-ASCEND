@@ -1,5 +1,23 @@
 # Changelog
 
+## v6.1 test build (2026-12-26)
+
+Runs on older Android WebViews, and the familiars are redrawn in an anime style. The admin page is unchanged apart from the version.
+
+### Why it did not work on some phones
+Opened in older Chrome engines (the engine Android WebView uses) by the new Compatibility workflow:
+- **Chrome 110 and older (no `color-mix`)**: primary buttons, the ones that move you forward, were dark on dark and nearly invisible. A declaration that mixes `var()` with `color-mix()` becomes empty in those engines instead of falling back. The build now adds a fallback rule for every such declaration.
+- **Chrome 86 and older (no `inset`)**: the full-screen intro had no size, so the title screen was blank. The build now spells `inset` out, and adds `vh` fallbacks for `dvh`.
+- If storage is blocked by the WebView, the app now keeps running with progress in memory instead of failing.
+
+### New
+- A start-up guard (plain ES5) records start-up errors. If nothing shows after a few seconds it shows a screen with the reason, the WebView version, **Start in safe mode** (no intro, gentle animations) and **Try again**. Add `?diag=1` to see it on demand.
+- Familiars: chibi proportions, big glossy eyes with a coloured iris and highlights, blush, and faces that change with mood (happy arcs, heavy lids, tears).
+- `.github/workflows/compat.yml` and `tools/compat-run.js`: open and play the app in Chromium 85, 91, 100 and 107 and today's Chrome, saving screenshots and errors on the compat-results branch.
+
+### Not checked
+A real Realme 9 Pro. Its WebView version is not known; the problem screen shows it if it still fails.
+
 ## v6.0 test build: Metanoia (2026-12-23)
 
 ASCEND is renamed Metanoia, with a new logo, a heavier opening story, verses throughout, an art-matched look, press-and-hold records, alarm reminders through the Android app and a Support page. The admin page is renamed and restyled too. Saves, keys, storage and the ASCEND-Online repository keep their names, so nothing is lost.

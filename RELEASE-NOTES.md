@@ -1,3 +1,11 @@
+# Metanoia 6.1 release notes
+
+Released 26 December 2026.
+
+- **Works on more phones.** Fixed buttons that were nearly invisible, and a blank title screen, on phones with an older Android System WebView.
+- **If it still won't start**, Metanoia now shows what went wrong and offers to start in safe mode, instead of a blank screen.
+- **Familiars redrawn** in an anime style, with big glossy eyes and faces that change with their mood.
+
 # Metanoia 6.0 release notes
 
 *Every ending is a door.* Released 23 December 2026. Formerly ASCEND.
