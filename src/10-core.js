@@ -1,7 +1,7 @@
 /* ===== MODULE: core — utilities, dates, money, storage, migration ===== */
 'use strict';
 const A = window.ASC = window.ASC || {};
-A.VERSION = '6.0.0-test';
+A.VERSION = '6.1.0-test';
 A.SCHEMA = 2;
 A.KEY = 'ascend.data.v2';
 A.KEY_PREV = 'ascend.data.v2.prev';

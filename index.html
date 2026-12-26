@@ -1143,6 +1143,11 @@ button{max-width:100%}button>*,.sys>*,.item>*{min-width:0}
 a.item{color:inherit;text-decoration:none}
 .card a:not(.item):not(.btn),.sheet a:not(.btn){color:var(--blue);text-decoration:underline;text-underline-offset:2px}
 body.m-reduced .st-emblem,body.m-reduced .sc-card{animation:none}
+
+@supports not (color:color-mix(in srgb,red,blue)){.sc-card.foe{box-shadow:inset 0 0 60px transparent}.sin-card.live{box-shadow:inset 0 0 40px transparent}.sin-hero{background:radial-gradient(circle at 50% 0,transparent,transparent 70%),var(--card)}.foe-art{filter:drop-shadow(0 0 16px var(--sin))}.foe-art.mini{filter:drop-shadow(0 0 6px var(--sin))}.cal-chips span{border:1px solid transparent}.h5-mini.foe{border-color:var(--line)}.um-art{filter:drop-shadow(0 0 30px var(--sin))}.enc2:before,.atk2:before,.ph2:before,.def2:before{background:radial-gradient(70% 50% at 50% 38%,#000,#000 75%)}html.pn-glass .card,html.pn-glass .sys{background:var(--card)}html.bg-scan{background:repeating-linear-gradient(180deg,transparent 0 3px,transparent 3px 4px) fixed,var(--bg)!important}.bdg.rec{border-color:transparent}.th-opt.on{background:transparent}/* verses */
+.mt-verse{border-left:1.5px solid var(--dawn);color:var(--text)}.mt-daily{background:linear-gradient(120deg,transparent,transparent 60%,transparent)}/* buttons: inked edge, a soft light from above, a bloom when pressed */
+.btn{background:linear-gradient(180deg,var(--card2),var(--card2));box-shadow:inset 0 1px 0 transparent}.btn:active{border-color:var(--blue);box-shadow:0 0 0 3px transparent}.btn.primary{background:linear-gradient(180deg,var(--blue),var(--blue) 55%,var(--blue));border-color:var(--blue);box-shadow:inset 0 1px 0 #ffffff55,0 4px 18px -6px var(--blue)}.btn.primary:active{box-shadow:inset 0 1px 0 #ffffff44,0 0 0 4px transparent}.btn.gold{border-color:var(--gold)}.card{box-shadow:inset 0 1px 0 transparent}/* presses bloom like ink in water; rewards rise as embers */
+.rip{background:radial-gradient(circle,transparent 0,transparent 70%)}.feel-o.on{background:transparent}}
 </style>
 </head>
 <body>
@@ -1155,7 +1160,7 @@ body.m-reduced .st-emblem,body.m-reduced .sc-card{animation:none}
 /* ===== MODULE: core — utilities, dates, money, storage, migration ===== */
 'use strict';
 const A = window.ASC = window.ASC || {};
-A.VERSION = '6.0.0-test';
+A.VERSION = '6.1.0-test';
 A.SCHEMA = 2;
 A.KEY = 'ascend.data.v2';
 A.KEY_PREV = 'ascend.data.v2.prev';

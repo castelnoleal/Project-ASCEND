@@ -10,12 +10,13 @@ const ok = (cond, name) => { if (cond) { passed++; } else { failed++; console.lo
 const eq = (a, b, name) => ok(JSON.stringify(a) === JSON.stringify(b), `${name} (got ${JSON.stringify(a)}, want ${JSON.stringify(b)})`);
 const section = n => console.log('•', n);
 
-function boot(storage = {}, clock) {
+function boot(storage = {}, clock, opts = {}) {
   const errors = [];
   const dom = new JSDOM(HTML, {
     url: 'http://localhost/index.html', runScripts: 'dangerously', pretendToBeVisual: true,
     beforeParse(w) {
       for (const [k, v] of Object.entries(storage)) w.localStorage.setItem(k, v);
+      if (opts.blockStorage) Object.defineProperty(w, 'localStorage', { get() { throw new Error('SecurityError: storage is disabled'); }, configurable: true });
       w.confirm = () => true; w.scrollTo = () => {}; w.HTMLCanvasElement.prototype.getContext = () => null;
       w.addEventListener('error', e => errors.push(e.message));
       if (clock) w.ASC = { _clock: clock };
@@ -26,7 +27,7 @@ function boot(storage = {}, clock) {
     virtualConsole: new (require('jsdom').VirtualConsole)().on('jsdomError', e => errors.push(e.message))
   });
   const w = dom.window;
-  return { w, A: w.ASC, doc: w.document, errors, dump: () => { const o = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); o[k] = w.localStorage.getItem(k); } return o; } };
+  return { w, A: w.ASC, doc: w.document, errors, blocked: !!opts.blockStorage, dump: () => { const o = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); o[k] = w.localStorage.getItem(k); } return o; } };
 }
 const click = (w, sel) => { const el = w.document.querySelector(sel); if (!el) throw new Error('missing ' + sel); el.click(); };
 // v5.1: missions need real records. Fills a valid record for a challenge, step, sub-mission or main mission.
@@ -304,7 +305,7 @@ section('Local dates (Philippines time)');
   eq(t.A.addDays('2026-03-01', -1), '2026-02-28', 'date maths');
 }
 
-require('./v3.test.js')({ boot, onboard, click, goto, ok, eq, section, rec }).then(() => require('./story.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v4.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v5.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./admin.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v51.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v6.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => {
+require('./v3.test.js')({ boot, onboard, click, goto, ok, eq, section, rec }).then(() => require('./story.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v4.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v5.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./admin.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v51.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v6.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => require('./v61.test.js')({ boot, onboard, click, goto, ok, eq, section, rec })).then(() => {
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 }).catch(e => { console.log('  CRASH', e && e.stack); process.exit(1); });
