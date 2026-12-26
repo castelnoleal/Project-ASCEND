@@ -32,6 +32,11 @@ jobs:
           for c in $(find /tmp/b -name chrome -type f -perm -u+x | sort); do rev=$(echo $c | grep -oE '[0-9]{6,7}' | head -1); run "chromium-$rev" "$c" "http://localhost:8000/index.html" start; run "chromium-$rev" "$c" "http://localhost:8000/index.html?diag=1" diag; done
           run chrome-current /usr/bin/google-chrome "http://localhost:8000/index.html" start; run chrome-current /usr/bin/google-chrome "http://localhost:8000/index.html?diag=1" diag
           run chrome-current-file /usr/bin/google-chrome "file://$PWD/index.html?diag=1" diag
+          npm install --no-save puppeteer-core@23 ppt13@npm:puppeteer-core@13.7.0 ppt10@npm:puppeteer-core@10.4.0 >/dev/null 2>&1
+          for c in $(find /tmp/b -name chrome -type f -perm -u+x | sort); do rev=$(echo $c | grep -oE '[0-9]{6,7}' | head -1)
+            case $rev in 782078|869685) P=ppt10;; *) P=ppt13;; esac
+            PPT=$P timeout 150 node tools/compat-run.js "$c" "play-$rev" || echo "play-$rev timed out" > /tmp/out/play-$rev-run.txt; done
+          timeout 150 node tools/compat-run.js /usr/bin/google-chrome play-current || true
           ls -la /tmp/out
       - name: Save on the compat-results branch
         run: |

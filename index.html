@@ -24,7 +24,7 @@
   window.__mtShowDiag = function () {
     if (document.getElementById('mtDiag')) return;
     var m = String(navigator.userAgent).match(/Chrome\/([\d.]+)/), d = document.createElement('div'); d.id = 'mtDiag';
-    d.setAttribute('style', 'position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:99999;background:#07060f;color:#efe8f7;font:15px/1.5 sans-serif;padding:28px 20px;overflow:auto');
+    d.setAttribute('style', 'position:fixed;top:0;right:0;bottom:0;left:0;top:0;left:0;right:0;bottom:0;z-index:99999;background:#07060f;color:#efe8f7;font:15px/1.5 sans-serif;padding:28px 20px;overflow:auto');
     d.innerHTML = '<div style="font:20px Georgia,serif;letter-spacing:.2em;margin-bottom:10px">METANOIA</div>' +
       '<p>' + (shown() ? 'Diagnostics.' : 'Metanoia did not finish starting on this phone.') + '</p>' +
       '<p style="color:#b3a9c8;font-size:13px">WebView: Chrome ' + esc(m ? m[1] : 'unknown') + (window.__mtNoStorage ? ' · storage blocked' : '') + '</p>' +
@@ -164,8 +164,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 @media(min-width:700px){.nav{left:50%;right:auto;transform:translateX(-50%);width:520px;bottom:12px;border:1px solid var(--line2);border-radius:16px}body{padding-bottom:100px}}
 
 /* ===== Sheet (bottom modal) ===== */
-.backdrop{position:fixed;inset:0;z-index:60;background:#02060cc4;display:flex;align-items:flex-end;justify-content:center;animation:fade .18s}
-.sheet{width:min(100%,560px);max-height:92dvh;overflow:auto;background:#0b1626;border:1px solid var(--line2);border-bottom:0;border-radius:18px 18px 0 0;padding:8px 16px calc(16px + var(--safe-b));animation:up .24s var(--ease)}
+.backdrop{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:#02060cc4;display:flex;align-items:flex-end;justify-content:center;animation:fade .18s}
+.sheet{width:min(100%,560px);max-height:92vh;max-height:92dvh;overflow:auto;background:#0b1626;border:1px solid var(--line2);border-bottom:0;border-radius:18px 18px 0 0;padding:8px 16px calc(16px + var(--safe-b));animation:up .24s var(--ease)}
 .grab{width:38px;height:4px;border-radius:9px;background:#2a3f58;margin:4px auto 12px}
 .sheet h2{font-size:17px;margin-bottom:14px}
 .sheet .actions{display:flex;gap:8px;margin-top:6px}.sheet .actions .btn{flex:1}
@@ -182,13 +182,13 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .toast.gold{border-color:#8a6d35}.toast.gold .k{color:var(--gold)}
 .toast.warn{border-color:#6d3346}.toast.warn .k{color:var(--red)}
 @keyframes drop{from{transform:translateY(-10px);opacity:0}}
-.levelup{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:#02060cd9;animation:fade .2s}
+.levelup{position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;display:grid;place-items:center;background:#02060cd9;animation:fade .2s}
 .levelup .box{text-align:center;padding:28px 30px;border:1px solid #8a6d35;border-radius:16px;background:radial-gradient(circle at 50% 0,#3a2f1888,#0b1626 70%);animation:pop .4s var(--ease)}
 .levelup .big{font-size:44px;font-weight:800;color:var(--gold);letter-spacing:.04em;text-shadow:0 0 24px #f0c67455}
 @keyframes pop{from{transform:scale(.85);opacity:0}}
 
 /* ===== Onboarding ===== */
-.ob{min-height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:calc(18px + var(--safe-t)) 18px calc(18px + var(--safe-b))}
+.ob{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:calc(18px + var(--safe-t)) 18px calc(18px + var(--safe-b))}
 .ob-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
 .dots{display:flex;gap:4px}.dots i{width:14px;height:3px;border-radius:9px;background:#1d3048}.dots i.on{background:var(--blue)}
 .ob-body{flex:1;display:flex;flex-direction:column}
@@ -222,7 +222,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 @media(max-width:350px){main{padding:12px 10px}.launch button{font-size:10px}.p-name{font-size:18px}}
 /* ===================== v3 · HUD skin & motion ===================== */
 :root{--sin:#7f8cff;--cut:12px}
-body:before{content:"";position:fixed;inset:-40px;z-index:-1;pointer-events:none;opacity:.5;
+body:before{content:"";position:fixed;top:-40px;right:-40px;bottom:-40px;left:-40px;z-index:-1;pointer-events:none;opacity:.5;
  background-image:linear-gradient(#4fc3ff0b 1px,transparent 1px),linear-gradient(90deg,#4fc3ff0b 1px,transparent 1px);background-size:38px 38px;
  mask-image:radial-gradient(90% 70% at 50% 0%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(90% 70% at 50% 0%,#000 30%,transparent 80%);animation:grid 40s linear infinite}
 @keyframes grid{to{transform:translate(38px,38px)}}
@@ -242,7 +242,7 @@ body:before{content:"";position:fixed;inset:-40px;z-index:-1;pointer-events:none
 .foe-ico{width:26px;height:26px;flex:none;display:grid;place-items:center;color:var(--sin);border:1px solid var(--sin);transform:rotate(45deg);border-radius:4px;background:#0006}
 .foe-ico .i{transform:rotate(-45deg)}
 .sys{border-radius:6px;position:relative;overflow:hidden}
-.sys:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#4fc3ff14 50%,transparent 70%);transform:translateX(-100%);animation:sheen 4s 1s infinite}
+.sys:after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(100deg,transparent 30%,#4fc3ff14 50%,transparent 70%);transform:translateX(-100%);animation:sheen 4s 1s infinite}
 @keyframes sheen{40%,100%{transform:translateX(100%)}}
 .sys.alert{border-color:var(--sin);background:#1a0f1c}.sys.alert .tag{color:#ffb3c0;border-color:#ff7d8e88;display:inline-flex;gap:4px;align-items:center;animation:blink 1.6s infinite}
 @keyframes blink{50%{opacity:.55}}
@@ -290,7 +290,7 @@ body:before{content:"";position:fixed;inset:-40px;z-index:-1;pointer-events:none
 @keyframes sweep{from{transform:scaleX(0)}}
 .toast{border-radius:4px;border-left-width:3px}
 /* full-screen scenes */
-.scene{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 35%,#0b2036f2,#02060cf5 70%);animation:fade .25s;overflow:auto}
+.scene{position:fixed;top:0;right:0;bottom:0;left:0;z-index:95;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 35%,#0b2036f2,#02060cf5 70%);animation:fade .25s;overflow:auto}
 .sc-card{width:min(100%,400px);text-align:center;padding:24px 20px 18px;border:1px solid var(--line2);background:linear-gradient(180deg,#0f1f35,#0a1424);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));animation:pop .45s var(--ease)}
 .sc-card.win{border-color:#8a6d35}.sc-card.lose{border-color:#6d3346;background:linear-gradient(180deg,#1f0f19,#0d0a12)}.sc-card.medal{border-color:#8a6d35}.sc-card.foe{border-color:var(--sin);box-shadow:inset 0 0 60px color-mix(in srgb,var(--sin) 25%,transparent)}
 .sc-stamp,.sc-medal{width:74px;height:74px;margin:0 auto 12px;display:grid;place-items:center;color:var(--gold);border:2px solid var(--gold);transform:rotate(45deg);animation:stamp .6s var(--ease) both;box-shadow:0 0 30px #f0c67455}
@@ -314,7 +314,7 @@ body:before{content:"";position:fixed;inset:-40px;z-index:-1;pointer-events:none
 .sc-taunt{border-left:3px solid var(--sin);background:#140b14;padding:9px 12px;text-align:left;margin:10px 0}
 .sc-taunt p{margin-top:4px;font-style:italic}.sc-taunt.big p{font-size:16px}
 .sc-glitch{font:800 26px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--red);position:relative;animation:shake .5s}
-.sc-glitch:before,.sc-glitch:after{content:attr(data-t);position:absolute;inset:0;opacity:.7}
+.sc-glitch:before,.sc-glitch:after{content:attr(data-t);position:absolute;top:0;right:0;bottom:0;left:0;opacity:.7}
 .sc-glitch:before{color:#4fc3ff;animation:gl1 1.6s infinite;clip-path:inset(0 0 55% 0)}
 .sc-glitch:after{color:#ff00a8;animation:gl2 1.3s infinite;clip-path:inset(55% 0 0 0)}
 @keyframes gl1{0%,90%,100%{transform:none}92%{transform:translate(-3px,1px)}95%{transform:translate(3px,-1px)}}
@@ -360,16 +360,16 @@ body:before{content:"";position:fixed;inset:-40px;z-index:-1;pointer-events:none
 /* motion settings */
 /* ===================== v3.1 · prologue, teleport, ambient light ===================== */
 body.in-story{overflow:hidden}
-.story{position:fixed;inset:0;z-index:200;background:#000;color:#e9e4f5;overflow:hidden;user-select:none;-webkit-user-select:none;transition:background 2.5s}
-.story:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;background:repeating-linear-gradient(0deg,#ffffff12 0 1px,transparent 1px 3px);animation:flick .16s steps(2) infinite}
+.story{position:fixed;top:0;right:0;bottom:0;left:0;z-index:200;background:#000;color:#e9e4f5;overflow:hidden;user-select:none;-webkit-user-select:none;transition:background 2.5s}
+.story:after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;opacity:.07;background:repeating-linear-gradient(0deg,#ffffff12 0 1px,transparent 1px 3px);animation:flick .16s steps(2) infinite}
 @keyframes flick{50%{opacity:.035}}
-.st-smoke{position:absolute;inset:-20%;opacity:0;transition:opacity 2.2s;filter:blur(24px);animation:smoke 14s ease-in-out infinite alternate;
+.st-smoke{position:absolute;top:-20%;right:-20%;bottom:-20%;left:-20%;opacity:0;transition:opacity 2.2s;filter:blur(24px);animation:smoke 14s ease-in-out infinite alternate;
  background:radial-gradient(40% 30% at 30% 72%,#2a0f3a99,transparent 70%),radial-gradient(35% 25% at 76% 62%,#3a0f1f88,transparent 70%),radial-gradient(60% 30% at 50% 104%,#1a0a2acc,transparent 70%)}
 @keyframes smoke{to{transform:translate(4%,-3%) scale(1.1)}}
 .ph-void .st-smoke{opacity:.55}.ph-whisper .st-smoke{opacity:1}
-.st-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 30%,#000 88%)}
+.st-vig{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 30%,#000 88%)}
 /* the shadows */
-.st-figs{position:absolute;inset:0;opacity:0;transition:opacity 1.8s}
+.st-figs{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;transition:opacity 1.8s}
 .ph-whisper .st-figs{opacity:1}
 .st-fig{position:absolute;left:var(--x);top:var(--y);width:calc(112px*var(--s));transform:translate(-50%,-50%);
  filter:drop-shadow(0 0 24px #000) drop-shadow(0 0 2px #6b2a6b);transition:left 2.6s cubic-bezier(.3,0,.2,1),top 2.6s cubic-bezier(.3,0,.2,1),scale 2.6s cubic-bezier(.3,0,.2,1),filter .5s;
@@ -386,7 +386,7 @@ body.in-story{overflow:hidden}
 .ph-close .st-fig{left:calc(50% + (var(--x) - 50%) * .5);top:calc(48% + (var(--y) - 50%) * .4);scale:1.55}
 .ph-close .st-fig .eye{fill:#ff5c88;opacity:1;animation:none}
 .ph-close .st-figs{animation:shake .5s 2}
-.st-echo{display:none;position:absolute;inset:0;pointer-events:none}
+.st-echo{display:none;position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
 .ph-close .st-echo{display:block}
 .st-echo span{position:absolute;left:var(--x);top:var(--y);font:italic 600 15px Georgia,serif;color:#b0477a;letter-spacing:.2em;opacity:0;animation:echo 2.2s calc(var(--k)*.16s) both}
 @keyframes echo{0%{opacity:0;filter:blur(6px)}40%{opacity:.75;filter:none}100%{opacity:0;transform:scale(1.5);filter:blur(4px)}}
@@ -404,7 +404,7 @@ body.in-story{overflow:hidden}
 .st-orb{position:absolute;left:50%;top:42%;width:0;height:0;border-radius:50%;transform:translate(-50%,-50%);opacity:0;z-index:1;
  background:radial-gradient(circle,#fff 0,#fff6d8 20%,#f0c674 44%,#f0c67400 70%);box-shadow:0 0 40px 10px #f0c67444;
  transition:width 2.4s var(--ease),height 2.4s var(--ease),opacity 2s,box-shadow 2s}
-.st-orb i{position:absolute;inset:-70%;border-radius:50%;border:1px solid #f0c67455;opacity:0}
+.st-orb i{position:absolute;top:-70%;right:-70%;bottom:-70%;left:-70%;border-radius:50%;border:1px solid #f0c67455;opacity:0}
 .ph-spark .st-orb{opacity:1;width:9px;height:9px}
 .ph-glow .st-orb{width:44px;height:44px;box-shadow:0 0 80px 20px #f0c67440}
 .ph-glow .st-orb i{animation:halo 3s ease-out infinite}
@@ -419,14 +419,14 @@ body.in-story{overflow:hidden}
 .story.ph-infuse{background:radial-gradient(circle at 50% 42%,#4a3510 0,#120c02 55%,#000 82%)}
 .ph-infuse .st-rays{opacity:1;transform:translate(-50%,-50%) scale(1);animation-duration:12s}
 .ph-infuse .st-orb{width:64vmin;height:64vmin;box-shadow:0 0 160px 60px #f0c67466;transition:width 4.5s cubic-bezier(.6,0,.3,1),height 4.5s cubic-bezier(.6,0,.3,1),box-shadow 3s}
-.st-motes{position:absolute;inset:0;pointer-events:none;z-index:2}
+.st-motes{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:2}
 .st-motes i{position:absolute;left:50%;top:42%;width:6px;height:6px;border-radius:50%;background:#fff3c4;box-shadow:0 0 12px #f0c674;opacity:0;animation:mote 2.1s cubic-bezier(.2,.6,.3,1) both}
 @keyframes mote{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(2.8)}}
 .st-quote{position:absolute;left:0;right:0;top:64%;z-index:3;text-align:center;padding:0 24px;font:800 26px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;text-shadow:0 0 26px #f0c674,0 2px 18px #000d}
 .st-quote.pop span{display:inline-block;animation:qpop .8s var(--ease) both}
 @keyframes qpop{0%{opacity:0;transform:scale(1.7);filter:blur(12px);letter-spacing:.3em}}
 /* System prompts */
-.st-sys{position:absolute;inset:0;z-index:4;display:none;place-items:center;padding:20px}
+.st-sys{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;display:none;place-items:center;padding:20px}
 .st-sys.on{display:grid}
 .st-dlg{width:min(100%,360px);padding:18px 18px 14px;border:1px solid #4fc3ff88;background:linear-gradient(180deg,#081a2ef2,#050d18f2);box-shadow:0 0 40px #4fc3ff33,inset 0 0 30px #4fc3ff14;
  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));animation:sysIn .5s var(--ease) both}
@@ -438,7 +438,7 @@ body.in-story{overflow:hidden}
 .st-dlg-b button{flex:1;min-height:46px;border:1px solid #2f6d96;background:#0b1c2e;color:#cfe6fa;font-weight:600;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
 .st-dlg-b .st-yes{background:linear-gradient(180deg,#38a2e8,#2b8fd6);color:#fff;border-color:#4fc3ff;animation:core 2.4s ease-in-out infinite}
 /* teleport */
-.warp{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.warp{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;pointer-events:none}
 .warp i{position:absolute;left:50%;top:45%;width:var(--l);height:var(--w);transform-origin:0 50%;transform:rotate(var(--a)) translateX(2vmax) scaleX(0);opacity:0;background:linear-gradient(90deg,transparent,#bfe9ff,#fff)}
 .st-warp{display:none}.ph-warp .st-warp{display:block}
 .ph-warp .warp i,.tele .warp i{animation:streak var(--t) var(--dl) cubic-bezier(.5,0,.9,.4) infinite}
@@ -446,24 +446,24 @@ body.in-story{overflow:hidden}
 .story.ph-warp{background:radial-gradient(circle at 50% 45%,#0f2a47,#000 70%)}
 .ph-warp .st-orb{width:10px;height:10px;transition:width .5s,height .5s}
 .ph-warp .st-rays,.ph-warp .st-quote{opacity:0}
-.st-flash{position:absolute;inset:0;z-index:6;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
+.st-flash{position:absolute;top:0;right:0;bottom:0;left:0;z-index:6;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
 .ph-flash .st-flash{opacity:1;transition:opacity .35s}
-.tele{position:fixed;inset:0;z-index:150;pointer-events:none;background:radial-gradient(circle,#4fc3ff26,#000d 70%);animation:teleOut 1.5s ease-in both}
+.tele{position:fixed;top:0;right:0;bottom:0;left:0;z-index:150;pointer-events:none;background:radial-gradient(circle,#4fc3ff26,#000d 70%);animation:teleOut 1.5s ease-in both}
 @keyframes teleOut{0%{opacity:0}15%,70%{opacity:1}100%{opacity:0}}
-.tele-flash{position:absolute;inset:0;background:#fff;animation:tflash 1.5s both}
+.tele-flash{position:absolute;top:0;right:0;bottom:0;left:0;background:#fff;animation:tflash 1.5s both}
 @keyframes tflash{0%,52%{opacity:0}66%{opacity:.92}100%{opacity:0}}
-.arrive{position:fixed;inset:0;z-index:140;pointer-events:none;background:#fff;animation:arrive 1.5s ease-out both}
+.arrive{position:fixed;top:0;right:0;bottom:0;left:0;z-index:140;pointer-events:none;background:#fff;animation:arrive 1.5s ease-out both}
 .arrive i{position:absolute;left:50%;top:45%;width:20px;height:20px;border-radius:50%;border:2px solid #4fc3ff;transform:translate(-50%,-50%);animation:ringOut 1.3s ease-out both}
 @keyframes arrive{from{opacity:.9}to{opacity:0}}
 @keyframes ringOut{to{width:160vmax;height:160vmax;opacity:0}}
 /* title screen */
-.st-gate{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center}
+.st-gate{position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center}
 .ph-gate .st-gate{display:flex}
 .st-logo{padding-left:.42em;font:800 40px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.42em;background:linear-gradient(90deg,#4fc3ff,#e6f0fb,#f0c674);-webkit-background-clip:text;background-clip:text;color:transparent;animation:logo 2.2s var(--ease) both}
 @keyframes logo{from{letter-spacing:1em;opacity:0;filter:blur(8px)}}
 .st-sub{color:#8aa0b8;font-size:12px;letter-spacing:.2em;text-transform:uppercase;animation:fade 1.5s .8s both}
 .st-begin{position:relative;margin-top:34px;width:150px;height:150px;border-radius:50%;border:1px solid #4fc3ff77;background:radial-gradient(circle,#4fc3ff26,transparent 70%);color:#e6f0fb;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;animation:pulse 2.4s infinite,fade 1.2s 1.3s both}
-.st-begin:before{content:"";position:absolute;inset:-12px;border-radius:50%;border:1px dashed #4fc3ff44;animation:rays 18s linear infinite}
+.st-begin:before{content:"";position:absolute;top:-12px;right:-12px;bottom:-12px;left:-12px;border-radius:50%;border:1px dashed #4fc3ff44;animation:rays 18s linear infinite}
 .st-hint{margin-top:18px;font-size:12px;color:#5c718a;animation:fade 1s 2s both}
 .st-ctl{position:absolute;left:0;right:0;top:calc(10px + var(--safe-t));z-index:7;display:flex;justify-content:space-between;padding:0 12px}
 .st-ctl button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 13px;border:1px solid #ffffff22;border-radius:99px;background:#ffffff0d;color:#b8c4d4;font-size:12px}
@@ -475,22 +475,22 @@ body.in-story{overflow:hidden}
 .ob-foot{animation:inU .5s .2s var(--ease) both}
 .ob h1 .blue{text-shadow:0 0 18px #4fc3ff99}
 .ring{position:relative}
-.ring.lit:before,.ring.lit:after{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px dashed #4fc3ff55;animation:rays 16s linear infinite}
-.ring.lit:after{inset:-30px;border-style:dotted;border-color:#f0c67455;animation-duration:26s;animation-direction:reverse}
+.ring.lit:before,.ring.lit:after{content:"";position:absolute;top:-14px;right:-14px;bottom:-14px;left:-14px;border-radius:50%;border:1px dashed #4fc3ff55;animation:rays 16s linear infinite}
+.ring.lit:after{top:-30px;right:-30px;bottom:-30px;left:-30px;border-style:dotted;border-color:#f0c67455;animation-duration:26s;animation-direction:reverse}
 .choice button{transition:border-color .2s,background .2s,box-shadow .3s,transform .12s}
 .choice button:active{transform:scale(.98)}
 .choice button.on{box-shadow:0 0 0 1px var(--blue),0 0 20px #4fc3ff33}
 /* in-game: drifting motes of light and a sheen on primary buttons */
-#amb{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#amb{position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;overflow:hidden}
 #amb i{position:absolute;left:var(--x);bottom:-12px;width:calc(3px*var(--z));height:calc(3px*var(--z));border-radius:50%;background:#4fc3ff;box-shadow:0 0 8px #4fc3ff;opacity:0;animation:drift var(--t) linear var(--dl) infinite}
 #amb i:nth-child(3n){background:#f0c674;box-shadow:0 0 8px #f0c674}
 @keyframes drift{0%{transform:translate(0,0);opacity:0}10%{opacity:.45}90%{opacity:.3}100%{transform:translate(34px,-108vh);opacity:0}}
 /* ===================== v4 · System Awakening, arenas, holographic HUD, time, plans, Lockdown ===================== */
 :root{--sys:#4fc3ff;--enemy:#ff4d6d;--reward:#f0c674}
 /* the awakening: ruins, rain, fog, watchers, hunters */
-.st-rain{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 2s;pointer-events:none}
+.st-rain{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;opacity:0;transition:opacity 2s;pointer-events:none}
 .ph-ruin .st-rain,.ph-watch .st-rain,.ph-hunt .st-rain,.ph-close .st-rain,.ph-fall .st-rain{opacity:.9}
-.st-sky{position:absolute;inset:0;opacity:0;transition:opacity 2.4s;background:radial-gradient(90% 60% at 50% 105%,#3a1a1f 0,#120a14 45%,#04030a 80%),linear-gradient(#05060c,#0b0b14)}
+.st-sky{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;transition:opacity 2.4s;background:radial-gradient(90% 60% at 50% 105%,#3a1a1f 0,#120a14 45%,#04030a 80%),linear-gradient(#05060c,#0b0b14)}
 .ph-ruin .st-sky,.ph-watch .st-sky,.ph-whisper .st-sky,.ph-hunt .st-sky,.ph-close .st-sky,.ph-fall .st-sky{opacity:1}
 .st-ruins{position:absolute;left:-6%;right:-6%;bottom:0;height:48%;opacity:0;transition:opacity 2.6s}
 .ph-ruin .st-ruins,.ph-watch .st-ruins,.ph-whisper .st-ruins,.ph-hunt .st-ruins,.ph-close .st-ruins{opacity:1}
@@ -510,7 +510,7 @@ body.in-story{overflow:hidden}
 .ph-watch .st-watch,.ph-whisper .st-watch{opacity:.85}
 .st-w{width:min(9vw,46px);height:auto;fill:#000;filter:drop-shadow(0 0 6px #000);transform:scale(calc(.6 + var(--k) * .08))}
 .st-w .eye,.st-h .eye{fill:#ff3d6e;animation:eyes 3.2s calc(var(--k) * .4s) infinite}
-.st-hunt{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .8s}
+.st-hunt{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;opacity:0;transition:opacity .8s}
 .ph-hunt .st-hunt,.ph-close .st-hunt{opacity:1}
 .st-h{position:absolute;bottom:4%;left:calc(4% + var(--k) * 16%);width:min(20vw,110px);height:auto;fill:#030205;filter:drop-shadow(0 0 14px #2a0010);transform:translateY(40%) scale(.7);transition:transform 2.4s cubic-bezier(.3,0,.2,1) calc(var(--k) * .18s)}
 .ph-hunt .st-h{transform:translateY(8%) scale(1)}
@@ -525,12 +525,12 @@ body.in-story{overflow:hidden}
 .st-hud.boot div{color:#d7f1ff}
 @keyframes boot{from{opacity:0;transform:scaleX(.2);filter:blur(4px)}}
 .ph-interrupt{animation:shake .4s 2}
-.ph-interrupt:before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(0deg,#4fc3ff10 0 2px,transparent 2px 5px);animation:flick .12s steps(2) infinite}
+.ph-interrupt:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(0deg,#4fc3ff10 0 2px,transparent 2px 5px);animation:flick .12s steps(2) infinite}
 .ph-activate .st-hud div{border-color:#f0c67488;color:var(--reward);box-shadow:0 0 26px #f0c67433}
 /* boss intro, foe art, threat class */
 .boss-intro{position:relative;width:min(100%,420px);max-height:92vh;overflow:auto;padding:22px 18px 18px;text-align:center;border:1px solid var(--sin);clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));animation:pop .5s var(--ease)}
 .boss-intro>*{position:relative}
-.sc-weather,.arena-wx{position:absolute!important;inset:0;width:100%;height:100%;pointer-events:none;opacity:.8}
+.sc-weather,.arena-wx{position:absolute!important;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;opacity:.8}
 .bi-arena{color:#cbd3e6;letter-spacing:.2em}
 .bi-art{width:min(46vw,170px);margin:6px auto 0;animation:rise 1s var(--ease) both}
 @keyframes rise{from{transform:translateY(30px) scale(.8);opacity:0;filter:blur(6px)}}
@@ -621,7 +621,7 @@ body.in-story{overflow:hidden}
 .field.vol input[type=range]{width:100%;accent-color:var(--sys);min-height:32px}
 /* Lockdown */
 body.locked{overflow:hidden}
-#lock.lock-full{position:fixed;inset:0;z-index:250;display:grid;place-items:center;padding:20px;background:radial-gradient(80% 60% at 50% 40%,#2a0a14ee,#05030aF5);backdrop-filter:blur(4px)}
+#lock.lock-full{position:fixed;top:0;right:0;bottom:0;left:0;z-index:250;display:grid;place-items:center;padding:20px;background:radial-gradient(80% 60% at 50% 40%,#2a0a14ee,#05030aF5);backdrop-filter:blur(4px)}
 .lock-card{width:min(100%,380px);text-align:center;padding:24px 20px;border:1px solid #ff4d6d77;background:#12070cf0;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));animation:pop .4s var(--ease)}
 .lock-ico{color:var(--enemy);margin-bottom:6px}
 .lock-time{font:700 44px ui-monospace,Menlo,monospace;color:#ffd7de;letter-spacing:.04em;text-shadow:0 0 22px #ff4d6d66;font-variant-numeric:tabular-nums}
@@ -855,15 +855,15 @@ body:before{opacity:.22;animation:none}
 .cfg{font:12px ui-monospace,Menlo,monospace;min-height:120px}
 /* ===== cinema: letterbox, grain, vignette, a flash on impact ===== */
 .scene:has(.cine){padding:0;background:#000}
-.cine{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden;background:#000;color:#f2f5fb;isolation:isolate}
+.cine{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;overflow:hidden;background:#000;color:#f2f5fb;isolation:isolate}
 .cine-bar{position:absolute;left:0;right:0;height:9vh;background:#000;z-index:5;animation:cBar .9s cubic-bezier(.6,0,.2,1) both;pointer-events:none}
 .cine-bar.t{top:0}.cine-bar.b{bottom:0}
 @keyframes cBar{from{height:0}}
-.cine-grain{position:absolute;inset:-50%;z-index:4;pointer-events:none;opacity:.09;mix-blend-mode:overlay;animation:cGrain .5s steps(4) infinite;
+.cine-grain{position:absolute;top:-50%;right:-50%;bottom:-50%;left:-50%;z-index:4;pointer-events:none;opacity:.09;mix-blend-mode:overlay;animation:cGrain .5s steps(4) infinite;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 @keyframes cGrain{0%{transform:translate(0,0)}25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-2%)}75%{transform:translate(-2%,-4%)}}
-.cine-vig{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 38%,#000c 92%)}
-.cine-flash{position:absolute;inset:0;z-index:6;pointer-events:none;background:#fff;opacity:0}
+.cine-vig{position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 38%,#000c 92%)}
+.cine-flash{position:absolute;top:0;right:0;bottom:0;left:0;z-index:6;pointer-events:none;background:#fff;opacity:0}
 .cine-atk .cine-flash,.cine-phase .cine-flash,.cine-def .cine-flash{animation:cFlash .6s .15s ease-out both}
 @keyframes cFlash{0%{opacity:0}12%{opacity:.75}100%{opacity:0}}
 .cine.cine-atk{animation:cShake .45s .15s both}
@@ -874,16 +874,16 @@ body:before{opacity:.22;animation:none}
 .um-title span{display:inline-block;animation:umLetter .7s var(--ease) calc(.5s + var(--k)*45ms) both}
 @keyframes umLetter{from{opacity:0;transform:translateY(12px) scale(1.4);filter:blur(8px)}}
 /* --- the unmasking: an ordinary thing, an anomaly, then the Sin's own transition --- */
-.unmask{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
-.um-disguise{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;background:radial-gradient(60% 50% at 50% 50%,#1c2638,#05070c);animation:umHide .01s 2.3s both}
+.unmask{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;text-align:center}
+.um-disguise{position:absolute;top:0;right:0;bottom:0;left:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;background:radial-gradient(60% 50% at 50% 50%,#1c2638,#05070c);animation:umHide .01s 2.3s both}
 @keyframes umHide{to{opacity:0;visibility:hidden}}
 .um-d{font:600 26px/1.25 Georgia,serif;color:#e8ecf3;animation:umIn 1s .2s both}
 .um-tell{font:italic 15px Georgia,serif;color:#9aa6b8;animation:umIn 1s .8s both}
 @keyframes umIn{from{opacity:0;transform:translateY(8px)}}
 .um-anom{margin-top:18px;font:800 13px ui-monospace,Menlo,monospace;letter-spacing:.32em;color:var(--sin);animation:umAnom 1s 1.4s steps(2) both}
 @keyframes umAnom{0%{opacity:0}20%,60%{opacity:1}40%,80%{opacity:.2}100%{opacity:1}}
-.um-reveal{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(10vh + 6px) 22px calc(10vh + 6px);overflow:auto;animation-duration:1.1s;animation-delay:2.25s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.7,0,.2,1)}
-.um-reveal .sc-weather{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.75}
+.um-reveal{position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(10vh + 6px) 22px calc(10vh + 6px);overflow:auto;animation-duration:1.1s;animation-delay:2.25s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.7,0,.2,1)}
+.um-reveal .sc-weather{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:-1;opacity:.75}
 .um-sig{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);opacity:.14;z-index:-1;animation:umSig 2s 2.6s ease-out both}
 .um-sig .sigil{width:min(78vw,300px);height:auto;filter:drop-shadow(0 0 18px var(--sin))}
 @keyframes umSig{from{opacity:.9;transform:translate(-50%,-50%) scale(.5)}}
@@ -918,7 +918,7 @@ body:before{opacity:.22;animation:none}
 .cine.skip .um-skip{display:none}
 /* --- encounter, attack, phase, defeat --- */
 .enc2,.atk2,.ph2,.def2,.fam-sc{position:relative;z-index:1;width:min(100%,420px);padding:10vh 22px;text-align:center;display:flex;flex-direction:column;align-items:center}
-.enc2:before,.atk2:before,.ph2:before,.def2:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(70% 50% at 50% 38%,color-mix(in srgb,var(--sin) 28%,#000),#000 75%)}
+.enc2:before,.atk2:before,.ph2:before,.def2:before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;background:radial-gradient(70% 50% at 50% 38%,color-mix(in srgb,var(--sin) 28%,#000),#000 75%)}
 .enc2-art{width:min(52vw,200px);animation:encArt 1.2s var(--ease) both}
 @keyframes encArt{from{opacity:0;transform:translateX(-40px) scale(.9);filter:brightness(0) blur(4px)}60%{filter:brightness(0)}}
 .enc2-card{margin-top:10px;animation:umIn .7s .5s both}
@@ -944,7 +944,7 @@ body:before{opacity:.22;animation:none}
 .def2 .eyebrow{animation:umIn .7s 1.2s both}
 .def2 .um-title span{animation-delay:calc(1.3s + var(--k)*40ms)}
 .def2 p,.def2 .sc-exp{animation:umIn .7s 1.7s both}
-.fam-sc:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 45% at 50% 40%,#16324f,#000 75%)}
+.fam-sc:before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;background:radial-gradient(60% 45% at 50% 40%,#16324f,#000 75%)}
 .fs-fading:before,.fs-fall:before{background:radial-gradient(60% 45% at 50% 40%,#2a1420,#000 75%)}
 .fam-sc-art{animation:famIn 1.4s var(--ease) both}
 @keyframes famIn{from{opacity:0;transform:scale(.6);filter:brightness(3) blur(6px)}}
@@ -1092,7 +1092,7 @@ button{max-width:100%}button>*,.sys>*,.item>*{min-width:0}
 .st-l.mono{color:#b9b3c4;font:italic 17px/1.6 Georgia,"Noto Serif",serif;letter-spacing:.01em;text-shadow:0 1px 12px #000}
 .st-l.mono span{animation-duration:1.1s;animation-delay:calc(var(--k)*120ms)}
 .ph-mono .st-sky{opacity:.55;filter:saturate(.2) brightness(.7)}.ph-mono .st-rain{opacity:.6}
-.story.ph-mono:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 30%,#000 85%);z-index:1}
+.story.ph-mono:after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 30%,#000 85%);z-index:1}
 .st-l.poem{color:#fff4dc;font:italic 19px/1.6 Georgia,"Noto Serif",serif;text-shadow:0 0 24px #f0c67499,0 1px 8px #000}
 .st-l.poem span{animation:poemWord 1.2s var(--ease) calc(var(--k)*110ms) both}
 @keyframes poemWord{from{opacity:0;filter:blur(8px);transform:translateY(4px)}}
@@ -1129,7 +1129,7 @@ button{max-width:100%}button>*,.sys>*,.item>*{min-width:0}
 @keyframes sceneIn{from{opacity:0;transform:translateY(12px) scale(.98);filter:blur(4px)}}
 /* sealing a record: press and hold */
 .btn.seal{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;position:relative;overflow:hidden;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:48px}
-.seal-fill{position:absolute;inset:0;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#ffffff00,#ffffff55);pointer-events:none}
+.seal-fill{position:absolute;top:0;right:0;bottom:0;left:0;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#ffffff00,#ffffff55);pointer-events:none}
 .seal.holding .seal-fill{transform:scaleX(1);transition:transform .65s linear}
 .seal-t{position:relative;font-weight:700}.seal-h{position:relative;font-size:10.5px;font-weight:600;opacity:.75;letter-spacing:.06em}
 .seal.hint .seal-h{opacity:1;animation:shakeX .4s}
@@ -4746,6 +4746,95 @@ U.sinPortrait = (sinId, o = {}) => {
 // Sin bosses use their portrait everywhere a boss is drawn; their minions keep the creature bodies.
 const creatureB = U.creature;
 U.creature = (shape, sinId, o = {}) => (o.boss && sinId && SIN_KIT[sinId] && U.sinPortrait(sinId, o)) || creatureB(shape, sinId, o);
+})();
+
+</script>
+<script>
+/* ===== MODULE: familiars v6 — anime-style faces =====
+   Chibi proportions: a big round head on a small body, large glossy eyes set low with a coloured iris, two
+   highlights and a lash line, soft blush and a small mouth. Each mood changes the eyes and mouth: happy arcs when
+   thriving, heavy lids when hungry or weak, tears when it is fading. Eggs keep their v5 drawing. All SVG. */
+(() => {
+let n = 0;
+const uid = p => p + 'f6' + (++n).toString(36);
+const INK = '#1a1030';
+// One anime eye. side -1 left, 1 right. col: iris colour.
+const eye = (x, y, side, mood, col, id, cat) => {
+  if (mood === 'thriving') return `<path class="fe" d="M${x - 4.4} ${y + 1.2}Q${x} ${y - 4.6} ${x + 4.4} ${y + 1.2}" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
+  const rx = 4.4, ry = mood === 'weak' || mood === 'hungry' ? 5.2 : 5.8;
+  const grad = `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${INK}"/><stop offset=".45" stop-color="${col}"/><stop offset="1" stop-color="#fff" stop-opacity=".95"/></linearGradient>`;
+  const pupil = cat ? `<ellipse cx="${x}" cy="${y + .4}" rx=".9" ry="3" fill="${INK}"/>` : `<ellipse cx="${x}" cy="${y + .6}" rx="1.8" ry="2.6" fill="${INK}"/>`;
+  const lid = mood === 'weak' || mood === 'hungry' ? `<path d="M${x - rx - .6} ${y - 1.2}Q${x} ${y - 3.2} ${x + rx + .6} ${y - 1.2}L${x + rx + .6} ${y - ry - 1}L${x - rx - .6} ${y - ry - 1}z" fill="var(--fm-skin)"/><path d="M${x - rx - .4} ${y - 1.1}Q${x} ${y - 3} ${x + rx + .4} ${y - 1.1}" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>` : '';
+  const tear = mood === 'critical' || mood === 'fading' ? `<path class="fm-tear" d="M${x + side * 3.2} ${y + 4.6}q1.6 2.6 0 3.8q-1.6-1.2 0-3.8z" fill="#bfe6ff" stroke="#7fc8f0" stroke-width=".4"/>` : '';
+  return `<g class="fe"><defs>${grad}</defs><ellipse cx="${x}" cy="${y}" rx="${rx + .9}" ry="${ry + .8}" fill="${INK}"/>
+    <ellipse cx="${x}" cy="${y + .4}" rx="${rx}" ry="${ry}" fill="url(#${id})"/>${pupil}
+    <ellipse cx="${x - 1.6}" cy="${y - 2.2}" rx="1.7" ry="2" fill="#fff"/><circle cx="${x + 1.7}" cy="${y + 2.6}" r=".9" fill="#fff" opacity=".9"/>
+    <path d="M${x - rx - 1.2} ${y - ry + 1.4}Q${x} ${y - ry - 2.6} ${x + rx + 1.2} ${y - ry + 1.2}l${side * 1.6} -1.4" fill="none" stroke="${INK}" stroke-width="1.7" stroke-linecap="round"/>${lid}${tear}</g>`;
+};
+const mouth = (x, y, mood, kind) => {
+  if (mood === 'thriving') return `<path d="M${x - 3.2} ${y - .6}Q${x} ${y + 4.2} ${x + 3.2} ${y - .6}z" fill="#7a2140"/><path d="M${x - 1.6} ${y + 1.6}q1.6 1.4 3.2 0" fill="#ff8fa8"/>`;
+  if (mood === 'weak' || mood === 'critical' || mood === 'fading') return `<path d="M${x - 2.4} ${y + 1}q1.2-1.6 2.4 0t2.4 0" fill="none" stroke="${INK}" stroke-width="1.1" stroke-linecap="round"/>`;
+  if (mood === 'hungry') return `<ellipse cx="${x}" cy="${y + .6}" rx="1.4" ry="1.7" fill="#7a2140"/>`;
+  return kind === 'drake' ? `<path d="M${x - 2.4} ${y}q2.4 2.2 4.8 0" fill="none" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>`
+    : `<path d="M${x - 3} ${y - .2}q1.5 1.8 3 0q1.5 1.8 3 0" fill="none" stroke="${INK}" stroke-width="1.15" stroke-linecap="round"/>`;
+};
+const blush = (x, y) => `<ellipse cx="${x - 9.5}" cy="${y}" rx="3.4" ry="1.7" fill="#ff7da0" opacity=".45"/><ellipse cx="${x + 9.5}" cy="${y}" rx="3.4" ry="1.7" fill="#ff7da0" opacity=".45"/>`;
+const face = (cx, cy, mood, col, kind) => `${eye(cx - 7.2, cy, -1, mood, col, uid('ei'), kind === 'cat')}${eye(cx + 7.2, cy, 1, mood, col, uid('ei'), kind === 'cat')}${blush(cx, cy + 6.2)}${mouth(cx, cy + 7.2, mood, kind)}`;
+
+const BODY = {
+  lumen: (s, col, glow, mood, iris) => {
+    const tails = [1, 2, 3, 5][s];
+    return `${Array.from({ length: tails }, (_, i) => `<g transform="rotate(${(i - (tails - 1) / 2) * 16} 70 88)"><path class="fm-tail" style="--k:${i}" d="M68 90C96 94 110 70 100 46C98 62 88 74 70 79Z" fill="url(#FG)"/><path d="M96 52c4 4 5 9 4 14" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round"/><path class="fm-star" style="--k:${i}" d="M100 44l1.4 3 3 1.4-3 1.4-1.4 3-1.4-3-3-1.4 3-1.4z" fill="#fff"/></g>`).join('')}
+    <ellipse cx="60" cy="92" rx="17" ry="12" fill="url(#FG)"/><ellipse cx="60" cy="95" rx="9" ry="7" fill="#fff" fill-opacity=".8"/>
+    <ellipse cx="51" cy="103" rx="5" ry="3.6" fill="${col}"/><ellipse cx="69" cy="103" rx="5" ry="3.6" fill="${col}"/>
+    <path d="M38 48L30 18l20 16zM82 48l8-30-20 16z" fill="${col}"/><path d="M38 42l-4-16 11 10zM82 42l4-16-11 10z" fill="#ffc2d4"/>
+    <circle cx="60" cy="58" r="24" fill="url(#FG)"/>
+    <path d="M37 60l-6 3 5 2-4 4 7-1M83 60l6 3-5 2 4 4-7-1" fill="url(#FG)"/>
+    <ellipse cx="60" cy="71" rx="12" ry="7.5" fill="#fff" fill-opacity=".5"/>
+    <path d="M52 38q8-6 16 0q-4-2-8 3q-4-5-8-3z" fill="#fff" fill-opacity=".55"/>
+    <path d="M60 42l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z" fill="#fff"/>
+    ${face(60, 60, mood, iris, 'fox')}<ellipse cx="60" cy="65.4" rx="1.5" ry="1" fill="${INK}"/>`; },
+  aerin: (s, col, glow, mood, iris) => {
+    const span = [8, 16, 26, 34][s];
+    return `<path class="fm-wing" d="M50 76C${40 - span} ${62 - span} ${26 - span} ${78 - span / 2} ${32 - span / 2} 92C40 88 46 86 52 86Z" fill="${col}" fill-opacity=".9"/><path class="fm-wing r" d="M70 76C${80 + span} ${62 - span} ${94 + span} ${78 - span / 2} ${88 + span / 2} 92C80 88 74 86 68 86Z" fill="${col}" fill-opacity=".9"/>
+    <path d="M${36 - span / 2} 90l-4 5M${84 + span / 2} 90l4 5" stroke="#e8ecff" stroke-width="1.4" stroke-linecap="round"/>
+    <path class="fm-tail" d="M72 98C88 104 98 98 104 88l-3 8 6 1-9 4" fill="none" stroke="${col}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="60" cy="92" rx="16" ry="13" fill="url(#FG)"/><ellipse cx="60" cy="95" rx="9" ry="8" fill="#fff" fill-opacity=".45"/>
+    <ellipse cx="51" cy="104" rx="5" ry="3.4" fill="${col}"/><ellipse cx="69" cy="104" rx="5" ry="3.4" fill="${col}"/>
+    <path d="M42 42c-6-5-8-12-5-18 2 6 6 9 11 11zM78 42c6-5 8-12 5-18-2 6-6 9-11 11z" fill="#eef0ff" stroke="${glow}" stroke-width=".6"/>
+    <circle cx="60" cy="58" r="23" fill="url(#FG)"/>
+    <path d="M50 37c2-7 7-11 10-11-1 4 0 7 3 9 1-4 4-6 7-6-2 3-2 6-1 9" fill="${col}" stroke="${glow}" stroke-width=".6"/>
+    <path d="M38 52l-5-2 4 4M82 52l5-2-4 4" stroke="${glow}" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+    ${face(60, 60, mood, iris, 'drake')}<circle cx="57.6" cy="66" r=".7" fill="${INK}"/><circle cx="62.4" cy="66" r=".7" fill="${INK}"/>`; },
+  kiro: (s, col, glow, mood, iris) => {
+    const shards = [1, 2, 4, 6][s];
+    return `<path class="fm-tail" d="M76 98C100 96 98 68 88 62" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round"/><path d="M88 62l-5-10 10 4z" fill="#fff8e0" stroke="${glow}" stroke-width=".6"/>
+    ${Array.from({ length: shards }, (_, i) => `<path class="fm-shard" style="--k:${i}" d="M${24 + i * 13} ${30 + (i % 2) * 8}l3 -7 3 7 -3 5z" fill="#fff8e0" fill-opacity=".85" stroke="${glow}" stroke-width=".6"/>`).join('')}
+    <ellipse cx="60" cy="92" rx="17" ry="12" fill="url(#FG)"/><ellipse cx="60" cy="95" rx="9" ry="7" fill="#fff" fill-opacity=".6"/>
+    <ellipse cx="51" cy="103" rx="5" ry="3.6" fill="${col}"/><ellipse cx="69" cy="103" rx="5" ry="3.6" fill="${col}"/>
+    <path d="M39 46l-4-22 17 14zM81 46l4-22-17 14z" fill="${col}"/><path d="M40 40l-2-11 8 7zM80 40l2-11-8 7z" fill="#ffc2d4"/>
+    <path d="M35 24l2-6 2 6-2 3zM85 24l-2-6-2 6 2 3z" fill="#fff8e0" stroke="${glow}" stroke-width=".5"/>
+    <circle cx="60" cy="58" r="23" fill="url(#FG)"/>
+    <path d="M60 37l3.4 4.4-3.4 4.6-3.4-4.6z" fill="#fff" stroke="${glow}" stroke-width=".7"/><path d="M60 37v9" stroke="${glow}" stroke-width=".4"/>
+    <path d="M42 68h-9M42 70.5l-8 3M78 68h9M78 70.5l8 3" stroke="${INK}" stroke-opacity=".45" stroke-width=".8" stroke-linecap="round"/>
+    ${face(60, 60, mood, iris, 'cat')}<path d="M58.6 65.4h2.8l-1.4 1.4z" fill="#d46a8a"/>`; }
+};
+const IRIS = { lumen: '#3aa8ff', aerin: '#7a6cff', kiro: '#e8a23a' };
+const old = U.familiarArt;
+U.familiarArt = (f, o = {}) => {
+  if (!f || f.status === 'egg' || !BODY[f.species]) return old(f, o);
+  const sp = A.FAMILIAR.species[f.species], m = (E.familiarMood(f) || {}).id || 'content';
+  const st = Math.max(0, A.FAMILIAR.stages.indexOf(E.familiarStage(Object.assign({}, f, { status: 'alive' })) || A.FAMILIAR.stages[0]));
+  const dead = f.status === 'fallen', fading = f.status === 'fading', mood = dead || fading ? 'fading' : m;
+  const col = dead ? '#4a5566' : sp.color, glow = dead ? '#2a3240' : sp.glow, scale = [0.78, 0.9, 1, 1.04][st], gid = uid('fg'), size = o.size || 140;
+  const body = BODY[f.species](st, col, glow, dead ? 'fading' : mood, dead ? '#6a7488' : IRIS[f.species]).replace(/url\(#FG\)/g, `url(#${gid})`);
+  return `<svg class="familiar fm-v6 fm-${f.species} fm-${m} ${dead ? 'fm-dead' : ''} ${fading ? 'fm-fading' : ''} ${o.cls || ''}" viewBox="0 0 120 120" width="${size}" height="${size}" role="img" aria-label="${esc(f.name)}" style="--fm-skin:${col}">
+    <defs><radialGradient id="${gid}" cx="40%" cy="28%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".38" stop-color="${col}"/><stop offset="1" stop-color="${glow}"/></radialGradient></defs>
+    ${st === 3 && !dead ? `<g class="fm-crown" fill="none" stroke="${glow}"><circle cx="60" cy="62" r="54" stroke-dasharray="1 6"/><circle cx="60" cy="62" r="46" stroke-opacity=".3"/></g>` : ''}
+    <ellipse cx="60" cy="110" rx="${22 * scale + 4}" ry="4" fill="#000" opacity=".45"/>
+    <g class="fm-body" transform="translate(60 108) scale(${scale}) translate(-60 -108)">${body}</g>
+    ${fading ? `<g class="fm-motes">${[0, 1, 2, 3, 4].map(i => `<circle style="--k:${i}" cx="${40 + i * 10}" cy="${70 - (i % 2) * 10}" r="1.6" fill="${sp.color}"/>`).join('')}</g>` : ''}</svg>`;
+};
 })();
 
 </script>
