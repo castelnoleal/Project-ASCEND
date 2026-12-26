@@ -1,0 +1,3 @@
+[1226/132704.723412:WARNING:bluez_dbus_manager.cc(248)] Floss manager not present, cannot set Floss enable/disable.
+[1226/132704.741673:ERROR:sandbox_linux.cc(377)] InitializeSandbox() called with multiple threads in process gpu-process.
+[1226/132705.082407:INFO:headless_shell.cc(659)] Written to file /tmp/out/chromium-970485-start.png.

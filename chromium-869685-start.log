@@ -1,0 +1,3 @@
+[1226/132534.278202:WARNING:headless_browser_main_parts.cc(106)] Cannot create Pref Service with no user data dir.
+[1226/132534.285121:ERROR:gpu_init.cc(440)] Passthrough is not supported, GL is swiftshader
+[1226/132534.569835:INFO:headless_shell.cc(648)] Written to file /tmp/out/chromium-869685-start.png.

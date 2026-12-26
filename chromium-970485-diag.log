@@ -1,0 +1,3 @@
+[1226/132705.179519:WARNING:bluez_dbus_manager.cc(248)] Floss manager not present, cannot set Floss enable/disable.
+[1226/132705.196328:ERROR:sandbox_linux.cc(377)] InitializeSandbox() called with multiple threads in process gpu-process.
+chromium-970485 diag exited 124
