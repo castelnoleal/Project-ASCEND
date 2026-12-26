@@ -1,5 +1,8 @@
 /* ===== MODULE: boot ===== */
 A.state = A.load();
+// Safe mode (chosen on the start-up problem screen): no intro and gentle animations, until it starts once.
+A.safeMode = (() => { try { return localStorage.getItem('metanoia.safe') === '1'; } catch (e) { return false; } })();
+if (A.safeMode) { A.state.settings.motion = 'reduced'; A.state.meta.prologueSeen = true; try { localStorage.removeItem('metanoia.safe'); } catch (e) {} if (FX.applyMode) FX.applyMode(); }
 window.addEventListener('online', () => U.render(true));
 window.addEventListener('offline', () => U.render(true));
 // Another tab saved newer data: reload it rather than overwrite it.

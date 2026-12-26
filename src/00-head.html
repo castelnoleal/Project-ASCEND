@@ -2,6 +2,43 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* Metanoia start-up guard (plain ES5 so it runs on any Android WebView). It records start-up errors, keeps the
+   app working when the WebView blocks storage, and if nothing has shown after a few seconds it shows a screen
+   with the reason and a way to start in safe mode, instead of a blank page. Add ?diag=1 to the address to see it anyway. */
+(function () {
+  var E = window.__mtErrors = [];
+  function add(m) { if (E.length < 30) E.push(String(m).slice(0, 300)); }
+  window.addEventListener('error', function (e) { add((e.message || 'Error') + (e.filename ? ' (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')' : '')); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e.reason; add('Promise: ' + (r && r.message ? r.message : r)); });
+  try { localStorage.setItem('__mt', '1'); localStorage.removeItem('__mt'); } catch (x) {
+    var mem = {};
+    var st = { getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; }, setItem: function (k, v) { mem[k] = String(v); },
+      removeItem: function (k) { delete mem[k]; }, clear: function () { mem = {}; }, key: function (i) { return Object.keys(mem)[i] || null; } };
+    Object.defineProperty(st, 'length', { get: function () { return Object.keys(mem).length; } });
+    try { Object.defineProperty(window, 'localStorage', { value: st, configurable: true }); } catch (y) {}
+    window.__mtNoStorage = true; add('Storage is blocked in this WebView, so progress is kept only until the app closes.');
+  }
+  function shown() { var v = document.getElementById('view'); return window.ASC && window.ASC.ui && ((v && v.children.length) || document.getElementById('story') || document.querySelector('.ob')); }
+  function esc(t) { return String(t).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  window.__mtShowDiag = function () {
+    if (document.getElementById('mtDiag')) return;
+    var m = String(navigator.userAgent).match(/Chrome\/([\d.]+)/), d = document.createElement('div'); d.id = 'mtDiag';
+    d.setAttribute('style', 'position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:99999;background:#07060f;color:#efe8f7;font:15px/1.5 sans-serif;padding:28px 20px;overflow:auto');
+    d.innerHTML = '<div style="font:20px Georgia,serif;letter-spacing:.2em;margin-bottom:10px">METANOIA</div>' +
+      '<p>' + (shown() ? 'Diagnostics.' : 'Metanoia did not finish starting on this phone.') + '</p>' +
+      '<p style="color:#b3a9c8;font-size:13px">WebView: Chrome ' + esc(m ? m[1] : 'unknown') + (window.__mtNoStorage ? ' · storage blocked' : '') + '</p>' +
+      '<pre id="mtDiagText" style="white-space:pre-wrap;font-size:12px;background:#120e22;border:1px solid #2c2547;border-radius:10px;padding:10px">' + esc(E.length ? E.join('\n') : 'No errors were recorded.') + '</pre>' +
+      '<p style="color:#b3a9c8;font-size:13px">If this keeps happening, updating "Android System WebView" and "Google Chrome" from the Play Store usually fixes it.</p>' +
+      '<button id="mtSafe" style="display:block;width:100%;margin:10px 0;padding:14px;border-radius:12px;border:1px solid #6a5cff;background:#1a1530;color:#fff;font:600 15px sans-serif">Start in safe mode</button>' +
+      '<button id="mtRetry" style="display:block;width:100%;padding:14px;border-radius:12px;border:1px solid #2c2547;background:transparent;color:#efe8f7;font:600 15px sans-serif">Try again</button>';
+    document.body.appendChild(d);
+    document.getElementById('mtSafe').onclick = function () { try { localStorage.setItem('metanoia.safe', '1'); } catch (e) {} location.reload(); };
+    document.getElementById('mtRetry').onclick = function () { location.reload(); };
+  };
+  window.addEventListener('load', function () { setTimeout(function () { if (!shown() || /[?&]diag=1/.test(location.search)) window.__mtShowDiag(); }, 4000); });
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07060f">
 <meta name="description" content="Metanoia — offline-first real-life progression system">
