@@ -1,4 +1,4 @@
-# Metanoia — test build v6.0
+# Metanoia: test build v6.2
 
 *Every ending is a door.* Formerly ASCEND.
 
@@ -37,6 +37,12 @@ Everything else is one tap away: **Missions**, **Modules** and **Status** in the
 | Finance | Accounts (cash, bank, e-wallet, credit, investment), income / expense / transfer, budgets, savings goals, debts, 6-month analytics, net worth |
 | Other modules | Health log (steps, workout, water, sleep, weight), study sessions, to-dos, habits with 7-day view |
 | Data | Local storage with a recovery copy, JSON backup and restore (v1 and v2 files), erase all, offline service worker |
+
+## New in v6.2
+- Anime-style familiars, drawn again with line art, cel shading and expressive eyes.
+- A Journal screen (Modules, Mind & Heart, Home): search, filters, entries by day; read, edit or delete any entry. Saving an entry shows an Open button that goes to it.
+- Calmer bars, cards and rows. Admin announcements can add a button that opens a screen in the app.
+- `tests/v62.test.js` covers the journal flow, the familiar drawing and the admin screen button.
 
 ## New in v6.0: Metanoia
 
@@ -145,6 +151,7 @@ TZ=Asia/Manila node tests/app.test.js
 - `tests/v4.test.js`: upgrade from a v3.1 save, live clock and 12/24 hour, calendar views and day history, growth timeline, reports and period comparison, EXP never changing finance records, briefings and acceptance, abandon and resume, Mission Archive, enemy forces and Sin phases, Lockdown (off by default, limits, emergency exit, ledger stays open), subscription states, purchase safety (unverified purchases ignored, buttons disabled, no card fields), volume settings, every new screen with animations off.
 - `tests/v5.test.js`: layout rules, the simpler home, the familiar's whole life, click sounds, Sin identities, cinematic scenes, the privacy whitelist, and two simulated players going through allies, rallies, co-op, the board and the offline outbox, and the GitHub version against a simulated GitHub (owner key setup, signed player files, finding new players by ID, messages, the board builder, forged files, tampered profiles, an expired key).
 - `tests/v51.test.js`: no spoken lines, records each kind of mission needs (refused when empty or too short), the Records screen, every theme setting and its save, the redrawn shadows and Sins, text wrapping rules, and the admin Look tab.
+- `tests/v62.test.js`: the Journal, the anime familiars and admin screen buttons.
 - `tests/v6.test.js`: the rename and icons, the safe heavy monologue and the poems, verses, sealing records by press and hold, a week of reminders handed to a native bridge or Capacitor, the Support page and the admin rename.
 - `tests/admin.test.js`: the admin page (admin key and passphrase, backup and restore, saving the game key, naming the admin), announcements reaching players (signature checks, Home line, News screen, one notification, targeted and retracted items, expiry, news off) and hiding players from the board, including forged news and forged hide lists.
 
