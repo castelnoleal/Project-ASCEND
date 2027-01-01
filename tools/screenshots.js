@@ -84,7 +84,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await page.evaluate(() => { ASC.ui.close(); ASC.E.recordInput('gratitude', { items: ['A slow morning', 'Rain on the roof', 'My sister'] }); ASC.E.recordInput('journal', { text: 'Walked to the sea after work and thought about nothing at all. Needed that.' }); ASC.save(); });
   await go('journal', '15-journal');
   // A grown familiar
-  await page.evaluate(() => { const A = ASC, s = A.state; s.familiar = { id: 'demo', species: 'lumen', name: 'Lumi', status: 'alive', eggAt: A.iso(), incubate: 3, hatchedAt: A.addDays(A.today(), -30), health: 95, affinity: 80, neglect: 0, lastDay: A.today(), fadingAt: null, revive: 0, petDay: null, base: null, log: [] }; A.save(); });
+  await page.evaluate(() => { const A = ASC, s = A.state; A.E.familiarUnlocked = () => true; s.familiar = { id: 'demo', species: 'lumen', name: 'Lumi', status: 'alive', eggAt: A.iso(), incubate: 3, hatchedAt: A.addDays(A.today(), -30), health: 95, affinity: 80, neglect: 0, lastDay: A.today(), fadingAt: null, revive: 0, petDay: null, base: null, log: [] }; A.save(); });
   await go('familiar', '16-familiar');
   fs.writeFileSync(path.join(OUT, 'errors.txt'), errors.join('\n') || 'none');
   console.log('errors:', errors.length ? errors : 'none');
