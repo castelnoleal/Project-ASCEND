@@ -50,7 +50,7 @@ module.exports = async ({ boot, onboard, click, goto, ok, eq, section }) => {
       arts[sp + m] = U.familiarArt({ species: sp, status: 'alive', name: 'Test', bornAt: A.iso() }, { size: 120 }); E.familiarMood = f0;
     }
     ok(Object.values(arts).every(a => /fm-v6/.test(a)), 'every familiar uses the new drawing');
-    ok(['lumen', 'aerin', 'kiro'].every(sp => (arts[sp + 'content'].match(/<linearGradient/g) || []).length >= 2 && /#ff7da0/.test(arts[sp + 'content'])), 'big glossy eyes with a coloured iris, and blush');
+    ok(['lumen', 'aerin', 'kiro'].every(sp => (arts[sp + 'content'].match(/<linearGradient/g) || []).length >= 2 && /#ff8aa8/.test(arts[sp + 'content'])), 'big glossy eyes with a coloured iris, and blush');
     ok(!/<linearGradient/.test(arts.lumenthriving.split('fm-body')[1].split('fm-motes')[0].replace(/<defs>[\s\S]*?<\/defs>/, '')) || /Q/.test(arts.lumenthriving), 'happy eyes close into arcs when thriving');
     ok(/fm-tear/.test(arts.kirocritical), 'tears when it is in trouble');
     ok(new Set(Object.values(arts).map(a => a.replace(/id="[^"]+"|url\(#[^)]+\)/g, ''))).size === 12, 'each species and mood looks different');

@@ -1143,6 +1143,54 @@ button{max-width:100%}button>*,.sys>*,.item>*{min-width:0}
 a.item{color:inherit;text-decoration:none}
 .card a:not(.item):not(.btn),.sheet a:not(.btn){color:var(--blue);text-decoration:underline;text-underline-offset:2px}
 body.m-reduced .st-emblem,body.m-reduced .sc-card{animation:none}
+/* ===================== v6.2 · calmer, clearer screens; the journal ===================== */
+/* top bar and navigation */
+.top{background:linear-gradient(180deg,var(--bg) 0,color-mix(in srgb,var(--bg) 88%,transparent));border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.top-title{font-weight:650;letter-spacing:.01em}
+.nav{background:color-mix(in srgb,var(--bg) 94%,transparent);border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent);padding-top:5px}
+.nav button{border-radius:14px;margin:0 3px;min-height:50px;transition:background .2s,color .2s}
+.nav button.on{background:color-mix(in srgb,var(--blue) 13%,transparent);color:var(--text)}
+.nav button span{font-weight:600}
+.nav .add{border-radius:18px;width:54px;height:48px;box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 18%,transparent),0 8px 20px -6px color-mix(in srgb,var(--blue) 70%,transparent)}
+/* cards and rows */
+.card{border-color:color-mix(in srgb,var(--line) 85%,var(--blue));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text) 6%,transparent),0 10px 24px -14px #000c}
+.card-head{margin-bottom:8px}.card-head h2{font-size:15px;font-weight:650;letter-spacing:.005em}
+.item{border-bottom-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.item.tap{margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:12px;transition:background .15s}
+.item.tap:active{background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.item .t{font-weight:550}
+.ico-box{background:color-mix(in srgb,var(--blue) 12%,var(--card));border-color:color-mix(in srgb,var(--blue) 28%,var(--line));border-radius:12px}
+.eyebrow{letter-spacing:.16em}
+.stack{gap:14px}
+.section{margin-top:22px}
+.pill{border-radius:99px;padding:3px 9px}
+.empty{padding:22px 12px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:min(var(--r),14px)}
+/* notices with a button */
+.toasts{pointer-events:none}.toast.act{pointer-events:auto}
+.toast .grow{flex:1;min-width:0}
+.toast-btn{flex:none;min-height:34px;padding:0 14px;border-radius:10px;border:1px solid var(--blue);background:var(--blue);color:var(--on-accent);font-weight:700;font-size:13px}
+/* journal */
+.jr-head .jr-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.jr-count{font-size:14px;color:var(--muted);margin-top:2px}.jr-count b{font-size:22px;color:var(--text);margin-right:2px}
+.jr-search{width:100%;margin-bottom:10px}
+.jr-chips{display:flex;gap:8px;flex-wrap:wrap}
+.jr-chips button{min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:transparent;color:var(--muted);font-size:13px;font-weight:600}
+.jr-chips button.on{border-color:var(--blue);color:var(--text);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.jr-day{margin:4px 0 14px}
+.jr-date{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px;font:700 11px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.jr-date span{font:italic 12px Georgia,serif;letter-spacing:0;text-transform:none;color:var(--dim)}
+.jr-entry{display:block;width:100%;text-align:left;margin-bottom:8px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--dawn);border-radius:min(var(--r),14px);background:var(--card);color:var(--text)}
+.jr-entry:active{transform:scale(.99)}
+.jr-entry.new{border-color:var(--dawn);box-shadow:0 0 0 3px color-mix(in srgb,var(--dawn) 25%,transparent)}
+.jr-kind{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-bottom:5px}.jr-kind .i{color:var(--dawn)}
+.jr-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font:15px/1.5 Georgia,"Noto Serif",serif;overflow-wrap:anywhere}
+.jr-when{margin:-4px 0 12px;color:var(--muted);font-size:13px}
+.jr-full{font:16px/1.65 Georgia,"Noto Serif",serif;white-space:normal;overflow-wrap:anywhere;margin-bottom:16px;max-height:55vh;overflow:auto}
+.jr-grat{margin:0 0 16px;padding-left:20px;font:16px/1.7 Georgia,serif}
+.jr-home{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:min(var(--r),14px);background:var(--card);color:var(--text)}
+.jr-home>.i{color:var(--dawn);flex:none}.jr-home .grow{min-width:0}
+.jr-home b{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:2px}
+.jr-home .grow>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:14px Georgia,serif}
 </style>
 </head>
 <body>

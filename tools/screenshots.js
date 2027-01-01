@@ -74,6 +74,18 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await go('theme', '11-theme');
   await page.evaluate(() => ASC.act.themePreset('system'));
   await go('support', '12-support');
+  // The journal: write an entry, see where it went, open it, and the list
+  await page.evaluate(() => { ASC.fx.clear(); location.hash = 'mind'; ASC.ui.render(); ASC.act.entry('journal');
+    document.getElementById('inW').value = 'Called my sister tonight for the first time in months. We laughed about the old flat. It felt lighter after.';
+    document.querySelector('#sheetRoot .btn.primary').click(); });
+  await wait(900); await page.screenshot({ path: path.join(OUT, '13-journal-saved.png') }); console.log('shot 13-journal-saved');
+  await page.evaluate(() => { const b = document.querySelector('.toast.act .toast-btn'); if (b) b.click(); });
+  await shot('14-journal-entry', 1200);
+  await page.evaluate(() => { ASC.ui.close(); ASC.E.recordInput('gratitude', { items: ['A slow morning', 'Rain on the roof', 'My sister'] }); ASC.E.recordInput('journal', { text: 'Walked to the sea after work and thought about nothing at all. Needed that.' }); ASC.save(); });
+  await go('journal', '15-journal');
+  // A grown familiar
+  await page.evaluate(() => { const A = ASC, s = A.state; s.familiar = { id: 'demo', species: 'lumen', name: 'Lumi', status: 'alive', eggAt: A.iso(), incubate: 3, hatchedAt: A.addDays(A.today(), -30), health: 95, affinity: 80, neglect: 0, lastDay: A.today(), fadingAt: null, revive: 0, petDay: null, base: null, log: [] }; A.save(); });
+  await go('familiar', '16-familiar');
   fs.writeFileSync(path.join(OUT, 'errors.txt'), errors.join('\n') || 'none');
   console.log('errors:', errors.length ? errors : 'none');
   await browser.close(); srv.close();

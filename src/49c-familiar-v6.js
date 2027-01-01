@@ -1,86 +1,110 @@
-/* ===== MODULE: familiars v6 — anime-style faces =====
-   Chibi proportions: a big round head on a small body, large glossy eyes set low with a coloured iris, two
-   highlights and a lash line, soft blush and a small mouth. Each mood changes the eyes and mouth: happy arcs when
-   thriving, heavy lids when hungry or weak, tears when it is fading. Eggs keep their v5 drawing. All SVG. */
+/* ===== MODULE: familiars v6.2 — anime chibi familiars =====
+   Drawn like anime mascots: clean dark line art around every shape, flat colour with one cel-shadow tone and a
+   rim of light, a big head with bangs, large layered eyes (lash line, gradient iris, pupil, two catch-lights,
+   lower lash), blush with hatch marks, and a tiny mouth. Each mood changes the face. Eggs keep their v5 drawing.
+   All SVG drawn for Metanoia. */
 (() => {
 let n = 0;
-const uid = p => p + 'f6' + (++n).toString(36);
-const INK = '#1a1030';
-// One anime eye. side -1 left, 1 right. col: iris colour.
-const eye = (x, y, side, mood, col, id, cat) => {
-  if (mood === 'thriving') return `<path class="fe" d="M${x - 4.4} ${y + 1.2}Q${x} ${y - 4.6} ${x + 4.4} ${y + 1.2}" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
-  const rx = 4.4, ry = mood === 'weak' || mood === 'hungry' ? 5.2 : 5.8;
-  const grad = `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${INK}"/><stop offset=".45" stop-color="${col}"/><stop offset="1" stop-color="#fff" stop-opacity=".95"/></linearGradient>`;
-  const pupil = cat ? `<ellipse cx="${x}" cy="${y + .4}" rx=".9" ry="3" fill="${INK}"/>` : `<ellipse cx="${x}" cy="${y + .6}" rx="1.8" ry="2.6" fill="${INK}"/>`;
-  const lid = mood === 'weak' || mood === 'hungry' ? `<path d="M${x - rx - .6} ${y - 1.2}Q${x} ${y - 3.2} ${x + rx + .6} ${y - 1.2}L${x + rx + .6} ${y - ry - 1}L${x - rx - .6} ${y - ry - 1}z" fill="var(--fm-skin)"/><path d="M${x - rx - .4} ${y - 1.1}Q${x} ${y - 3} ${x + rx + .4} ${y - 1.1}" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>` : '';
-  const tear = mood === 'critical' || mood === 'fading' ? `<path class="fm-tear" d="M${x + side * 3.2} ${y + 4.6}q1.6 2.6 0 3.8q-1.6-1.2 0-3.8z" fill="#bfe6ff" stroke="#7fc8f0" stroke-width=".4"/>` : '';
-  return `<g class="fe"><defs>${grad}</defs><ellipse cx="${x}" cy="${y}" rx="${rx + .9}" ry="${ry + .8}" fill="${INK}"/>
-    <ellipse cx="${x}" cy="${y + .4}" rx="${rx}" ry="${ry}" fill="url(#${id})"/>${pupil}
-    <ellipse cx="${x - 1.6}" cy="${y - 2.2}" rx="1.7" ry="2" fill="#fff"/><circle cx="${x + 1.7}" cy="${y + 2.6}" r=".9" fill="#fff" opacity=".9"/>
-    <path d="M${x - rx - 1.2} ${y - ry + 1.4}Q${x} ${y - ry - 2.6} ${x + rx + 1.2} ${y - ry + 1.2}l${side * 1.6} -1.4" fill="none" stroke="${INK}" stroke-width="1.7" stroke-linecap="round"/>${lid}${tear}</g>`;
-};
-const mouth = (x, y, mood, kind) => {
-  if (mood === 'thriving') return `<path d="M${x - 3.2} ${y - .6}Q${x} ${y + 4.2} ${x + 3.2} ${y - .6}z" fill="#7a2140"/><path d="M${x - 1.6} ${y + 1.6}q1.6 1.4 3.2 0" fill="#ff8fa8"/>`;
-  if (mood === 'weak' || mood === 'critical' || mood === 'fading') return `<path d="M${x - 2.4} ${y + 1}q1.2-1.6 2.4 0t2.4 0" fill="none" stroke="${INK}" stroke-width="1.1" stroke-linecap="round"/>`;
-  if (mood === 'hungry') return `<ellipse cx="${x}" cy="${y + .6}" rx="1.4" ry="1.7" fill="#7a2140"/>`;
-  return kind === 'drake' ? `<path d="M${x - 2.4} ${y}q2.4 2.2 4.8 0" fill="none" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>`
-    : `<path d="M${x - 3} ${y - .2}q1.5 1.8 3 0q1.5 1.8 3 0" fill="none" stroke="${INK}" stroke-width="1.15" stroke-linecap="round"/>`;
-};
-const blush = (x, y) => `<ellipse cx="${x - 9.5}" cy="${y}" rx="3.4" ry="1.7" fill="#ff7da0" opacity=".45"/><ellipse cx="${x + 9.5}" cy="${y}" rx="3.4" ry="1.7" fill="#ff7da0" opacity=".45"/>`;
-const face = (cx, cy, mood, col, kind) => `${eye(cx - 7.2, cy, -1, mood, col, uid('ei'), kind === 'cat')}${eye(cx + 7.2, cy, 1, mood, col, uid('ei'), kind === 'cat')}${blush(cx, cy + 6.2)}${mouth(cx, cy + 7.2, mood, kind)}`;
+const uid = p => p + 'g' + (++n).toString(36);
+const LN = '#2b1838', OL = `stroke="${LN}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"`;
+// Darken (f < 0) or lighten (f > 0) a #rrggbb colour.
+const tint = (hex, f) => { const c = parseInt(hex.slice(1), 16), ch = s => { const v = (c >> s) & 255; return Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f))); }; return '#' + [16, 8, 0].map(s => ('0' + ch(s).toString(16)).slice(-2)).join(''); };
 
-const BODY = {
-  lumen: (s, col, glow, mood, iris) => {
-    const tails = [1, 2, 3, 5][s];
-    return `${Array.from({ length: tails }, (_, i) => `<g transform="rotate(${(i - (tails - 1) / 2) * 16} 70 88)"><path class="fm-tail" style="--k:${i}" d="M68 90C96 94 110 70 100 46C98 62 88 74 70 79Z" fill="url(#FG)"/><path d="M96 52c4 4 5 9 4 14" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round"/><path class="fm-star" style="--k:${i}" d="M100 44l1.4 3 3 1.4-3 1.4-1.4 3-1.4-3-3-1.4 3-1.4z" fill="#fff"/></g>`).join('')}
-    <ellipse cx="60" cy="92" rx="17" ry="12" fill="url(#FG)"/><ellipse cx="60" cy="95" rx="9" ry="7" fill="#fff" fill-opacity=".8"/>
-    <ellipse cx="51" cy="103" rx="5" ry="3.6" fill="${col}"/><ellipse cx="69" cy="103" rx="5" ry="3.6" fill="${col}"/>
-    <path d="M38 48L30 18l20 16zM82 48l8-30-20 16z" fill="${col}"/><path d="M38 42l-4-16 11 10zM82 42l4-16-11 10z" fill="#ffc2d4"/>
-    <circle cx="60" cy="58" r="24" fill="url(#FG)"/>
-    <path d="M37 60l-6 3 5 2-4 4 7-1M83 60l6 3-5 2 4 4-7-1" fill="url(#FG)"/>
-    <ellipse cx="60" cy="71" rx="12" ry="7.5" fill="#fff" fill-opacity=".5"/>
-    <path d="M52 38q8-6 16 0q-4-2-8 3q-4-5-8-3z" fill="#fff" fill-opacity=".55"/>
-    <path d="M60 42l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z" fill="#fff"/>
-    ${face(60, 60, mood, iris, 'fox')}<ellipse cx="60" cy="65.4" rx="1.5" ry="1" fill="${INK}"/>`; },
-  aerin: (s, col, glow, mood, iris) => {
-    const span = [8, 16, 26, 34][s];
-    return `<path class="fm-wing" d="M50 76C${40 - span} ${62 - span} ${26 - span} ${78 - span / 2} ${32 - span / 2} 92C40 88 46 86 52 86Z" fill="${col}" fill-opacity=".9"/><path class="fm-wing r" d="M70 76C${80 + span} ${62 - span} ${94 + span} ${78 - span / 2} ${88 + span / 2} 92C80 88 74 86 68 86Z" fill="${col}" fill-opacity=".9"/>
-    <path d="M${36 - span / 2} 90l-4 5M${84 + span / 2} 90l4 5" stroke="#e8ecff" stroke-width="1.4" stroke-linecap="round"/>
-    <path class="fm-tail" d="M72 98C88 104 98 98 104 88l-3 8 6 1-9 4" fill="none" stroke="${col}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <ellipse cx="60" cy="92" rx="16" ry="13" fill="url(#FG)"/><ellipse cx="60" cy="95" rx="9" ry="8" fill="#fff" fill-opacity=".45"/>
-    <ellipse cx="51" cy="104" rx="5" ry="3.4" fill="${col}"/><ellipse cx="69" cy="104" rx="5" ry="3.4" fill="${col}"/>
-    <path d="M42 42c-6-5-8-12-5-18 2 6 6 9 11 11zM78 42c6-5 8-12 5-18-2 6-6 9-11 11z" fill="#eef0ff" stroke="${glow}" stroke-width=".6"/>
-    <circle cx="60" cy="58" r="23" fill="url(#FG)"/>
-    <path d="M50 37c2-7 7-11 10-11-1 4 0 7 3 9 1-4 4-6 7-6-2 3-2 6-1 9" fill="${col}" stroke="${glow}" stroke-width=".6"/>
-    <path d="M38 52l-5-2 4 4M82 52l5-2-4 4" stroke="${glow}" stroke-width="1.4" stroke-linecap="round" fill="none"/>
-    ${face(60, 60, mood, iris, 'drake')}<circle cx="57.6" cy="66" r=".7" fill="${INK}"/><circle cx="62.4" cy="66" r=".7" fill="${INK}"/>`; },
-  kiro: (s, col, glow, mood, iris) => {
-    const shards = [1, 2, 4, 6][s];
-    return `<path class="fm-tail" d="M76 98C100 96 98 68 88 62" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round"/><path d="M88 62l-5-10 10 4z" fill="#fff8e0" stroke="${glow}" stroke-width=".6"/>
-    ${Array.from({ length: shards }, (_, i) => `<path class="fm-shard" style="--k:${i}" d="M${24 + i * 13} ${30 + (i % 2) * 8}l3 -7 3 7 -3 5z" fill="#fff8e0" fill-opacity=".85" stroke="${glow}" stroke-width=".6"/>`).join('')}
-    <ellipse cx="60" cy="92" rx="17" ry="12" fill="url(#FG)"/><ellipse cx="60" cy="95" rx="9" ry="7" fill="#fff" fill-opacity=".6"/>
-    <ellipse cx="51" cy="103" rx="5" ry="3.6" fill="${col}"/><ellipse cx="69" cy="103" rx="5" ry="3.6" fill="${col}"/>
-    <path d="M39 46l-4-22 17 14zM81 46l4-22-17 14z" fill="${col}"/><path d="M40 40l-2-11 8 7zM80 40l2-11-8 7z" fill="#ffc2d4"/>
-    <path d="M35 24l2-6 2 6-2 3zM85 24l-2-6-2 6 2 3z" fill="#fff8e0" stroke="${glow}" stroke-width=".5"/>
-    <circle cx="60" cy="58" r="23" fill="url(#FG)"/>
-    <path d="M60 37l3.4 4.4-3.4 4.6-3.4-4.6z" fill="#fff" stroke="${glow}" stroke-width=".7"/><path d="M60 37v9" stroke="${glow}" stroke-width=".4"/>
-    <path d="M42 68h-9M42 70.5l-8 3M78 68h9M78 70.5l8 3" stroke="${INK}" stroke-opacity=".45" stroke-width=".8" stroke-linecap="round"/>
-    ${face(60, 60, mood, iris, 'cat')}<path d="M58.6 65.4h2.8l-1.4 1.4z" fill="#d46a8a"/>`; }
+/* ---------- the face ---------- */
+const eye = (x, y, side, mood, iris, id, slit) => {
+  if (mood === 'thriving') return `<g class="fe"><path d="M${x - 5} ${y + 1.5}Q${x} ${y - 5} ${x + 5} ${y + 1.5}" fill="none" stroke="${LN}" stroke-width="2.4" stroke-linecap="round"/><path d="M${x + side * 5} ${y + 1.5}l${side * 1.6} -1.2" stroke="${LN}" stroke-width="1.6" stroke-linecap="round"/></g>`;
+  const low = mood === 'weak' || mood === 'hungry', h = low ? 10.5 : 13, w = 11, top = y - h / 2, s = side;
+  const shape = `M${x - w / 2} ${y}C${x - w / 2} ${top - 0.6} ${x + w / 2} ${top - 0.6} ${x + w / 2} ${y}C${x + w / 2} ${y + h / 2 + 0.8} ${x - w / 2} ${y + h / 2 + 0.8} ${x - w / 2} ${y}z`;
+  const lid = low ? `<path d="M${x - w / 2 - 1} ${y - 1.4}Q${x} ${y - 3.6} ${x + w / 2 + 1} ${y - 1.4}L${x + w / 2 + 1} ${top - 2}L${x - w / 2 - 1} ${top - 2}z" fill="var(--fm-skin)"/>` : '';
+  const lidLine = low ? `M${x - w / 2 - 0.6} ${y - 1.2}Q${x} ${y - 3.4} ${x + w / 2 + 0.6} ${y - 1.2}` : `M${x - w / 2 - 0.8} ${y - 0.6}C${x - w / 2} ${top - 1.4} ${x + w / 2} ${top - 1.6} ${x + w / 2 + 0.8} ${y - 1}`;
+  const tear = mood === 'critical' || mood === 'fading' ? `<path class="fm-tear" d="M${x + s * 3.4} ${y + 5.4}q2 3.2 0 4.8q-2-1.6 0-4.8z" fill="#cfeeff" stroke="#6fb8e8" stroke-width=".6"/>` : '';
+  return `<g class="fe"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tint(iris, -0.55)}"/><stop offset=".55" stop-color="${iris}"/><stop offset="1" stop-color="${tint(iris, 0.55)}"/></linearGradient><clipPath id="${id}c"><path d="${shape}"/></clipPath></defs>
+    <path d="${shape}" fill="#fff"/>
+    <g clip-path="url(#${id}c)"><ellipse cx="${x + s * 0.3}" cy="${y + 0.8}" rx="4.6" ry="${h / 2}" fill="url(#${id})" stroke="${tint(iris, -0.6)}" stroke-width=".6"/>
+      ${slit ? `<ellipse cx="${x + s * 0.3}" cy="${y + 0.6}" rx="1" ry="3.4" fill="${LN}"/>` : `<ellipse cx="${x + s * 0.3}" cy="${y + 0.8}" rx="2" ry="2.9" fill="${LN}"/>`}
+      <path d="M${x - 3} ${y + 3.6}q3 1.6 6.4 0" fill="none" stroke="${tint(iris, 0.75)}" stroke-width=".9" stroke-linecap="round"/>
+      <path d="M${x - 5} ${top + 1.6}Q${x} ${top - 0.4} ${x + 5} ${top + 1.6}L${x + 5} ${top + 3}Q${x} ${top + 1.4} ${x - 5} ${top + 3}z" fill="${LN}" opacity=".35"/></g>
+    <ellipse cx="${x - s * 1.4}" cy="${y - 1.9}" rx="1.9" ry="2.4" fill="#fff" transform="rotate(${s * -20} ${x - s * 1.4} ${y - 1.9})"/><circle cx="${x + s * 1.6}" cy="${y + 2.4}" r="1" fill="#fff"/>
+    <path d="${lidLine}" fill="none" stroke="${LN}" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M${x + s * (w / 2 + 0.4)} ${y - 1.6}l${s * 1.9} -1.6M${x + s * (w / 2 + 0.2)} ${y + 0.4}l${s * 1.6} -0.2" stroke="${LN}" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M${x - 2.4} ${y + h / 2 + 0.9}q2.4 0.8 4.8 0" fill="none" stroke="${LN}" stroke-width=".9" stroke-linecap="round" opacity=".7"/>${lid}${tear}</g>`;
 };
-const IRIS = { lumen: '#3aa8ff', aerin: '#7a6cff', kiro: '#e8a23a' };
+const brows = (x, y, mood) => { const d = ['weak', 'hungry', 'critical', 'fading'].indexOf(mood) >= 0 ? 1.4 : -0.6;
+  return `<path d="M${x - 14.2} ${y - d}q3 -1.6 5.6 ${d * 0.6}M${x + 14.2} ${y - d}q-3 -1.6 -5.6 ${d * 0.6}" fill="none" stroke="${LN}" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>`; };
+const blush = (x, y) => [x - 14, x + 14].map(bx => `<ellipse cx="${bx}" cy="${y}" rx="3.8" ry="1.9" fill="#ff8aa8" opacity=".55"/><path d="M${bx - 2.4} ${y + 0.8}l1.2-1.8M${bx - 0.4} ${y + 0.8}l1.2-1.8M${bx + 1.6} ${y + 0.8}l1.2-1.8" stroke="#e0527a" stroke-width=".6" stroke-linecap="round" opacity=".8"/>`).join('');
+const mouth = (x, y, mood, kind) => {
+  if (mood === 'thriving') return `<path d="M${x - 3.6} ${y - 0.6}Q${x} ${y + 5} ${x + 3.6} ${y - 0.6}z" fill="#8a2446" stroke="${LN}" stroke-width="1" stroke-linejoin="round"/><path d="M${x - 1.8} ${y + 2}q1.8 1.6 3.6 0" fill="#ff8fa8"/>${kind === 'drake' ? `<path d="M${x + 1.2} ${y - 0.4}l.9 1.8.9-1.8z" fill="#fff"/>` : ''}`;
+  if (mood === 'weak' || mood === 'critical' || mood === 'fading') return `<path d="M${x - 2.8} ${y + 1.2}q1.4-1.8 2.8 0t2.8 0" fill="none" stroke="${LN}" stroke-width="1.2" stroke-linecap="round"/>`;
+  if (mood === 'hungry') return `<ellipse cx="${x}" cy="${y + 0.8}" rx="1.6" ry="2" fill="#8a2446" stroke="${LN}" stroke-width=".8"/>`;
+  if (kind === 'drake') return `<path d="M${x - 2.6} ${y}q2.6 2.4 5.2 0" fill="none" stroke="${LN}" stroke-width="1.2" stroke-linecap="round"/><path d="M${x + 1.2} ${y + 0.6}l.9 1.7.9-1.7z" fill="#fff" stroke="${LN}" stroke-width=".4"/>`;
+  return `<path d="M${x - 3.2} ${y - 0.4}q1.6 2 3.2 0q1.6 2 3.2 0" fill="none" stroke="${LN}" stroke-width="1.2" stroke-linecap="round"/>`;
+};
+const face = (cx, cy, mood, iris, kind) => `${brows(cx, cy - 8.6, mood)}${eye(cx - 10, cy, -1, mood, iris, uid('ei'), kind === 'cat')}${eye(cx + 10, cy, 1, mood, iris, uid('ei'), kind === 'cat')}${blush(cx, cy + 7.6)}
+  <path d="M${cx - 1.1} ${cy + 6}h2.2l-1.1 1.2z" fill="${LN}"/>${mouth(cx, cy + 8.4, mood, kind)}`;
+
+/* ---------- bodies ---------- */
+// Shared sitting body: pear shape with chest fluff and two front paws.
+const body = (c, sh, fluff) => `<path d="M46 86C42 96 44 106 50 107H70C76 106 78 96 74 86C70 80 50 80 46 86z" fill="${c}" ${OL}/>
+  <path d="M68 84C73 90 74 100 70 106H66C70 98 69 90 64 84z" fill="${sh}"/>
+  ${fluff ? `<path d="M52 85q2.4 4 5 1.6q2.6 4 6 0q2.6 2.4 5-1.6C67 94 53 94 52 85z" fill="#fff" ${OL}/>` : ''}
+  <ellipse cx="53" cy="106" rx="5.4" ry="3.6" fill="${c}" ${OL}/><ellipse cx="67" cy="106" rx="5.4" ry="3.6" fill="${c}" ${OL}/>
+  <path d="M51.4 106.6v-1.6M54.6 106.6v-1.6M65.4 106.6v-1.6M68.6 106.6v-1.6" stroke="${LN}" stroke-width=".8" stroke-linecap="round"/>`;
+// Big round head with cheek fluff, one outlined shape, a shadow under the jaw and a rim of light on top.
+const head = (c, sh, cheeks) => `<path d="M60 32C44 32 35 43 35 57${cheeks ? 'L31 60L36 62L32 67L38 67' : ''}C40 76 50 81 60 81C70 81 80 76 82 67${cheeks ? 'L88 67L84 62L89 60L85 57' : ''}C85 43 76 32 60 32z" fill="${c}" ${OL}/>
+  <path d="M38 66C43 76 52 80 60 80C68 80 77 76 82 66C76 73 68 76 60 76C52 76 44 73 38 66z" fill="${sh}"/>
+  <path d="M44 40C48 36 53 34 58 34" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/>`;
+// Anime bangs: three soft locks falling from the crown over the forehead, with a shine on top.
+const bangs = (c, sh, hl) => `<path d="M46 40C48 35 53 32.5 58 32.5C56 38 54 44 48 50C50 45 49 42 46 40z" fill="${c}" ${OL}/>
+  <path d="M55 33C61 31.5 67 33 70 36C68 42 64 47 58 53C60 46 60 39 55 33z" fill="${c}" ${OL}/>
+  <path d="M68 35C73 37 76 41 77 46C74 44 71 44 69 49C70 44 70 39 68 35z" fill="${c}" ${OL}/>
+  <path d="M58 53C61 48 64 44 66 39" fill="none" stroke="${sh}" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+  <path d="M52 36Q56 34 61 34.5" fill="none" stroke="${hl}" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>`;
+
+const SP = {
+  lumen: { iris: '#3a9bff', kind: 'fox',
+    draw: (s, c, sh, mood, iris) => { const tails = [1, 2, 3, 5][s];
+      return `${Array.from({ length: tails }, (_, i) => `<g transform="rotate(${(i - (tails - 1) / 2) * 18} 66 96)"><path class="fm-tail" style="--k:${i}" d="M68 98C88 100 104 86 102 62C100 52 94 46 90 44C92 58 88 70 80 78C76 82 70 86 66 90z" fill="${c}" ${OL}/><path d="M90 44C96 48 101 56 102 64C96 60 92 52 90 44z" fill="#fff" ${OL}/><path d="M80 78C86 72 90 64 91 56" fill="none" stroke="${sh}" stroke-width="3" stroke-linecap="round" opacity=".7"/><path class="fm-star" style="--k:${i}" d="M96 40l1.2 2.6 2.6 1.2-2.6 1.2-1.2 2.6-1.2-2.6-2.6-1.2 2.6-1.2z" fill="#fff"/></g>`).join('')}
+      ${body(c, sh, true)}
+      <path d="M41 50L34 20L54 38z" fill="${c}" ${OL}/><path d="M41 45L37 26L50 38z" fill="#ffc6d6"/><path d="M79 50L86 20L66 38z" fill="${c}" ${OL}/><path d="M79 45L83 26L70 38z" fill="#ffc6d6"/>
+      ${head(c, sh, true)}${bangs(c, sh, '#fff')}<path d="M60 39l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="#fff" stroke="${LN}" stroke-width=".5"/>
+      ${s >= 2 ? `<path d="M50 80Q60 86 70 80" fill="none" stroke="#f0c674" stroke-width="2" stroke-linecap="round"/><path d="M60 84l2 3-2 3-2-3z" fill="#fff4cc" ${OL}/>` : ''}
+      ${face(60, 63, mood, iris, 'fox')}`; } },
+  aerin: { iris: '#8a6cff', kind: 'drake',
+    draw: (s, c, sh, mood, iris) => { const sp = [6, 14, 22, 30][s];
+      const wing = d => `<path class="fm-wing${d > 0 ? ' r' : ''}" d="M${60 + d * 10} 86C${60 + d * (20 + sp)} ${70 - sp * 0.6} ${60 + d * (30 + sp)} ${74 - sp * 0.4} ${60 + d * (30 + sp * 0.9)} 88C${60 + d * (26 + sp * 0.6)} 84 ${60 + d * (22 + sp * 0.4)} 92 ${60 + d * 16} 90z" fill="${sh}" ${OL}/><path d="M${60 + d * 12} 86L${60 + d * (26 + sp * 0.8)} ${76 - sp * 0.4}M${60 + d * 14} 88L${60 + d * (28 + sp * 0.8)} 86" stroke="${LN}" stroke-width="1" stroke-linecap="round" opacity=".6"/>`;
+      return `${wing(-1)}${wing(1)}
+      <path class="fm-tail" d="M72 100C86 104 96 100 100 90" fill="none" stroke="${LN}" stroke-width="7.4" stroke-linecap="round"/><path class="fm-tail" d="M72 100C86 104 96 100 100 90" fill="none" stroke="${c}" stroke-width="4.6" stroke-linecap="round"/><path d="M100 90l-3-7 9 1z" fill="#eef0ff" ${OL}/>
+      ${body(c, sh, false)}<path d="M54 88h12M53 93h14M54 98h12" stroke="${tint(c, 0.5)}" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M44 44C38 38 36 30 39 24C41 31 46 36 51 38z" fill="#fff4dc" ${OL}/><path d="M76 44C82 38 84 30 81 24C79 31 74 36 69 38z" fill="#fff4dc" ${OL}/>
+      ${head(c, sh, false)}
+      <path d="M48 36L52 24L56 33L60 20L64 33L68 24L72 36z" fill="${tint(c, -0.15)}" ${OL}/>${bangs(tint(c, -0.15), sh, '#eef0ff')}
+      <path d="M34 60l-4-2 4 5M86 60l4-2-4 5" fill="${c}" ${OL}/>
+      ${face(60, 63, mood, iris, 'drake')}`; } },
+  kiro: { iris: '#e0931f', kind: 'cat',
+    draw: (s, c, sh, mood, iris) => { const shards = [1, 2, 4, 6][s];
+      return `<path class="fm-tail" d="M74 100C98 100 100 74 90 66" fill="none" stroke="${LN}" stroke-width="8.4" stroke-linecap="round"/><path class="fm-tail" d="M74 100C98 100 100 74 90 66" fill="none" stroke="${c}" stroke-width="5.6" stroke-linecap="round"/><path d="M90 66l-5-9 10 3 0 7z" fill="#fff8e0" ${OL}/>
+      ${Array.from({ length: shards }, (_, i) => `<path class="fm-shard" style="--k:${i}" d="M${22 + i * 14} ${28 + (i % 2) * 9}l3.4-7.4 3.4 7.4-3.4 5.2z" fill="#fff8e0" stroke="${LN}" stroke-width="1.1" stroke-linejoin="round"/>`).join('')}
+      ${body(c, sh, true)}
+      <path d="M40 50L36 22L56 38z" fill="${c}" ${OL}/><path d="M41 45L39 28L51 38z" fill="#ffc6d6"/><path d="M80 50L84 22L64 38z" fill="${c}" ${OL}/><path d="M79 45L81 28L69 38z" fill="#ffc6d6"/>
+      <path d="M36 22l1.6-6 3 4.4z" fill="#fff8e0" stroke="${LN}" stroke-width="1.1" stroke-linejoin="round"/><path d="M84 22l-1.6-6-3 4.4z" fill="#fff8e0" stroke="${LN}" stroke-width="1.1" stroke-linejoin="round"/>
+      ${head(c, sh, true)}${bangs(c, sh, '#fff')}
+      <path d="M60 38l3.8 4.2-3.8 4.6-3.8-4.6z" fill="#fff" stroke="${LN}" stroke-width="1.1" stroke-linejoin="round"/><path d="M60 38v8.8M56.2 42.2h7.6" stroke="${c}" stroke-width=".5"/>
+      <path d="M40 70h-9M40 72.4l-8 3M80 70h9M80 72.4l8 3" stroke="${LN}" stroke-width="1" stroke-linecap="round" opacity=".7"/>
+      ${s >= 2 ? `<path d="M50 80Q60 86 70 80" fill="none" stroke="#ff7da0" stroke-width="2.4" stroke-linecap="round"/><circle cx="60" cy="85" r="2.2" fill="#ffe08a" stroke="${LN}" stroke-width="1"/>` : ''}
+      ${face(60, 63, mood, iris, 'cat')}`; } }
+};
+
 const old = U.familiarArt;
 U.familiarArt = (f, o = {}) => {
-  if (!f || f.status === 'egg' || !BODY[f.species]) return old(f, o);
-  const sp = A.FAMILIAR.species[f.species], m = (E.familiarMood(f) || {}).id || 'content';
+  if (!f || f.status === 'egg' || !SP[f.species]) return old(f, o);
+  const sp = A.FAMILIAR.species[f.species], kit = SP[f.species], m = (E.familiarMood(f) || {}).id || 'content';
   const st = Math.max(0, A.FAMILIAR.stages.indexOf(E.familiarStage(Object.assign({}, f, { status: 'alive' })) || A.FAMILIAR.stages[0]));
   const dead = f.status === 'fallen', fading = f.status === 'fading', mood = dead || fading ? 'fading' : m;
-  const col = dead ? '#4a5566' : sp.color, glow = dead ? '#2a3240' : sp.glow, scale = [0.78, 0.9, 1, 1.04][st], gid = uid('fg'), size = o.size || 140;
-  const body = BODY[f.species](st, col, glow, dead ? 'fading' : mood, dead ? '#6a7488' : IRIS[f.species]).replace(/url\(#FG\)/g, `url(#${gid})`);
-  return `<svg class="familiar fm-v6 fm-${f.species} fm-${m} ${dead ? 'fm-dead' : ''} ${fading ? 'fm-fading' : ''} ${o.cls || ''}" viewBox="0 0 120 120" width="${size}" height="${size}" role="img" aria-label="${esc(f.name)}" style="--fm-skin:${col}">
-    <defs><radialGradient id="${gid}" cx="40%" cy="28%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".38" stop-color="${col}"/><stop offset="1" stop-color="${glow}"/></radialGradient></defs>
-    ${st === 3 && !dead ? `<g class="fm-crown" fill="none" stroke="${glow}"><circle cx="60" cy="62" r="54" stroke-dasharray="1 6"/><circle cx="60" cy="62" r="46" stroke-opacity=".3"/></g>` : ''}
-    <ellipse cx="60" cy="110" rx="${22 * scale + 4}" ry="4" fill="#000" opacity=".45"/>
-    <g class="fm-body" transform="translate(60 108) scale(${scale}) translate(-60 -108)">${body}</g>
+  const c = dead ? '#8a94a8' : sp.color, sh = tint(c, -0.28), iris = dead ? '#6a7488' : kit.iris, scale = [0.8, 0.9, 1, 1.04][st], size = o.size || 140;
+  return `<svg class="familiar fm-v6 fm-v62 fm-${f.species} fm-${m} ${dead ? 'fm-dead' : ''} ${fading ? 'fm-fading' : ''} ${o.cls || ''}" viewBox="0 0 120 120" width="${size}" height="${size}" role="img" aria-label="${esc(f.name)}" style="--fm-skin:${c}">
+    ${st === 3 && !dead ? `<g class="fm-crown" fill="none" stroke="${sp.glow}"><circle cx="60" cy="64" r="54" stroke-dasharray="1 6"/><circle cx="60" cy="64" r="46" stroke-opacity=".3"/></g>` : ''}
+    <ellipse cx="60" cy="112" rx="${24 * scale + 4}" ry="4" fill="#000" opacity=".4"/>
+    <g class="fm-body" transform="translate(60 110) scale(${scale}) translate(-60 -110)">${kit.draw(st, c, sh, mood, iris)}</g>
     ${fading ? `<g class="fm-motes">${[0, 1, 2, 3, 4].map(i => `<circle style="--k:${i}" cx="${40 + i * 10}" cy="${70 - (i % 2) * 10}" r="1.6" fill="${sp.color}"/>`).join('')}</g>` : ''}</svg>`;
 };
 })();
