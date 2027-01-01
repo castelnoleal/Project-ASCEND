@@ -62,4 +62,23 @@ module.exports = async ({ boot, onboard, click, goto, ok, eq, section, rec }) =>
     ok(/#e0527a/.test(a), 'blush with hatch marks');
     eq(t.errors, [], 'no runtime errors');
   }
+
+  section('v6.2 · Admin: an announcement can open a screen in the app');
+  {
+    const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
+    const html = fs.readFileSync(path.join(__dirname, '..', 'admin', 'index.html'), 'utf8');
+    ok(/6\.2\.0-test/.test(html), 'the admin page is version 6.2.0-test');
+    const dom = new JSDOM(html, { url: 'http://localhost/admin/index.html', runScripts: 'dangerously', beforeParse(w) { w.ADMIN_NO_BOOT = true; } });
+    const AD = dom.window.ADMIN;
+    eq(AD.clean({ title: 'Write tonight', open: 'journal' }).open, 'journal', 'the admin can add a button to the Journal');
+    eq(AD.clean({ title: 'x', open: 'javascript:alert(1)' }).open, '', 'only known screens are allowed');
+    const t = boot({}, at(2, 9)); click(t.w, '#stSkip'); onboard(t); const { A, w } = t;
+    const it = A.news.clean({ id: 'news1', kind: 'announcement', title: 'Write tonight', body: 'One line is enough.', open: 'journal', at: new Date(at(2, 8)).toISOString() });
+    eq(it.open, 'journal', 'the app keeps the screen button');
+    eq(A.news.clean({ id: 'news2', title: 'x', body: '', open: 'evil', at: new Date(at(2, 8)).toISOString() }).open, '', 'and drops unknown screens');
+    A.news.items = [it]; goto(t, '#news');
+    const b = [...w.document.querySelectorAll('#view button')].find(x => /Open Journal/.test(x.textContent));
+    ok(b, 'the announcement shows an Open Journal button'); b.click(); eq(w.location.hash, '#journal', 'which opens the Journal');
+    eq(t.errors, [], 'no runtime errors');
+  }
 };

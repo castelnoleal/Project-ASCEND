@@ -1,5 +1,34 @@
 # Changelog
 
+## v6.2 test build (2027-01-02)
+
+Anime-style familiars drawn again from scratch, a Journal you can always find, and calmer, clearer screens. The admin page can now add a button that opens a screen in the app.
+
+### Familiars
+- Redrawn as chibi anime characters: clean dark line art, cel shading with a rim light, soft fur bangs with a shine, a fluffy chest, and big layered eyes (gradient iris, pupil, two catch-lights, lashes).
+- Faces change with mood: closed happy eyes when thriving, heavy lids when hungry, a tear when fading, a small fang on the dragon.
+- Each species grows visibly: the star fox gains tails and a star pendant, the dragon's wings and horns grow, the crystal cat gains shards, a forehead gem and a collar.
+
+### Journal
+- New Journal screen: every journal and gratitude entry, newest first, grouped by day with that day's mood, a search box and All, Journal and Gratitude filters.
+- Tap an entry to read it in full, edit it or delete it.
+- After saving an entry from anywhere (the + menu, Mind & Heart or a mission step), a notice says "Saved to your Journal" with an Open button that goes straight to the entry and highlights it.
+- Ways in: Modules (with the entry count and the latest line), Mind & Heart (latest three entries and "Open your journal"), and Home (your last entry).
+
+### Look
+- Softer top bar and bottom bar, a highlighted pill for the current tab, calmer card borders and shadows, tappable rows that light up, clearer icon tiles and empty states.
+
+### Admin
+- Announcements can carry a button that opens a screen in the app: Journal, Mind & Heart, Missions, Familiar, Records, Support or Status. Only these screens are accepted.
+
+### Checked
+- 1,150 automated checks in three time zones.
+- Compatibility workflow: loads and plays on Chromium 85, 91, 100 and 107 and today's Chrome with no page errors.
+- Screenshots workflow: journal flow and a grown familiar captured.
+
+### Not checked
+A real phone. The Realme 9 Pro has still not been tried directly.
+
 ## v6.1 test build (2026-12-26)
 
 Runs on older Android WebViews, and the familiars are redrawn in an anime style. The admin page is unchanged apart from the version.

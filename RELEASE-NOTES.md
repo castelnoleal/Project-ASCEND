@@ -1,3 +1,10 @@
+# Metanoia 6.2 release notes
+
+- Familiars redrawn as anime-style characters, with faces that change with their mood and bodies that grow as they do.
+- A new Journal: find every entry by day, search them, and read, edit or delete any one.
+- After you save an entry, an Open button takes you straight to it.
+- Cleaner screens: calmer bars, cards and buttons.
+
 # Metanoia 6.1 release notes
 
 Released 26 December 2026.

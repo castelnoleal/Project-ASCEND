@@ -1,0 +1,5 @@
+What's new in 6.2
+- Your familiar is redrawn in a new anime style
+- A new Journal: every entry in one place, with search
+- Tap Open after saving to go straight to your entry
+- Cleaner, calmer screens

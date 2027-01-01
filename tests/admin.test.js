@@ -156,7 +156,7 @@ module.exports = async ({ boot, onboard, goto, ok, eq, section, rec }) => {
     const bad = adminBoot(); bad.AD.state.gameKey = KEY; await bad.AD.create('forger passphrase 2'); await bad.AD.hide(ruid, true);
     ix = await rebuild(); ok(!ix.players.find(p => p.uid === ruid).hidden, 'a hide list signed by anyone else is ignored');
     await AD.refresh(); AD.state.tab = 'players'; AD.render(); ok(/Ryo/.test(a.d.body.textContent), 'the admin sees players with public fields only');
-    ok(!/transactions|balance|journal/.test(a.d.body.innerHTML), 'no money or journal data reaches the admin');
+    ok(!/transactions|balance|journal/.test((a.d.getElementById('app') || a.d.body).innerHTML), 'no money or journal data reaches the admin');
     eq(t.errors.concat(a.errors), [], 'no runtime errors');
   }
 };

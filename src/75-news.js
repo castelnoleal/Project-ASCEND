@@ -8,6 +8,7 @@
 const N = A.news = { items: [], adminId: null, at: null, busy: false, error: '' };
 const S = () => A.state;
 const KINDS = { announcement: 'ANNOUNCEMENT', notice: 'NOTICE', event: 'EVENT', maintenance: 'MAINTENANCE', update: 'UPDATE' };
+const OPEN = { journal: 'Journal', mind: 'Mind & Heart', missions: 'Missions', familiar: 'Familiar', records: 'Records', support: 'Support', status: 'Status' };
 N.KINDS = KINDS;
 
 /* ---------- save fields ---------- */
@@ -32,7 +33,7 @@ N.clean = (it, now = A.now().getTime()) => {
   const until = it.until ? Date.parse(it.until) : 0; if (until && until < now) return null;
   const to = Array.isArray(it.to) ? it.to.filter(x => A.net && A.net.UID.test(String(x))).slice(0, 200) : [];
   if (to.length) { const me = S().online && S().online.uid; if (!me || !to.includes(me)) return null; }
-  return { id: it.id, kind: KINDS[it.kind] ? it.kind : 'announcement', title: it.title.trim(), body: it.body, link: httpsOk(it.link) ? it.link : '',
+  return { id: it.id, kind: KINDS[it.kind] ? it.kind : 'announcement', title: it.title.trim(), body: it.body, link: httpsOk(it.link) ? it.link : '', open: OPEN[it.open] ? it.open : '',
     priority: it.priority === 'high' ? 'high' : 'normal', notify: it.notify !== false, at: new Date(at).toISOString(), until: until ? new Date(until).toISOString() : '', personal: to.length > 0 };
 };
 N.adminFrom = idx => { const cfg = A.net.config(); const id = cfg.adminId || (idx && idx.admin); return A.net.UID.test(String(id || '')) ? id : null; };
@@ -87,7 +88,7 @@ V.news = () => {
   return `<div class="stack">
   ${list.map(it => `<section class="card news-item${it.priority === 'high' ? ' hi' : ''}"><div class="row between"><span class="eyebrow ${it.priority === 'high' ? 'gold' : 'blue'}">${esc(it.personal ? 'For you' : KINDS[it.kind])}</span><span class="tiny dim">${esc(A.fmtDay(it.at.slice(0, 10)))}</span></div>
     <h2 style="font-size:16px;margin:6px 0 4px">${esc(it.title)}</h2><p class="small muted" style="white-space:pre-wrap">${esc(it.body)}</p>
-    ${it.link ? `<a class="btn sm" style="margin-top:10px" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">${I('share', 15)} Open link</a>` : ''}</section>`).join('')
+    ${it.open ? `<button type="button" class="btn sm primary" style="margin-top:10px;margin-right:6px" onclick="ASC.ui.go('${it.open}')">Open ${esc(OPEN[it.open])}</button>` : ''}${it.link ? `<a class="btn sm" style="margin-top:10px" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">${I('share', 15)} Open link</a>` : ''}</section>`).join('')
     || `<section class="card">${U.empty(s.news.on ? (N.adminId ? 'No news right now.' : 'News from the game will show here.') : 'Game news is off.')}</section>`}
   ${N.error ? `<p class="tiny red">${esc(N.error)}</p>` : ''}
   <section class="card"><label class="row small" style="margin-bottom:10px"><input type="checkbox" style="width:20px;min-height:20px" ${s.news.on ? 'checked' : ''} onchange="ASC.act.newsOn(this.checked)"> Check for game news</label>

@@ -211,13 +211,14 @@ AD.resolve = async pids => {
   }
   return { uids: [...new Set(out)], missing };
 };
+AD.SCREENS = { journal: 'Journal', mind: 'Mind & Heart', missions: 'Missions', familiar: 'Familiar', records: 'Records', support: 'Support', status: 'Status' };
 AD.clean = (f, now = Date.now()) => {
   const title = String(f.title || '').trim(), body = String(f.body || '').trim(), link = String(f.link || '').trim();
   if (!title) throw fail('Give it a title.', 'title'); if (title.length > 80) throw fail('Keep the title to 80 characters.', 'title');
   if (body.length > 1000) throw fail('Keep the message to 1000 characters.', 'body');
   if (link && !/^https:\/\/[^\s"'<>]+$/.test(link)) throw fail('A link must start with https://', 'link');
   const until = f.until ? Date.parse(f.until) : 0; if (f.until && (!until || until < now)) throw fail('The end date has already passed.', 'until');
-  return { id: rid(), kind: AD.KINDS[f.kind] ? f.kind : 'announcement', title, body, link, priority: f.priority === 'high' ? 'high' : 'normal',
+  return { id: rid(), kind: AD.KINDS[f.kind] ? f.kind : 'announcement', title, body, link, open: AD.SCREENS[f.open] ? f.open : '', priority: f.priority === 'high' ? 'high' : 'normal',
     notify: f.notify !== false, until: until ? new Date(until).toISOString() : '', to: Array.isArray(f.to) ? f.to.filter(x => UID.test(x)) : [], at: new Date(now).toISOString() };
 };
 const saveNews = async (items, message) => {
@@ -278,6 +279,7 @@ const composeCard = () => `<section class="card"><h2>New announcement</h2>
   <label for="ttl">Title</label><input id="ttl" maxlength="80">
   <label for="msg">Message</label><textarea id="msg" maxlength="1000"></textarea>
   <label for="lnk">Link (optional, https only)</label><input id="lnk" placeholder="https://">
+  <label for="opn">Button to a screen in the app (optional)</label><select id="opn"><option value="">None</option>${Object.entries(AD.SCREENS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
   <div class="row"><div class="grow"><label for="until">Show until (optional)</label><input id="until" type="date"></div>
   <div class="grow"><label for="aud">Who gets it</label><select id="aud" onchange="document.getElementById('pidsBox').style.display=this.value==='some'?'block':'none'"><option value="all">Every player</option><option value="some">Only these ASC-IDs</option></select></div></div>
   <div id="pidsBox" style="display:none"><label for="pids">ASC-IDs, separated by spaces or commas</label><input id="pids" placeholder="ASC-XXXX-XXXX"></div>
@@ -357,7 +359,7 @@ AD.ui = {
   copyId: () => { if (navigator.clipboard && S.unlocked) navigator.clipboard.writeText(S.unlocked.uid).then(() => toast('Admin ID copied')); },
   saveKey: () => run(async () => { await AD.saveGameKey(val('gk')); }, 'Game key saved. Online play is open.'),
   publish: () => run(() => AD.publishId(), 'Admin ID published'),
-  send: () => run(async () => { await AD.send({ kind: val('kind'), priority: val('prio'), title: val('ttl'), body: val('msg'), link: val('lnk'), until: val('until') ? val('until') + 'T23:59:59' : '', audience: val('aud'), pids: val('pids'), notify: val('ntf') }); }, 'Sent'),
+  send: () => run(async () => { await AD.send({ kind: val('kind'), priority: val('prio'), title: val('ttl'), body: val('msg'), link: val('lnk'), open: val('opn'), until: val('until') ? val('until') + 'T23:59:59' : '', audience: val('aud'), pids: val('pids'), notify: val('ntf') }); }, 'Sent'),
   retract: id => { if (confirm('Retract this announcement? Players who already saw it keep it until their app checks again.')) run(() => AD.retract(id), 'Retracted'); },
   replace: () => { if (confirm('Start a new news file signed by your key? The old announcements disappear for players.')) run(() => AD.replaceNews(), 'News file replaced'); },
   hide: (uid, h) => run(() => AD.hide(uid, h), h ? 'Hidden from the board at the next update' : 'Shown on the board at the next update'),
